@@ -1,0 +1,15 @@
+{
+ "probe": "exchange-status",
+ "pass": true,
+ "method": "GET",
+ "url": "https://perp-api.phoenix.trade/v1/view/exchange/status",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:05:38.431Z",
+ "ms": 137,
+ "body": {
+  "active": true,
+  "runningState": "active",
+  "gated": true,
+  "withdrawalsAvailable": true
+ }
+}

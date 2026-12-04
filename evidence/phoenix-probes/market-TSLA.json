@@ -1,0 +1,112 @@
+{
+ "probe": "market-TSLA",
+ "pass": true,
+ "method": "GET",
+ "url": "https://perp-api.phoenix.trade/v1/view/exchange/market/TSLA",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:05:39.156Z",
+ "ms": 197,
+ "body": {
+  "symbol": "TSLA",
+  "assetId": 42,
+  "marketStatus": "active",
+  "commodityMetadata": {
+   "isCommodity": true,
+   "isReopen": false,
+   "isAfterHours": false,
+   "status": "active",
+   "afterHoursRadius": {
+    "value": 0,
+    "decimals": 3,
+    "ui": "0.000"
+   }
+  },
+  "metadata": {
+   "earningsDates": [
+    "2027-01-27T00:00:00Z"
+   ],
+   "earningsDatesV2": [
+    {
+     "date": "2027-01-27",
+     "time": "amc"
+    }
+   ],
+   "name": "Tesla",
+   "description": "TSLA-PERP tracks the value of 1 share of common stock in Tesla, Inc. (NASDAQ: TSLA) Tesla designs and manufactures electric vehicles, battery energy storage systems, and solar products. The company is a global leader in EV production and autonomous driving technology.",
+   "assetClass": "equities",
+   "logoUri": "https://phoenixcdn.trade/logos/TSLA/c61faa4743f931d5bac1b24424d5be564dfb24e0e89ebfc03f636530ddba8f84.svg",
+   "coinGeckoId": null,
+   "coinMarketCapId": null,
+   "tokensXyzAssetId": null,
+   "calendar": {
+    "id": "us_equities_extended",
+    "description": "us_equities_extended",
+    "calendarUri": "https://phoenixcdn.trade/calendars/us_equities_extended.json",
+    "contentSha256": "8d308a62612513793d193699742ae06d90bb8ccda487f7f1e9f535f419c3768e",
+    "nextMarketTransitionUtc": "2026-12-05T01:00:00Z"
+   },
+   "displayColor": "#E82127",
+   "circulatingSupply": 3949547394
+  },
+  "marketPubkey": "9ZKCwuQDRYkxoMhwk8aiKfYmUYfymdtnYhprf995JmD2",
+  "splinePubkey": "2QmJ5bTxadZm9o9vGt5PTU6ho9u3yz5d5xCM5VsSuQeH",
+  "tickSize": 10,
+  "baseLotsDecimals": 3,
+  "takerFee": 0.00035,
+  "makerFee": 0.00005,
+  "leverageTiers": [
+   {
+    "maxLeverage": 20,
+    "maxSizeBaseLots": 13602112,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 13602113,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 13602114,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 13602115,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   }
+  ],
+  "riskFactors": {
+   "maintenance": 50,
+   "maintenanceBps": 5000,
+   "backstop": 20,
+   "backstopBps": 2000,
+   "highRisk": 10,
+   "highRiskBps": 1000,
+   "upnl": 100,
+   "upnlBps": 10000,
+   "upnlForWithdrawals": 1,
+   "upnlForWithdrawalsBps": 100,
+   "cancelOrder": 75,
+   "cancelOrderBps": 7500
+  },
+  "fundingIntervalSeconds": 3600,
+  "fundingPeriodSeconds": 28800,
+  "maxFundingRatePerInterval": 908,
+  "maxFundingRatePerIntervalPercentage": 0.2227455598076734,
+  "openInterestCapBaseLots": "13602112",
+  "maxLiquidationSizeBaseLots": "1360212",
+  "isolatedOnly": false,
+  "statsSnapshot": {
+   "slot": 477551894,
+   "slotIndex": 913,
+   "openInterestBaseLots": "410623",
+   "fundingStartIntervalTimestamp": "1796425200",
+   "cumulativeFundingRate": "27279"
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "probe": "trader-capabilities",
+ "pass": true,
+ "method": "GET",
+ "url": "https://perp-api.phoenix.trade/v1/view/trader-capabilities",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:05:40.061Z",
+ "ms": 110,
+ "body": {
+  "capabilities": [
+   {
+    "key": "placeLimitOrder",
+    "displayName": "Place Limit Orders",
+    "description": "Allows resting liquidity on the book."
+   },
+   {
+    "key": "placeMarketOrder",
+    "displayName": "Place Market Orders",
+    "description": "Submit IOC/FOK orders and warm-up activations."
+   },
+   {
+    "key": "riskIncreasingTrade",
+    "displayName": "Risk-Increasing Trades",
+    "description": "Increase position exposure beyond current collateral thresholds."
+   },
+   {
+    "key": "riskReducingTrade",
+    "displayName": "Risk-Reducing Trades",
+    "description": "Flatten or decrease exposure, cancel substitutes."
+   },
+   {
+    "key": "depositCollateral",
+    "displayName": "Deposit Collateral",
+    "description": "Transfer funds into the account."
+   },
+   {
+    "key": "withdrawCollateral",
+    "displayName": "Withdraw Collateral",
+    "description": "Transfer funds out of the account."
+   }
+  ]
+ }
+}
