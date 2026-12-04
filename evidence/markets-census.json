@@ -1,0 +1,136 @@
+{
+ "source": "https://perp-api.phoenix.trade/v1/view/exchange/markets",
+ "fetchedAt": "2026-12-04T23:10:13.510Z",
+ "marketCount": 115,
+ "byAssetClass": {
+  "equities": 52,
+  "crypto": 56,
+  "commodities": 4,
+  "unknown": 3
+ },
+ "noAssetClassSymbols": [
+  "USDJPY",
+  "GBPUSD",
+  "EURUSD"
+ ],
+ "isolatedOnlySymbols": [
+  "COPPER",
+  "WTIOIL",
+  "GOLD",
+  "SKR",
+  "STONK",
+  "ORE",
+  "PEARL",
+  "SILVER",
+  "PONS",
+  "ANSEM",
+  "BP",
+  "DRV",
+  "METADAO"
+ ],
+ "byMarketStatus": {
+  "active": 115
+ },
+ "isolatedOnly": {
+  "false": 102,
+  "true": 13
+ },
+ "tier1MaxLeverage": {
+  "10x": 58,
+  "20x": 13,
+  "5x": 22,
+  "25x": 4,
+  "40x": 1,
+  "100x": 3,
+  "15x": 5,
+  "3x": 9
+ },
+ "maintenanceFactorBps": {
+  "5000": 115
+ },
+ "calendars": {
+  "us_equities_extended": 52,
+  "cme_commodities": 4
+ },
+ "calendarTransitions": {
+  "us_equities_extended": {
+   "sampleSymbol": "IBM",
+   "currentState": "open",
+   "nextMarketState": "afterHours",
+   "utcNextTransition": "2026-12-05T01:00:00Z",
+   "fetchedAt": "2026-12-04T23:10:13.898Z"
+  },
+  "cme_commodities": {
+   "sampleSymbol": "COPPER",
+   "currentState": "afterHours",
+   "nextMarketState": "open",
+   "utcNextTransition": "2026-12-06T23:00:00Z",
+   "fetchedAt": "2026-12-04T23:10:14.180Z"
+  }
+ },
+ "earningsDatesV2": {
+  "marketsWithDates": 48,
+  "byAssetClass": {
+   "equities": 48
+  },
+  "sample": [
+   {
+    "symbol": "IBM",
+    "earningsDatesV2": [
+     {
+      "date": "2027-01-27",
+      "time": "amc"
+     }
+    ]
+   },
+   {
+    "symbol": "PANW",
+    "earningsDatesV2": [
+     {
+      "date": "2027-02-16",
+      "time": "amc"
+     }
+    ]
+   },
+   {
+    "symbol": "TSLA",
+    "earningsDatesV2": [
+     {
+      "date": "2027-01-27",
+      "time": "amc"
+     }
+    ]
+   },
+   {
+    "symbol": "SNOW",
+    "earningsDatesV2": [
+     {
+      "date": "2027-02-24",
+      "time": "amc"
+     }
+    ]
+   },
+   {
+    "symbol": "CSCO",
+    "earningsDatesV2": [
+     {
+      "date": "2027-02-10",
+      "time": "amc"
+     }
+    ]
+   }
+  ]
+ },
+ "SOL": {
+  "takerFee": 0.00035,
+  "makerFee": 0.00005,
+  "tier1": {
+   "maxLeverage": 25,
+   "maxSizeBaseLots": 32164684,
+   "baseLotsDecimals": 2
+  },
+  "tier2MaxLeverage": 1,
+  "maintenanceBps": 5000,
+  "isolatedOnly": false
+ }
+}

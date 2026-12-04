@@ -1,0 +1,12 @@
+# Phoenix builder feedback — friction log
+
+One-line repros of everything that surprised us while building Reins on Phoenix (perp-api + Rise SDK 0.13.0),
+newest last. Each line names the evidence file in this repo. Found while building; offered as feedback, not complaints.
+
+| # | Date (UTC) | Where | What we saw | Repro / evidence |
+|---|---|---|---|---|
+| 1 | 2026-12-04 23:11 | `GET /v1/funding/overview` | `fundingRate` is 100× the value `/v1/funding/{symbol}/rates` returns for the same hour on markets with `baseLotsDecimals: 2` (SNDK, SOL; ratio ≈ 100), but equal on `baseLotsDecimals: 3` (AAPL, TSLA). Read as percent, the overview value breaks the market's own `maxFundingRatePerIntervalPercentage`. We use `/rates` | `scripts/measure-funding.mjs` → `evidence/funding-7d.json` `overviewUnitCheck` |
+| 2 | 2026-12-05 | docs, SDK "Margin" TypeScript example | maps `limitOrderRiskFactorBps: String(tier.limitOrderRiskFactor)` (REST gives `limitOrderRiskFactor: 100.0` and `limitOrderRiskFactorBps: 10000`), so the example passes 100 where a bps field expects 10000. `maintenance` uses the `...Bps` field correctly two lines later | `evidence/phoenix-probes/market-SOL.json` `leverageTiers[0]`; `src/phoenix/margin.mjs` uses the `Bps` field |
+| 3 | 2026-12-04 23:09 | `GET /v1/view/exchange/markets` | USDJPY, GBPUSD and EURUSD carry no `metadata.assetClass` (the other 112 markets do: 56 crypto, 52 equities, 4 commodities) | `scripts/measure-markets.mjs` → `evidence/markets-census.json` `noAssetClassSymbols` |
+| 4 | 2026-12-04 23:03 | `GET /v1/market/{symbol}/next-market-calendar-transition` | state names (`open`, `afterHours`) differ from the calendar JSON's session names (`CASH_SESSION`, `PRE_MARKET`, `POST_MARKET`, `OVERNIGHT`, `INTERNAL`); at 18:03 ET Friday (calendar: `POST_MARKET`) the endpoint says `currentState: "open"`, `nextMarketState: "afterHours"` at 20:00 ET. A client has to map one vocabulary onto the other to know when prices are internal | `evidence/phoenix-probes/next-calendar-transition-TSLA.json`, `market-calendar-TSLA.json` |
+| 5 | 2026-12-04 23:07 | Hawkeye `viewLiquidationPrice` (Rise `client.rpc.hawkeye`) | for an authority with no trader account the simulation fails with `InstructionError [1, "IllegalOwner"]` rather than a "trader not found" message like the REST builders give | `scripts/spike-hawkeye.mjs` → `evidence/phoenix-probes/hawkeye-view-liquidation-price-unregistered.json` |
