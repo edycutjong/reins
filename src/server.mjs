@@ -1,197 +1,115 @@
-// Reins MCP server: markets, account, plan_order, place_order, close_position, bracket, cancel_all, policy, journal.
+// Reins MCP server (stdio): markets, policy, plan_order, place_order, close_position, cancel_all, journal.
+// No tool writes the policy, and no tool reads or returns the key. The refusal contract is in every trading
+// tool's description so any agent (Claude Code, Codex CLI, …) learns it from the tool list itself.
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { listMarkets } from "./markets.mjs";
-import { json } from "./client.mjs";
-import { planOrder, placeOrder, closePosition, ordersToday } from "./trader.mjs";
-import { accountInfo, armedBrackets, bracket, cancelAll } from "./tools.mjs";
-import { describeError } from "./exchange-errors.mjs";
 
-export const VERSION = "0.1.0";
-const NETWORK = "VENUE_TBD (re-targeted to Phoenix in the next commits)";
+export const VERSION = "0.2.0";
+export const TOOL_NAMES = Object.freeze(["markets", "policy", "plan_order", "place_order", "close_position", "cancel_all", "journal"]);
 
+const json = (v) => JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x), 2);
 const text = (v) => ({ content: [{ type: "text", text: typeof v === "string" ? v : json(v) }] });
-const fail = (msg) => ({ isError: true, content: [{ type: "text", text: typeof msg === "string" ? msg : json(msg) }] });
-// A JSON number as a plain decimal string (1e-7 would not parse as a size).
-const decimalString = (n) => (typeof n === "string" ? n : /e/i.test(String(n)) ? n.toFixed(18).replace(/0+$/, "") : String(n));
+const fail = (v) => ({ isError: true, content: [{ type: "text", text: typeof v === "string" ? v : json(v) }] });
 const guard = (label, fn) => async (args) => {
   try {
     return await fn(args);
   } catch (e) {
-    return fail(e?.reinsUser ? e.message : `${label} failed: ${describeError(e)}`);
+    return fail(`${label} failed: ${e?.message ?? e}`);
   }
 };
 
-// deps: client() SDK read client; account() trading address; send(order) the signed placePerpOrder;
-// chain {placeStops, cancelStops, cancelAll} the other signed writes; native() the gas token balance;
-// journal; policy(); plans (Map, optional); now() (optional). Tests pass stubs for all of them.
-export const createServer = (deps) => {
-  const d = { plans: new Map(), now: () => Date.now(), ...deps };
+const CONTRACT =
+  "REFUSAL CONTRACT: a refused result lists violations (rule, the Phoenix field it read, value vs limit) and `fits` — " +
+  "the order that WOULD clear, computed by running the same rules (a lower leverage on the same margin, or the same ticket on " +
+  "another market). Re-plan with a fits option, or tell the user why not. Never try to raise a limit: the policy belongs to the " +
+  "user, no tool can change it, and an edited policy file stops every order until the user restarts Reins.";
+
+// deps: reins (createReins), px (Phoenix REST), client (label for the journal, e.g. "claude-code").
+export const createServer = ({ reins, px, client = process.env.REINS_CLIENT ?? "mcp" }) => {
   const server = new McpServer({ name: "reins", version: VERSION });
+  const tierNote = () => { const t = reins.tierB(); return t.enabled ? `Tier B: real mainnet orders, budget $${t.maxUsd}` : `Tier A: plans only (${t.reason})`; };
 
-  server.registerTool(
-    "markets",
-    {
-      title: "List the venue perp markets",
-      description:
-        "List the venue perpetual markets on the venue with mark/index price, max leverage, minimum size, lot and tick size, funding and open interest. Optionally filter by symbol (e.g. BTC).",
-      inputSchema: { symbol: z.string().min(1).max(16).optional().describe("Base symbol, e.g. BTC, ETH, SOL") },
-      annotations: { readOnlyHint: true, openWorldHint: true },
-    },
-    guard("markets read", async ({ symbol }) => {
-      const rows = await listMarkets(d.client(), { symbol });
-      if (symbol && rows.length === 0) return fail(`No perp market named ${symbol.toUpperCase()}. Call markets with no symbol to see all of them.`);
-      return text({ network: NETWORK, count: rows.length, markets: rows });
-    }),
-  );
+  server.registerTool("markets", {
+    title: "List Phoenix perp markets",
+    description: "List Phoenix perpetual markets (live mainnet data): kind (crypto/equity/commodity/fx), calendar state (equities close on weekends; Phoenix then prices them internally), next calendar transition, first-tier max leverage, isolated-only flag, taker fee, mark price, 24 h volume, next earnings date. Filter by symbol, or closed=true for markets whose calendar is not open right now.",
+    inputSchema: { symbol: z.string().regex(/^[A-Za-z0-9]{1,16}$/).optional().describe("e.g. SOL, TSLA"), closed: z.boolean().optional().describe("only markets that are not open now") },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  }, guard("markets", async ({ symbol, closed }) => {
+    const r = await listMarkets(px, { symbol, closed });
+    if (symbol && r.count === 0) return fail(`Phoenix has no perp market named ${symbol.toUpperCase()}; call markets with no symbol for the list.`);
+    return text(r);
+  }));
 
-  server.registerTool(
-    "account",
-    {
-      title: "Show the trading account",
-      description:
-        "Show this account's state read live from chain: gas token for gas, collateral collateral (equity, unlocked, locked as margin), margin status, open positions with entry, mark and unrealized PnL, pending take-profit/stop-loss brackets, and your policy limits with today's order count. Call it before sizing an order and after any trade.",
-      inputSchema: {},
-      annotations: { readOnlyHint: true, openWorldHint: true },
-    },
-    guard("account", async () => text({ network: NETWORK, ...(await accountInfo(d)) })),
-  );
+  server.registerTool("policy", {
+    title: "Show the user's trading policy (read-only)",
+    description: "Show the user's limits in force, the file they come from, its pinned sha256, and whether it is still intact. Read-only: only the user edits the file; there is no tool to change it, and a changed file refuses every order until the user restarts Reins.",
+    inputSchema: {},
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, guard("policy", async () => {
+    const c = reins.policyStore.check();
+    const pinned = reins.policyStore.pinned();
+    return text({ intact: c.ok, ...(c.ok ? {} : { refusing: c.rule, detail: c.detail }), path: reins.policyStore.path, sha256: pinned?.hash ?? null, policy: pinned?.policy ?? null, placedOrdersTodayUtc: reins.journal.ordersToday(), tier: tierNote(), editableBy: "the user only (edit the file, then restart Reins); no tool can change it" });
+  }));
 
-  server.registerTool(
-    "plan_order",
-    {
-      title: "Plan a perp order (no transaction)",
-      description:
-        "Plan a market-taking (IOC) perp order WITHOUT sending it: reads the exchange's max order size, margin preview and projected liquidation price, checks them against the user's policy (allowed markets, max notional of the position the order leaves in that market, min liquidation distance, daily cap), and returns the numbers plus a verdict. An ok plan gets a short-lived one-shot plan_id for place_order. Give exactly one of size (base units, e.g. \"0.1\" SOL) or notional_usd. Show the user the liquidation price before placing, or liquidationNote when there is none (small sizes have no reachable liquidation).",
-      inputSchema: {
-        market: z.string().min(1).max(16).describe("Base symbol, e.g. BTC, ETH, SOL"),
-        side: z.enum(["long", "short"]),
-        // Some clients (MCP Inspector's CLI) JSON-parse "0.1" into a number before sending it.
-        size: z.union([z.string().max(40).regex(/^\d+(\.\d+)?$/), z.number().positive().max(1e12)]).optional().describe("Size in base units, e.g. \"0.1\""),
-        notional_usd: z.number().positive().max(1_000_000).optional().describe("Size as USD notional, e.g. 20"),
-      },
-      annotations: { readOnlyHint: true, openWorldHint: true },
+  server.registerTool("plan_order", {
+    title: "Plan a Phoenix perp order (no transaction)",
+    description: "Check an order against the user's policy on LIVE Phoenix data, with no transaction: market calendar (closed / closing soon), earnings window, Phoenix leverage tier for this size, open-interest cap, funding against your side, margin mode, position cap, liquidation distance (Phoenix's margin engine), slippage walked through the live book, daily order cap. Isolated margin = notionalUsd ÷ leverage. Cleared → a single-use plan_id (TTL 60 s) and a card with every number and its Phoenix source. " + CONTRACT,
+    inputSchema: {
+      symbol: z.string().regex(/^[A-Za-z0-9]{1,16}$/).describe("Phoenix symbol, e.g. SOL, BTC, TSLA"),
+      side: z.enum(["long", "short"]),
+      notionalUsd: z.number().positive().max(10_000_000).describe("position size in USD"),
+      leverage: z.number().positive().max(100).describe("e.g. 5 (margin = notionalUsd / leverage)"),
     },
-    guard("plan_order", async ({ market, side, size: rawSize, notional_usd }) => {
-      const size = rawSize == null ? rawSize : decimalString(rawSize);
-      if ((size == null) === (notional_usd == null)) return fail("Give exactly one of size or notional_usd.");
-      try {
-        return text({ network: NETWORK, ...(await planOrder(d, { market, side, size, notionalUsd: notional_usd })) });
-      } catch (e) {
-        // An unexpected failure is journaled too (a plan never sends, so it never counts toward the cap).
-        if (!e?.reinsUser) d.journal.append({ kind: "error", stage: "plan", action: "open", sent: false, market, side, size: size ?? null, notionalUsd: notional_usd ?? null, error: describeError(e) });
-        throw e;
-      }
-    }),
-  );
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  }, guard("plan_order", async (args) => {
+    const r = await reins.plan(args, { client });
+    return r.verdict === "cleared" ? text(r) : fail(r);
+  }));
 
-  server.registerTool(
-    "place_order",
-    {
-      title: "Send a planned perp order (real testnet transaction)",
-      description:
-        "Send the order from an ok plan_order result as a real IOC transaction on the venue. Refuses an unknown, expired, already-used or stale plan (the book moved past its limit, or the position changed), re-checks the policy, and re-runs the liquidation and margin previews on live state (refusals: minLiquidationDistancePct, liquidationUnknown, marginUnknown, voucherBlocked, margin). The limit price is re-derived from the live touch and maxSlippagePct and only ever tightens. Returns the tx hash, fill and the position read back from chain. If the exchange itself refuses, the result says refused_by \"exchange\" with the reason in plain words.",
-      inputSchema: { plan_id: z.string().regex(/^plan_[0-9a-f]{12}$/).describe("plan_id from plan_order") },
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
-    },
-    guard("place_order", async ({ plan_id }) => {
-      const r = await placeOrder(d, { plan_id });
-      return r.ok ? text({ network: NETWORK, ...r }) : fail({ network: NETWORK, ...r });
-    }),
-  );
+  server.registerTool("place_order", {
+    title: "Place a cleared plan (real mainnet order only with the user's Tier B files)",
+    description: "Place the order of a cleared plan_order result. Refuses an unknown, used or expired plan_id and a changed policy; re-fetches live Phoenix data and re-runs every rule (a fact that changed since the plan refuses it). With the user's Tier B files: Phoenix builds the unsigned order, Reins cross-checks Phoenix's liquidation estimate, signs with a key that cannot withdraw, sends, and re-reads the transaction (signature + slot). Without them it stops at status \"would-place (no funded account)\" — never a fake signature. " + CONTRACT,
+    inputSchema: { plan_id: z.string().uuid().describe("plan_id from plan_order") },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+  }, guard("place_order", async ({ plan_id }) => {
+    const r = await reins.place({ plan_id }, { client });
+    return r.verdict === "refused" || r.verdict === "send_failed" ? fail(r) : text(r);
+  }));
 
-  server.registerTool(
-    "close_position",
-    {
-      title: "Close a perp position (real testnet transaction)",
-      description:
-        "Close this account's whole position in one market with an IOC order sized from the live on-chain position. Never blocked by policy: closing reduces risk. Returns the tx hash and the position left after (0 = flat).",
-      inputSchema: { market: z.string().min(1).max(16).describe("Base symbol, e.g. SOL") },
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
-    },
-    guard("close_position", async ({ market }) => {
-      const r = await closePosition(d, { market });
-      if (r.ok) {
-        // A bracket outlives the position it protected: say so, never cancel it behind the user's back.
-        try {
-          const armed = await armedBrackets(d, market);
-          if (armed.length)
-            r.bracketStillArmed = { stopIds: armed.map((x) => x.id), note: `this ${r.market} bracket stays armed and will act on your next ${r.market} position at its old trigger prices`, next: `cancel_all with market ${r.market} removes it` };
-        } catch (e) {
-          r.bracketCheck = `could not read the ${r.market} brackets (${describeError(e)}); account lists them`;
-        }
-      }
-      return r.ok ? text({ network: NETWORK, ...r }) : fail({ network: NETWORK, ...r });
-    }),
-  );
+  const tierBOnly = (name) => guard(name, async () => {
+    const t = reins.tierB();
+    if (!t.enabled) return fail({ verdict: "refused", refused_by: "reins", violations: [{ rule: "tierBNotEnabled", detail: `${name} acts on a funded Phoenix account; ${t.reason}` }] });
+    return fail({ verdict: "refused", refused_by: "reins", violations: [{ rule: "notVerifiedYet", detail: `${name} is not enabled until its Phoenix builder path is verified on the funded account; close or cancel on phoenix.trade meanwhile` }] });
+  });
 
-  server.registerTool(
-    "bracket",
-    {
-      title: "Arm take-profit + stop-loss on a position (real testnet transaction)",
-      description:
-        "Arm a linked take-profit and stop-loss (one cancels the other) on this account's open position in one market. Triggers are percentages away from the current mark; both legs close the WHOLE position at trigger time as reduce-only market orders held on chain, so a bracket can only reduce risk. Needs an existing position and no pending bracket on that market; holds 0.15 gas token per leg until it fires or is cancelled (cancel_all refunds it). Only this key's own account can arm stops.",
-      inputSchema: {
-        market: z.string().min(1).max(16).describe("Base symbol of the market with the open position, e.g. SOL"),
-        take_profit_pct: z.number().min(0.1).max(50).describe("Take-profit distance from the current mark, in percent (e.g. 3)"),
-        stop_loss_pct: z.number().min(0.1).max(50).describe("Stop-loss distance from the current mark, in percent (e.g. 2)"),
-      },
-      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
-    },
-    guard("bracket", async (args) => {
-      const r = await bracket(d, args);
-      return r.ok ? text({ network: NETWORK, ...r }) : fail({ network: NETWORK, ...r });
-    }),
-  );
+  server.registerTool("close_position", {
+    title: "Close one market's isolated position (Tier B)",
+    description: "Reduce-only close of the Reins subaccount's position in one market. Closing reduces risk, so the policy never blocks it. Needs the user's Tier B files.",
+    inputSchema: { symbol: z.string().regex(/^[A-Za-z0-9]{1,16}$/) },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+  }, tierBOnly("close_position"));
 
-  server.registerTool(
-    "cancel_all",
-    {
-      title: "Cancel brackets and resting orders (real testnet transaction)",
-      description:
-        "Cancel this account's pending take-profit/stop-loss brackets (their gas token is refunded) and any resting orders, in one market or in all of them (brackets are confirmed on chain, not only from the indexer, which lags). reins's own orders are immediate-or-cancel and never rest, so this mostly tears down brackets. Never blocked by policy: cancelling reduces risk. Says so when there is nothing to cancel.",
-      inputSchema: { market: z.string().min(1).max(16).optional().describe("Base symbol to limit the cancel to; omit for every market") },
-      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
-    },
-    guard("cancel_all", async (args) => {
-      const r = await cancelAll(d, args);
-      return r.ok ? text({ network: NETWORK, ...r }) : fail({ network: NETWORK, ...r });
-    }),
-  );
+  server.registerTool("cancel_all", {
+    title: "Cancel open orders and conditionals (Tier B)",
+    description: "Cancel the Reins subaccount's open orders and conditional orders. Reduces risk; never blocked by policy. Needs the user's Tier B files.",
+    inputSchema: { symbol: z.string().regex(/^[A-Za-z0-9]{1,16}$/).optional() },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+  }, tierBOnly("cancel_all"));
 
-  server.registerTool(
-    "policy",
-    {
-      title: "Show the trading policy",
-      description:
-        "Show the user's trading limits (max position notional per market, min liquidation distance, allowed markets, daily order cap, slippage, plan lifetime), where they come from, and how many orders were sent today. Read-only: only the user changes the policy file, never the agent.",
-      inputSchema: {},
-      annotations: { readOnlyHint: true, openWorldHint: false },
+  server.registerTool("journal", {
+    title: "Read the journal",
+    description: "The append-only journal of every plan, refusal (by the policy, by Reins, by the exchange) and placement, newest last, with the Phoenix sources each verdict used.",
+    inputSchema: {
+      limit: z.number().int().min(1).max(200).optional().describe("how many recent rows (default 20)"),
+      kind: z.enum(["plan", "refusal", "place", "receipt", "exchange_error"]).optional(),
     },
-    guard("policy", async () => {
-      const p = d.policy();
-      return text({ ...p, ordersSentTodayUtc: ordersToday(d), editableBy: "the user only (edit the file; there is no tool for it)" });
-    }),
-  );
-
-  server.registerTool(
-    "journal",
-    {
-      title: "Read the trade journal",
-      description:
-        "Read the append-only journal of every plan, refusal (by reins's policy or by the exchange) and transaction, newest last. Optionally filter by kind.",
-      inputSchema: {
-        limit: z.number().int().min(1).max(200).optional().describe("How many recent entries (default 20)"),
-        kind: z.enum(["plan", "refusal", "order", "close", "bracket", "cancel", "error", "note"]).optional(),
-      },
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    guard("journal", async ({ limit = 20, kind }) => {
-      const all = d.journal.read();
-      const rows = kind ? all.filter((e) => e.kind === kind) : all;
-      return text({ path: d.journal.path, total: rows.length, entries: rows.slice(-limit) });
-    }),
-  );
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  }, guard("journal", async ({ limit = 20, kind }) => {
+    const all = reins.journal.read();
+    const rows = kind ? all.filter((e) => e.kind === kind) : all;
+    return text({ path: reins.journal.path, total: rows.length, rows: rows.slice(-limit).map(({ sources, ...r }) => r) });
+  }));
 
   return server;
 };

@@ -1,0 +1,36 @@
+// Wiring: one place that builds the Reins core for the MCP server, the CLI and (keyless) the page functions.
+import { join } from "node:path";
+import { existsSync } from "node:fs";
+import { createPhoenixRest } from "./phoenix/rest.mjs";
+import { createPolicyStore, staticPolicyStore, policyPath } from "./policy.mjs";
+import { createJournal, memoryJournal } from "./journal.mjs";
+import { createReins } from "./plan.mjs";
+import { tierBStatus } from "./tierb.mjs";
+
+export const PRESETS = { page: join(import.meta.dirname, "..", "policies", "page.json"), demo: join(import.meta.dirname, "..", "policies", "demo.json") };
+
+// Tier B executor, created lazily (the key file is opened only when a cleared, re-checked plan is sent).
+const tierBExecutor = (px) => async (status) => {
+  const { createExecutor, createRpc, loadSigner } = await import("./phoenix/tx.mjs");
+  const signer = await loadSigner(status.keyPath);
+  return createExecutor({ px, rpc: createRpc(process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com"), signer, owner: status.owner, pdaIndex: status.pdaIndex });
+};
+
+// mode "mcp": the user's policy file, fail closed, pinned; real journal; Tier B if the human's files exist.
+// mode "cli": same, but an absent user policy falls back to the bundled page preset and SAYS so.
+// mode "page": bundled preset, memory journal, Tier A only (no key is ever loaded).
+export const buildReins = ({ mode = "mcp", policy, journal, px = createPhoenixRest({ cacheMs: 4000 }) } = {}) => {
+  let store, note = null;
+  if (mode === "page") store = staticPolicyStore(policy, "policies/page.json (bundled preset)");
+  else {
+    let path = policy ?? policyPath();
+    if (mode === "cli" && !policy && !process.env.REINS_POLICY && !existsSync(path)) {
+      note = `no ${path}; using the bundled page preset (${PRESETS.page}). Write your own policy file to change the limits.`;
+      path = PRESETS.page;
+    }
+    store = createPolicyStore(PRESETS[path] ?? path);
+  }
+  const tierB = mode === "page" ? () => ({ enabled: false, tier: "A", reason: "keyless page: Tier A only" }) : () => tierBStatus();
+  const reins = createReins({ px, policyStore: store, journal: journal ?? (mode === "page" ? memoryJournal() : createJournal()), tierB, executor: mode === "page" ? null : tierBExecutor(px) });
+  return { reins, px, note };
+};

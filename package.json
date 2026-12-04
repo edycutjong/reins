@@ -1,6 +1,6 @@
 {
   "name": "reins",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reins: a pre-trade guard for AI agents trading Phoenix perps on Solana. The agent plans, the user's own rules decide, Phoenix executes.",
   "license": "MIT",
   "type": "module",
@@ -10,7 +10,9 @@
   "scripts": {
     "test": "vitest run",
     "spike:reads": "node scripts/spike-reads.mjs",
-    "measure": "node scripts/measure-markets.mjs && node scripts/measure-funding.mjs"
+    "measure": "node scripts/measure-markets.mjs && node scripts/measure-funding.mjs",
+    "eval": "node scripts/eval-agents.mjs",
+    "capture": "node scripts/capture-fixtures.mjs"
   },
   "dependencies": {
     "@ellipsis-labs/rise": "0.13.0",
@@ -19,5 +21,14 @@
   },
   "devDependencies": {
     "vitest": "5.1.2"
-  }
+  },
+  "bin": {
+    "reins": "src/cli.mjs"
+  },
+  "files": [
+    "src",
+    "policies",
+    "LICENSE",
+    "README.md"
+  ]
 }
