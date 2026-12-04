@@ -1,0 +1,11 @@
+{
+ "probe": "builder-isolated-market-order-enhanced-unregistered",
+ "outcome": "phoenix-refused",
+ "method": "POST",
+ "url": "https://perp-api.phoenix.trade/v1/ix/place-isolated-market-order-enhanced",
+ "status": 404,
+ "fetchedAt": "2026-12-04T23:06:30.022Z",
+ "error": {
+  "error": "Source account not found: Trader CRDAqzirvvAJUJ15MvCNCqAFqFwkDmXLNRLzoHUXYyoP not found."
+ }
+}

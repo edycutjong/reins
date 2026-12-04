@@ -1,0 +1,24 @@
+{
+ "probe": "hawkeye-view-bbo-TSLA",
+ "rpc": "https://api.mainnet-beta.solana.com",
+ "at": "2026-12-04T23:07:57.705Z",
+ "outcome": "ok",
+ "err": null,
+ "decoded": {
+  "kind": "view_bbo",
+  "version": 1,
+  "flags": 3,
+  "bestBidTicks": "40747",
+  "bestAskTicks": "40763",
+  "markPriceTicks": "40756",
+  "indexPriceTicks": "40756",
+  "markPriceLastUpdatedSlot": "477552529",
+  "indexPriceLastUpdatedSlot": "477552529"
+ },
+ "logsTail": [
+  "Program RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj invoke [1]",
+  "Program RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj consumed 231039 of 1399850 compute units",
+  "Program return: RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj cUGnH6Mfyu8BAAMAAAAAACufAAAAAAAAO58AAAAAAAA0nwAAAAAAADSfAAAAAAAAkd92HAAAAACR33YcAAAAAA==",
+  "Program RiSeVw3ZjNfsaXPRb4mgaqYaEEt41pNNJoDvVh7pgQj success"
+ ]
+}

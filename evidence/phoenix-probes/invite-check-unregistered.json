@@ -1,0 +1,13 @@
+{
+ "probe": "invite-check-unregistered",
+ "outcome": "ok",
+ "method": "GET",
+ "url": "https://perp-api.phoenix.trade/v1/invite/check/BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:06:30.820Z",
+ "body": {
+  "whitelisted": false,
+  "whitelisted_at": null,
+  "invite_code_used": null
+ }
+}

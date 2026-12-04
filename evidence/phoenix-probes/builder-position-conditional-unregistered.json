@@ -1,0 +1,11 @@
+{
+ "probe": "builder-position-conditional-unregistered",
+ "outcome": "phoenix-refused",
+ "method": "POST",
+ "url": "https://perp-api.phoenix.trade/v1/ix/place-position-conditional-order",
+ "status": 404,
+ "fetchedAt": "2026-12-04T23:06:30.427Z",
+ "error": {
+  "error": "Trader account (0, 1) does not exist"
+ }
+}

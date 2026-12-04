@@ -1,0 +1,90 @@
+{
+ "probe": "delegate-trader-offline",
+ "at": "2026-12-04T23:08:49.137Z",
+ "signed": false,
+ "sent": false,
+ "ownerAuthority": "BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA",
+ "agentPositionAuthority": "ENqUxANgzkUwWcqGLXrCCTQXdPHCspwD3Jtr3E7PSsNM",
+ "rows": [
+  {
+   "traderPdaIndex": 0,
+   "traderSubaccountIndex": 0,
+   "instructions": [
+    {
+     "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+     "dataBytes": 8,
+     "accounts": [
+      {
+       "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+       "role": "readonly"
+      },
+      {
+       "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+       "role": "readonly"
+      },
+      {
+       "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+       "role": "readonly"
+      },
+      {
+       "address": "BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA",
+       "role": "readonly-signer",
+       "is": "owner authority (signs)"
+      },
+      {
+       "address": "CRDAqzirvvAJUJ15MvCNCqAFqFwkDmXLNRLzoHUXYyoP",
+       "role": "writable"
+      },
+      {
+       "address": "ENqUxANgzkUwWcqGLXrCCTQXdPHCspwD3Jtr3E7PSsNM",
+       "role": "readonly",
+       "is": "new position authority (agent; does not sign)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "traderPdaIndex": 1,
+   "traderSubaccountIndex": 0,
+   "instructions": [
+    {
+     "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+     "dataBytes": 8,
+     "accounts": [
+      {
+       "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+       "role": "readonly"
+      },
+      {
+       "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+       "role": "readonly"
+      },
+      {
+       "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+       "role": "readonly"
+      },
+      {
+       "address": "BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA",
+       "role": "readonly-signer",
+       "is": "owner authority (signs)"
+      },
+      {
+       "address": "Kvrb3MSHrpsZTF76BoBztnSg4Yyr7vRcQPVtDBxXLiF",
+       "role": "writable"
+      },
+      {
+       "address": "ENqUxANgzkUwWcqGLXrCCTQXdPHCspwD3Jtr3E7PSsNM",
+       "role": "readonly",
+       "is": "new position authority (agent; does not sign)"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "docs": [
+  "https://docs.phoenix.trade/sdk/accounts#set-position-authority",
+  "https://docs.phoenix.trade (Accounts: Authority and position authority; Portfolio index)"
+ ]
+}

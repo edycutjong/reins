@@ -1,0 +1,27 @@
+{
+ "probe": "builder-register-ixs",
+ "outcome": "ok",
+ "method": "POST",
+ "url": "https://perp-api.phoenix.trade/v1/exchange/build-register-ixs",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:06:30.535Z",
+ "body": {
+  "instructions": [
+   {
+    "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+    "accounts": 7,
+    "dataChars": 46
+   },
+   {
+    "programId": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+    "accounts": 8,
+    "dataChars": 58
+   }
+  ],
+  "traderPda": "CRDAqzirvvAJUJ15MvCNCqAFqFwkDmXLNRLzoHUXYyoP",
+  "traderOnboarder": "EzkM8YbCkBLaCqX2cdxtMyxfTLpKui3mWQWnhe5w2P4Z",
+  "txFeePayer": "BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA",
+  "maxPositions": 128,
+  "includeRegisterTrader": true
+ }
+}

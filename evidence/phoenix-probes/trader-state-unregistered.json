@@ -1,0 +1,44 @@
+{
+ "probe": "trader-state-unregistered",
+ "outcome": "ok",
+ "method": "GET",
+ "url": "https://perp-api.phoenix.trade/v1/trader/state/BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:06:31.102Z",
+ "body": {
+  "authority": "BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA",
+  "traderPdaIndex": 0,
+  "slot": 477552135,
+  "slotIndex": 678,
+  "snapshot": {
+   "version": 1,
+   "capabilities": {
+    "flags": 0,
+    "state": "uninitialized",
+    "capabilities": {
+     "placeLimitOrder": {
+      "immediate": false
+     },
+     "placeMarketOrder": {
+      "immediate": false
+     },
+     "riskIncreasingTrade": {
+      "immediate": false
+     },
+     "riskReducingTrade": {
+      "immediate": false
+     },
+     "depositCollateral": {
+      "immediate": false
+     },
+     "withdrawCollateral": {
+      "immediate": false
+     }
+    }
+   },
+   "makerFeeOverrideMultiplier": 1,
+   "takerFeeOverrideMultiplier": 1,
+   "subaccounts": []
+  }
+ }
+}
