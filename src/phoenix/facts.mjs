@@ -1,0 +1,188 @@
+// Live Phoenix data -> one immutable facts snapshot per market. Every fact carries the endpoint it came from
+// and when it was fetched (sources[]), so a refusal can cite "Phoenix field X at time T", never a guess.
+// assess(facts, order) adds the order-dependent numbers (size in lots, Phoenix's leverage tier for that size,
+// slippage walked through the live book, liquidation from Phoenix's own margin engine on a hypothetical account).
+import { hypotheticalLiquidation } from "./margin.mjs";
+
+export class ReinsUnavailable extends Error {
+  constructor(endpoint, status, detail) {
+    super(`Phoenix ${endpoint} did not answer usefully (${status ?? "network error"}): ${detail}`);
+    Object.assign(this, { name: "ReinsUnavailable", endpoint, status: status ?? null, detail });
+  }
+}
+export class UnknownMarket extends Error {
+  constructor(symbol) {
+    super(`Phoenix has no perp market named ${symbol}`);
+    Object.assign(this, { name: "UnknownMarket", symbol });
+  }
+}
+
+const KIND = { crypto: "crypto", equities: "equity", commodities: "commodity" };
+export const kindOf = (m) => KIND[m?.metadata?.assetClass] ?? (m?.metadata?.assetClass == null ? "fx" : String(m.metadata.assetClass));
+
+// Phoenix calendars are written in US Eastern time (docs: equities price externally "Sun 8 PM → Fri 8 PM ET").
+const ET = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+const etParts = (d) => Object.fromEntries(ET.formatToParts(d).map((p) => [p.type, p.value]));
+
+// The calendar session in force at `at` (mode e.g. CASH_SESSION, OVERNIGHT, INTERNAL), from the calendar JSON.
+// Accepts both shapes Phoenix has served: weeklySchedule.{Day}.sessions[{start,end,mode}] (2026-12-05 00:00Z)
+// and weekly_schedule.{Day}.{MODE:[{start,end}]} (2026-12-04 23:05Z probe).
+export const sessionAt = (calendar, at) => {
+  if (!calendar) return null;
+  const p = etParts(at);
+  const day = p.weekday;
+  const date = `${p.year}-${p.month}-${p.day}`;
+  const hms = `${p.hour}:${p.minute}:${p.second}`;
+  const norm = (d) => {
+    if (!d) return null;
+    if (Array.isArray(d.sessions)) return d.sessions;
+    return Object.entries(d).flatMap(([mode, list]) => (Array.isArray(list) ? list.map((s) => ({ ...s, mode })) : []));
+  };
+  const overrides = calendar.dateOverrides ?? calendar.date_overrides ?? {};
+  const weekly = calendar.weeklySchedule ?? calendar.weekly_schedule ?? {};
+  const sessions = norm(overrides[date]) ?? norm(weekly[day]) ?? [];
+  const hit = sessions.find((s) => s.start <= hms && (s.end === "00:00:00" || hms < s.end));
+  return { mode: hit?.mode ?? "NONE", etDate: date, etWeekday: day, etTime: hms.slice(0, 5), override: Boolean(overrides[date]) };
+};
+
+export const gatherFacts = async (px, symbol, { fresh = false, now = () => new Date(), withSession = true } = {}) => {
+  const sym = String(symbol).toUpperCase();
+  const o = { fresh };
+  const sources = [];
+  const cite = (r, fields) => {
+    sources.push({ endpoint: r.path ?? new URL(r.url).pathname, status: r.status, fetchedAt: r.fetchedAt, ms: r.ms, fields });
+    return r.body;
+  };
+  const need = async (endpoint, p) => {
+    try {
+      return await p;
+    } catch (e) {
+      if (e?.status === 404 && endpoint.includes("/view/exchange/market/")) throw new UnknownMarket(sym);
+      throw new ReinsUnavailable(endpoint, e?.status, e?.body?.message ?? e?.message ?? String(e));
+    }
+  };
+
+  const status = cite(await need("/v1/view/exchange/status", px.exchangeStatus(o)), ["runningState", "active", "gated"]);
+  const m = cite(await need(`/v1/view/exchange/market/${sym}`, px.market(sym, o)), ["marketStatus", "leverageTiers", "isolatedOnly", "takerFee", "riskFactors", "openInterestCapBaseLots", "statsSnapshot.openInterestBaseLots", "metadata.earningsDatesV2", "metadata.assetClass"]);
+
+  // Calendar: Phoenix answers 404 market_calendar_not_configured for 24/7 markets (crypto, FX). That is a fact.
+  let calendar;
+  try {
+    const t = cite(await px.nextCalendarTransition(sym, o), ["currentState", "nextMarketState", "utcNextTransition"]);
+    calendar = { configured: true, calendarId: t.marketCalendarId, currentState: t.currentState, nextMarketState: t.nextMarketState, utcNextTransition: t.utcNextTransition };
+  } catch (e) {
+    if (e?.status === 404 && e?.body?.error === "market_calendar_not_configured") {
+      sources.push({ endpoint: `/v1/market/${sym}/next-market-calendar-transition`, status: 404, fetchedAt: e.meta?.fetchedAt ?? now().toISOString(), ms: e.meta?.ms, fields: ["error=market_calendar_not_configured"] });
+      calendar = { configured: false, currentState: "open", note: "Phoenix has no market calendar for this market (it trades 24/7)" };
+    } else throw new ReinsUnavailable(`/v1/market/${sym}/next-market-calendar-transition`, e?.status, e?.body?.message ?? e?.message);
+  }
+  // Only when the market is not open: read the calendar JSON to name the session (e.g. INTERNAL = Phoenix
+  // prices it internally while the external market is shut). Informative; the rule reads currentState.
+  if (withSession && calendar.configured && calendar.currentState !== "open") {
+    try {
+      const c = cite(await px.marketCalendar(sym, o), ["calendar.weeklySchedule", "calendar.dateOverrides"]);
+      calendar.session = sessionAt(c.calendar, now());
+    } catch { calendar.session = null; }
+  }
+
+  const fr = cite(await need(`/v1/funding/${sym}/rates`, px.fundingRates(sym, o)), ["rates[-1].fundingRatePercentage"]);
+  const rates = [...(fr.rates ?? [])].sort((a, b) => a.timestamp - b.timestamp);
+  const latest = rates.at(-1);
+  const intervalSeconds = m.fundingIntervalSeconds ?? 3600;
+  const ratePct = latest ? Number(latest.fundingRatePercentage) : null;
+  const funding = latest
+    ? { ratePctPerInterval: ratePct, intervalSeconds, at: new Date(latest.timestamp * 1000).toISOString(), annualisedPct: ratePct * ((365 * 24 * 3600) / intervalSeconds), payer: ratePct > 0 ? "longs pay shorts" : ratePct < 0 ? "shorts pay longs" : "none" }
+    : null;
+
+  const ob = cite(await need(`/v1/view/orderbook/${sym}`, px.orderbook(sym, o)), ["bids", "asks", "mid", "slot"]);
+  const mk = cite(await need(`/v1/market/${sym}/mark-price`, px.markPrice(sym, o)), ["markPrice.price", "markPrice.slot"]);
+  const markPriceUsd = Number(mk.markPrice?.price);
+  if (!(markPriceUsd > 0)) throw new ReinsUnavailable(`/v1/market/${sym}/mark-price`, 200, "no usable mark price");
+
+  const tiers = [...(m.leverageTiers ?? [])].map((t) => ({ maxLeverage: Number(t.maxLeverage), maxSizeBaseLots: Number(t.maxSizeBaseLots) })).sort((a, b) => a.maxSizeBaseLots - b.maxSizeBaseLots);
+  const fetchedAt = sources.map((s) => s.fetchedAt).sort()[0];
+  const { description, logoUri, ...meta } = m.metadata ?? {};
+  return Object.freeze({
+    symbol: m.symbol,
+    kind: kindOf(m),
+    exchange: { runningState: status.runningState, active: status.active, gated: status.gated },
+    marketStatus: m.marketStatus,
+    isolatedOnly: Boolean(m.isolatedOnly),
+    leverageTiers: tiers,
+    maxLeverage: tiers[0]?.maxLeverage ?? 0,
+    baseLotsDecimals: m.baseLotsDecimals,
+    takerFee: m.takerFee,
+    openInterestCapBaseLots: Number(m.openInterestCapBaseLots ?? Infinity),
+    openInterestBaseLots: Number(m.statsSnapshot?.openInterestBaseLots ?? 0),
+    earningsDates: (meta.earningsDatesV2 ?? []).map((e) => ({ date: e.date, time: e.time ?? null })),
+    calendar,
+    funding,
+    book: { bids: ob.bids ?? [], asks: ob.asks ?? [], mid: ob.mid, slot: ob.slot },
+    markPriceUsd,
+    markSlot: mk.markPrice?.slot ?? mk.slot,
+    fetchedAt,
+    sources,
+    // The REST market body, for Phoenix's margin engine (Rise createMarginCalculator) in assess().
+    restMarket: { ...m, metadata: meta },
+  });
+};
+
+// Walk the visible book for `sizeUnits` on the taking side. Returns average fill vs mid in bps, or null when
+// the visible book is too thin to fill the size (the slippage rule then refuses: Reins never guesses depth).
+export const walkBook = (book, side, sizeUnits) => {
+  const levels = side === "long" ? book.asks : book.bids;
+  let left = sizeUnits;
+  let cost = 0;
+  for (const [price, size] of levels) {
+    const take = Math.min(left, Number(size));
+    cost += take * Number(price);
+    left -= take;
+    if (left <= 1e-12) break;
+  }
+  const mid = Number(book.mid ?? (Number(book.bids[0]?.[0]) + Number(book.asks[0]?.[0])) / 2);
+  if (left > 1e-12 || !(mid > 0)) return { filled: false, levels: levels.length, avgPrice: null, slippageBps: null };
+  const avg = cost / sizeUnits;
+  return { filled: true, levels: levels.length, avgPrice: avg, slippageBps: (Math.abs(avg - mid) / mid) * 1e4 };
+};
+
+// The tier Phoenix applies to a position of `sizeBaseLots`: the first tier whose size bound covers it.
+export const tierFor = (tiers, sizeBaseLots) => {
+  const i = tiers.findIndex((t) => sizeBaseLots <= t.maxSizeBaseLots);
+  return i === -1 ? { index: -1, maxLeverage: 0, maxSizeBaseLots: tiers.at(-1)?.maxSizeBaseLots ?? 0 } : { index: i, ...tiers[i] };
+};
+
+// Order-dependent numbers. order = { symbol, side: long|short, notionalUsd, leverage }. Pure given facts.
+export const assess = (facts, order, { existingPositionUsd = 0, liquidation = tierALiquidation } = {}) => {
+  const marginUsd = order.notionalUsd / order.leverage;
+  const sizeUnits = order.notionalUsd / facts.markPriceUsd;
+  const sizeBaseLots = Math.floor(sizeUnits * 10 ** facts.baseLotsDecimals);
+  const tier = tierFor(facts.leverageTiers, sizeBaseLots);
+  const book = walkBook(facts.book, order.side, sizeUnits);
+  let liq;
+  try {
+    liq = sizeBaseLots > 0 ? liquidation(facts, order, marginUsd) : { priceUsd: null, distancePct: null, source: "none (size below one lot)" };
+  } catch (e) {
+    liq = { priceUsd: null, distancePct: null, source: "error", error: e.message };
+  }
+  return {
+    marginUsd, sizeUnits, sizeBaseLots,
+    positionAfterUsd: existingPositionUsd + order.notionalUsd,
+    tier,
+    slippage: book,
+    feeUsd: order.notionalUsd * (facts.takerFee ?? 0),
+    liq,
+  };
+};
+
+// Tier A: Phoenix's own margin engine (Rise SDK) on a HYPOTHETICAL isolated account holding exactly the order's margin.
+export const TIER_A_LIQ_SOURCE = "Phoenix margin engine (Rise createMarginCalculator), local, hypothetical isolated account";
+export const tierALiquidation = (facts, order, marginUsd) => {
+  const r = hypotheticalLiquidation({ market: facts.restMarket, markPriceUsd: facts.markPriceUsd, side: order.side === "long" ? "bid" : "ask", notionalUsd: order.notionalUsd, collateralUsd: marginUsd });
+  return { priceUsd: r.liquidationPriceUsd, distancePct: r.liquidationDistancePct, source: TIER_A_LIQ_SOURCE, hypothetical: true };
+};
+
+// JSON view of facts for a card / tool result (drops the raw REST market body).
+export const publicFacts = (f) => {
+  const { restMarket, book, ...rest } = f;
+  return { ...rest, book: { mid: book.mid, slot: book.slot, bestBid: book.bids[0] ?? null, bestAsk: book.asks[0] ?? null, levels: { bids: book.bids.length, asks: book.asks.length } } };
+};

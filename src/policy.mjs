@@ -1,65 +1,101 @@
-// policy.json: the user's limits. The agent can read the policy (the `policy` tool) but no tool
-// can change it; it lives outside the repo in ~/.reins/policy.json (or $REINS_POLICY).
-import { readFileSync, existsSync } from "node:fs";
+// policy.json: the user's limits. The agent can read the policy (the `policy` tool) but no tool can change it;
+// it lives outside the repo in ~/.reins/policy.json (or $REINS_POLICY). Fail closed: a missing, unreadable or
+// invalid file refuses every order, and a file that changes while Reins runs refuses every order until a
+// human restarts it (the hash is pinned at start). Values are the user's choices, not measurements.
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { z } from "zod";
 
-export const DEFAULT_POLICY = Object.freeze({
-  maxNotionalUsd: 25, // per market, on the position an order leaves (orders cannot stack past it)
-  minLiquidationDistancePct: 15,
-  allowedMarkets: ["BTC", "ETH", "SOL"],
-  dailyOrderCap: 20,
-  maxSlippagePct: 1,
-  planTtlSec: 60,
-});
-
 export const PolicySchema = z
   .object({
-    maxNotionalUsd: z.number().positive(),
-    minLiquidationDistancePct: z.number().min(0).max(100),
-    allowedMarkets: z.array(z.string().min(1)).min(1),
+    version: z.literal(1),
+    allowedMarkets: z.array(z.string().min(1).max(16)).min(1), // ["*"] = every Phoenix market
+    maxLeverage: z.number().positive().max(100),
+    maxNotionalUsd: z.number().positive(), // cap on the POSITION the order leaves in that market, not the order
+    minLiqDistancePct: z.number().min(0).max(100),
+    blockWhenMarketClosed: z.boolean(),
+    minMinutesToCloseTransition: z.number().int().min(0).max(24 * 60),
+    earningsWindowDays: z.number().int().min(0).max(60),
+    maxAnnualisedFundingAgainstPct: z.number().min(0),
+    allowCrossMarkets: z.boolean(),
+    maxSlippageBps: z.number().min(0).max(10_000),
     dailyOrderCap: z.number().int().min(0),
-    maxSlippagePct: z.number().positive().max(10),
-    planTtlSec: z.number().int().min(5).max(600),
+    maxPlansPerMinute: z.number().int().min(1).max(600),
+    liqSourceToleranceBps: z.number().min(0).max(10_000),
+    planTtlSec: z.number().int().min(5).max(600).default(60),
   })
   .strict();
 
 export const reinsHome = () => process.env.REINS_HOME ?? join(homedir(), ".reins");
 export const policyPath = () => process.env.REINS_POLICY ?? join(reinsHome(), "policy.json");
 
-// Missing file = defaults (said so in `source`); a present but invalid file is an error, never a
-// silent fallback to defaults the user did not choose.
-export const loadPolicy = (path = policyPath()) => {
-  if (!existsSync(path)) return { ...DEFAULT_POLICY, source: "defaults (no policy file)" };
-  let p;
-  try {
-    const doc = JSON.parse(readFileSync(path, "utf8"));
-    // Spread turns null, a number or [] into no keys at all, which would read as "all defaults".
-    if (doc === null || typeof doc !== "object" || Array.isArray(doc)) throw new Error("file: must be a JSON object of policy keys");
-    p = PolicySchema.parse({ ...DEFAULT_POLICY, ...doc });
-  } catch (e) {
-    const why = e?.issues ? e.issues.map((i) => `${i.path.join(".") || "file"}: ${i.message}`).join("; ") : e.message;
-    throw Object.assign(new Error(`policy file ${path} is invalid (${why}); fix it, reins does not fall back to defaults`), { reinsUser: true });
+export class PolicyError extends Error {
+  constructor(rule, path, detail) {
+    super(`policy ${path}: ${detail}`);
+    Object.assign(this, { name: "PolicyError", rule, path, detail, reinsUser: true });
   }
-  return { ...p, allowedMarkets: p.allowedMarkets.map((s) => s.toUpperCase()), source: path };
+}
+
+export const hashText = (text) => createHash("sha256").update(text).digest("hex");
+
+// Parse policy text. Throws PolicyError(policyInvalid) with every zod issue named; never falls back to defaults.
+export const parsePolicy = (text, path = "(inline)") => {
+  let doc;
+  try {
+    doc = JSON.parse(text);
+  } catch (e) {
+    throw new PolicyError("policyInvalid", path, `not valid JSON (${e.message})`);
+  }
+  if (doc === null || typeof doc !== "object" || Array.isArray(doc)) throw new PolicyError("policyInvalid", path, "must be a JSON object of policy keys");
+  const r = PolicySchema.safeParse(doc);
+  if (!r.success) throw new PolicyError("policyInvalid", path, r.error.issues.map((i) => `${i.path.join(".") || "file"}: ${i.message}`).join("; "));
+  const p = r.data;
+  return Object.freeze({ ...p, allowedMarkets: Object.freeze(p.allowedMarkets.map((s) => s.toUpperCase())) });
 };
 
-// The rules evaluate() can emit: the user's own limits. reins's other refusals (minQuantity,
-// unknownPlan, planExpired, stalePlan, ...) are its own checks, and the receipts keep them apart.
-export const LIMIT_RULES = Object.freeze(["allowedMarkets", "maxNotionalUsd", "minLiquidationDistancePct", "dailyOrderCap"]);
-
-// Pure: facts in, violations out. Each violation names the rule and the next safe action.
-// `facts.liquidationDistancePct` null = no reachable liquidation price (a tiny long on cross margin).
-export const evaluate = (policy, facts) => {
-  const v = [];
-  if (!policy.allowedMarkets.includes(facts.market))
-    v.push({ rule: "allowedMarkets", detail: `${facts.market} is not on the allowed list (${policy.allowedMarkets.join(", ")})`, next: `pick one of ${policy.allowedMarkets.join(", ")}` });
-  if (facts.notionalUsd > policy.maxNotionalUsd)
-    v.push({ rule: "maxNotionalUsd", detail: `the position this order leaves would be $${facts.notionalUsd.toFixed(2)} notional, above the $${policy.maxNotionalUsd} cap per market`, next: facts.capNext ?? `reduce size to at most ${facts.maxSizeUnderCap ?? "the cap"}` });
-  if (facts.liquidationDistancePct != null && facts.liquidationDistancePct < policy.minLiquidationDistancePct)
-    v.push({ rule: "minLiquidationDistancePct", detail: `liquidation would sit ${facts.liquidationDistancePct.toFixed(2)}% from mark, closer than the ${policy.minLiquidationDistancePct}% minimum`, next: "use a smaller size (less leverage)" });
-  if (facts.ordersToday >= policy.dailyOrderCap)
-    v.push({ rule: "dailyOrderCap", detail: `${facts.ordersToday} orders already sent today (UTC), cap ${policy.dailyOrderCap}`, next: "wait for the next UTC day or raise the cap in policy.json yourself" });
-  return v;
+export const loadPolicy = (path = policyPath()) => {
+  let text;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (e) {
+    throw new PolicyError(e.code === "ENOENT" ? "policyMissing" : "policyInvalid", path, e.code === "ENOENT" ? "no policy file; Reins refuses every order until the user writes one (example: policies/demo.json)" : `unreadable (${e.code ?? e.message})`);
+  }
+  return { policy: parsePolicy(text, path), hash: hashText(text), path };
 };
+
+// Pin at start; check before every plan and place. Read-only: there is no write path in this module.
+export const createPolicyStore = (path = policyPath(), { read = (p) => readFileSync(p, "utf8") } = {}) => {
+  let pinned = null;
+  let startError = null;
+  try {
+    const text = read(path);
+    pinned = { policy: parsePolicy(text, path), hash: hashText(text), path };
+  } catch (e) {
+    startError = e instanceof PolicyError ? e : new PolicyError(e.code === "ENOENT" ? "policyMissing" : "policyInvalid", path, e.code === "ENOENT" ? "no policy file; Reins refuses every order until the user writes one (example: policies/demo.json)" : e.message);
+  }
+  // { ok: true, policy, hash } or { ok: false, rule, detail } — the caller refuses on !ok.
+  const check = () => {
+    if (startError) return { ok: false, rule: startError.rule, detail: startError.detail, path };
+    let text;
+    try {
+      text = read(path);
+    } catch (e) {
+      return { ok: false, rule: "policyChanged", detail: `the policy file was removed or became unreadable after start (${e.code ?? e.message}); restart Reins after fixing it`, path, pinnedHash: pinned.hash };
+    }
+    const hash = hashText(text);
+    if (hash !== pinned.hash) return { ok: false, rule: "policyChanged", detail: `the policy file changed after start (pinned sha256 ${pinned.hash.slice(0, 12)}…, now ${hash.slice(0, 12)}…); every order is refused until a human restarts Reins`, path, pinnedHash: pinned.hash, nowHash: hash };
+    return { ok: true, policy: pinned.policy, hash: pinned.hash, path };
+  };
+  return { path, check, pinned: () => pinned, startError: () => startError };
+};
+
+// A policy object that never touched disk (the keyless page's bundled preset, tests).
+export const staticPolicyStore = (policy, label = "(bundled preset)") => {
+  const p = parsePolicy(JSON.stringify(policy), label);
+  const hash = hashText(JSON.stringify(policy));
+  return { path: label, check: () => ({ ok: true, policy: p, hash, path: label }), pinned: () => ({ policy: p, hash, path: label }), startError: () => null };
+};
+
+export const marketAllowed = (policy, symbol) => policy.allowedMarkets.includes("*") || policy.allowedMarkets.includes(String(symbol).toUpperCase());

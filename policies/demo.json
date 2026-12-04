@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "allowedMarkets": ["*"],
+  "maxLeverage": 10,
+  "maxNotionalUsd": 40,
+  "minLiqDistancePct": 15,
+  "blockWhenMarketClosed": true,
+  "minMinutesToCloseTransition": 30,
+  "earningsWindowDays": 2,
+  "maxAnnualisedFundingAgainstPct": 50,
+  "allowCrossMarkets": true,
+  "maxSlippageBps": 30,
+  "dailyOrderCap": 30,
+  "maxPlansPerMinute": 20,
+  "liqSourceToleranceBps": 50,
+  "planTtlSec": 60
+}
