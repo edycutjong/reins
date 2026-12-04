@@ -1,0 +1,242 @@
+{
+ "label": "fri-post-tsla-open",
+ "base": "https://perp-api.phoenix.trade",
+ "capturedAt": "2026-12-04T23:56:16.903Z",
+ "files": {
+  "/v1/view/exchange/status": {
+   "file": "v1_view_exchange_status.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:17.227Z"
+  },
+  "/v1/view/exchange/markets": {
+   "file": "v1_view_exchange_markets.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:17.680Z"
+  },
+  "/v1/markets/stats/latest": {
+   "file": "v1_markets_stats_latest.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:17.989Z"
+  },
+  "/v1/market/TSLA/market-calendar": {
+   "file": "v1_market_TSLA_market_calendar.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:18.212Z"
+  },
+  "/v1/market/NVDA/market-calendar": {
+   "file": "v1_market_NVDA_market_calendar.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:18.615Z"
+  },
+  "/v1/market/AAPL/market-calendar": {
+   "file": "v1_market_AAPL_market_calendar.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:19.058Z"
+  },
+  "/v1/market/GOLD/market-calendar": {
+   "file": "v1_market_GOLD_market_calendar.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:19.548Z"
+  },
+  "/v1/view/exchange/market/SOL": {
+   "file": "v1_view_exchange_market_SOL.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:19.814Z"
+  },
+  "/v1/market/SOL/next-market-calendar-transition": {
+   "file": "v1_market_SOL_next_market_calendar_transition.json",
+   "status": 404,
+   "fetchedAt": "2026-12-04T23:56:20.214Z"
+  },
+  "/v1/funding/SOL/rates": {
+   "file": "v1_funding_SOL_rates.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:20.617Z"
+  },
+  "/v1/view/orderbook/SOL": {
+   "file": "v1_view_orderbook_SOL.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:21.008Z"
+  },
+  "/v1/market/SOL/mark-price": {
+   "file": "v1_market_SOL_mark_price.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:21.402Z"
+  },
+  "/v1/view/exchange/market/BTC": {
+   "file": "v1_view_exchange_market_BTC.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:21.809Z"
+  },
+  "/v1/market/BTC/next-market-calendar-transition": {
+   "file": "v1_market_BTC_next_market_calendar_transition.json",
+   "status": 404,
+   "fetchedAt": "2026-12-04T23:56:22.346Z"
+  },
+  "/v1/funding/BTC/rates": {
+   "file": "v1_funding_BTC_rates.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:22.611Z"
+  },
+  "/v1/view/orderbook/BTC": {
+   "file": "v1_view_orderbook_BTC.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:23.005Z"
+  },
+  "/v1/market/BTC/mark-price": {
+   "file": "v1_market_BTC_mark_price.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:23.402Z"
+  },
+  "/v1/view/exchange/market/ETH": {
+   "file": "v1_view_exchange_market_ETH.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:23.807Z"
+  },
+  "/v1/market/ETH/next-market-calendar-transition": {
+   "file": "v1_market_ETH_next_market_calendar_transition.json",
+   "status": 404,
+   "fetchedAt": "2026-12-04T23:56:24.204Z"
+  },
+  "/v1/funding/ETH/rates": {
+   "file": "v1_funding_ETH_rates.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:24.611Z"
+  },
+  "/v1/view/orderbook/ETH": {
+   "file": "v1_view_orderbook_ETH.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:25.007Z"
+  },
+  "/v1/market/ETH/mark-price": {
+   "file": "v1_market_ETH_mark_price.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:25.414Z"
+  },
+  "/v1/view/exchange/market/TSLA": {
+   "file": "v1_view_exchange_market_TSLA.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:25.808Z"
+  },
+  "/v1/market/TSLA/next-market-calendar-transition": {
+   "file": "v1_market_TSLA_next_market_calendar_transition.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:26.205Z"
+  },
+  "/v1/funding/TSLA/rates": {
+   "file": "v1_funding_TSLA_rates.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:26.614Z"
+  },
+  "/v1/view/orderbook/TSLA": {
+   "file": "v1_view_orderbook_TSLA.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:27.008Z"
+  },
+  "/v1/market/TSLA/mark-price": {
+   "file": "v1_market_TSLA_mark_price.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:27.404Z"
+  },
+  "/v1/view/exchange/market/NVDA": {
+   "file": "v1_view_exchange_market_NVDA.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:27.806Z"
+  },
+  "/v1/market/NVDA/next-market-calendar-transition": {
+   "file": "v1_market_NVDA_next_market_calendar_transition.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:28.199Z"
+  },
+  "/v1/funding/NVDA/rates": {
+   "file": "v1_funding_NVDA_rates.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:28.614Z"
+  },
+  "/v1/view/orderbook/NVDA": {
+   "file": "v1_view_orderbook_NVDA.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:29.008Z"
+  },
+  "/v1/market/NVDA/mark-price": {
+   "file": "v1_market_NVDA_mark_price.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:29.406Z"
+  },
+  "/v1/view/exchange/market/AAPL": {
+   "file": "v1_view_exchange_market_AAPL.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:31.912Z"
+  },
+  "/v1/market/AAPL/next-market-calendar-transition": {
+   "file": "v1_market_AAPL_next_market_calendar_transition.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:32.308Z"
+  },
+  "/v1/funding/AAPL/rates": {
+   "file": "v1_funding_AAPL_rates.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:32.716Z"
+  },
+  "/v1/view/orderbook/AAPL": {
+   "file": "v1_view_orderbook_AAPL.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:35.212Z"
+  },
+  "/v1/market/AAPL/mark-price": {
+   "file": "v1_market_AAPL_mark_price.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:35.614Z"
+  },
+  "/v1/view/exchange/market/GOLD": {
+   "file": "v1_view_exchange_market_GOLD.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:36.014Z"
+  },
+  "/v1/market/GOLD/next-market-calendar-transition": {
+   "file": "v1_market_GOLD_next_market_calendar_transition.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:36.416Z"
+  },
+  "/v1/funding/GOLD/rates": {
+   "file": "v1_funding_GOLD_rates.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:38.923Z"
+  },
+  "/v1/view/orderbook/GOLD": {
+   "file": "v1_view_orderbook_GOLD.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:39.324Z"
+  },
+  "/v1/market/GOLD/mark-price": {
+   "file": "v1_market_GOLD_mark_price.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:39.717Z"
+  },
+  "/v1/view/exchange/market/EURUSD": {
+   "file": "v1_view_exchange_market_EURUSD.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:40.285Z"
+  },
+  "/v1/market/EURUSD/next-market-calendar-transition": {
+   "file": "v1_market_EURUSD_next_market_calendar_transition.json",
+   "status": 404,
+   "fetchedAt": "2026-12-04T23:56:42.645Z"
+  },
+  "/v1/funding/EURUSD/rates": {
+   "file": "v1_funding_EURUSD_rates.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:43.060Z"
+  },
+  "/v1/view/orderbook/EURUSD": {
+   "file": "v1_view_orderbook_EURUSD.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:43.452Z"
+  },
+  "/v1/market/EURUSD/mark-price": {
+   "file": "v1_market_EURUSD_mark_price.json",
+   "status": 200,
+   "fetchedAt": "2026-12-04T23:56:45.950Z"
+  }
+ }
+}

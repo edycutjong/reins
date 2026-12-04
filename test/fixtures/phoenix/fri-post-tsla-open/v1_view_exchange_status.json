@@ -1,0 +1,11 @@
+{
+ "path": "/v1/view/exchange/status",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:56:17.227Z",
+ "body": {
+  "active": true,
+  "runningState": "active",
+  "gated": true,
+  "withdrawalsAvailable": true
+ }
+}

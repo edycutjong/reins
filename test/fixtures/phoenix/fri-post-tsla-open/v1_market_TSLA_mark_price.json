@@ -1,0 +1,14 @@
+{
+ "path": "/v1/market/TSLA/mark-price",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:56:27.404Z",
+ "body": {
+  "slot": 477566109,
+  "slotIndex": 588,
+  "symbol": "TSLA",
+  "markPrice": {
+   "price": 406.43,
+   "slot": 477566107
+  }
+ }
+}

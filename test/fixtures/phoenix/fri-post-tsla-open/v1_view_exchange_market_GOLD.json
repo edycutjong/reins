@@ -1,0 +1,134 @@
+{
+ "path": "/v1/view/exchange/market/GOLD",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:56:36.014Z",
+ "body": {
+  "symbol": "GOLD",
+  "assetId": 65556,
+  "marketStatus": "active",
+  "commodityMetadata": {
+   "isCommodity": true,
+   "isReopen": false,
+   "isAfterHours": true,
+   "status": "afterHours",
+   "afterHoursRadius": {
+    "value": 151800,
+    "decimals": 3,
+    "ui": "151.800"
+   },
+   "lastKnownIndexPrice": {
+    "value": 3796400,
+    "decimals": 3,
+    "ui": "3796.400"
+   },
+   "markPriceBand": {
+    "min": {
+     "value": 3644600,
+     "decimals": 3,
+     "ui": "3644.600"
+    },
+    "max": {
+     "value": 3948200,
+     "decimals": 3,
+     "ui": "3948.200"
+    }
+   },
+   "executionPriceBand": {
+    "min": {
+     "value": 3644600,
+     "decimals": 3,
+     "ui": "3644.600"
+    },
+    "max": {
+     "value": 3948200,
+     "decimals": 3,
+     "ui": "3948.200"
+    }
+   },
+   "lastIndexExpiryTimestamp": 1796598300
+  },
+  "metadata": {
+   "earningsDates": [],
+   "earningsDatesV2": [],
+   "name": "Gold",
+   "description": "GOLD tracks the spot price of gold (XAU/USD), quoted in USD per troy ounce.",
+   "searchAliases": [
+    "XAU"
+   ],
+   "assetClass": "commodities",
+   "logoUri": "https://phoenixcdn.trade/logos/GOLD/f745ce39bc4dac585e4b10077ff7c54e2f8192c0aa21b244e6122def06f9fe7e.svg",
+   "coinGeckoId": "tether-gold",
+   "coinMarketCapId": 39344,
+   "tokensXyzAssetId": null,
+   "calendar": {
+    "id": "cme_commodities",
+    "description": "cme_commodities",
+    "calendarUri": "https://phoenixcdn.trade/calendars/cme_commodities.json",
+    "contentSha256": "8ae2de7be9ecf3fdecc3f8e0fde6f8cfb5c7accf49768d64e29f26cb2c902288",
+    "nextMarketTransitionUtc": "2026-12-06T23:00:00Z"
+   },
+   "displayColor": "#D4AF37",
+   "circulatingSupply": null
+  },
+  "marketPubkey": "7B7hDscDNBGFpNGypFygoiANCpdM3JR2PY3JbvPvQtmk",
+  "splinePubkey": "4Xf7mkyTyWfiWnRo4oHjfwopSF46aLk8XciWotfG8voB",
+  "tickSize": 100,
+  "baseLotsDecimals": 3,
+  "takerFee": 0.00035,
+  "makerFee": 0.00005,
+  "leverageTiers": [
+   {
+    "maxLeverage": 25,
+    "maxSizeBaseLots": 696379,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 696380,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 696381,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 696382,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   }
+  ],
+  "riskFactors": {
+   "maintenance": 50,
+   "maintenanceBps": 5000,
+   "backstop": 20,
+   "backstopBps": 2000,
+   "highRisk": 10,
+   "highRiskBps": 1000,
+   "upnl": 100,
+   "upnlBps": 10000,
+   "upnlForWithdrawals": 0,
+   "upnlForWithdrawalsBps": 0,
+   "cancelOrder": 75,
+   "cancelOrderBps": 7500
+  },
+  "fundingIntervalSeconds": 3600,
+  "fundingPeriodSeconds": 28800,
+  "maxFundingRatePerInterval": 7845,
+  "maxFundingRatePerIntervalPercentage": 0.20742444673594035,
+  "openInterestCapBaseLots": "696379",
+  "maxLiquidationSizeBaseLots": "20000",
+  "isolatedOnly": true,
+  "statsSnapshot": {
+   "slot": 477566146,
+   "slotIndex": 528,
+   "openInterestBaseLots": "15524",
+   "fundingStartIntervalTimestamp": "1796425200",
+   "cumulativeFundingRate": "267112"
+  }
+ }
+}

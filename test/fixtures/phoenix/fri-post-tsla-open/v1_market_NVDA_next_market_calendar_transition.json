@@ -1,0 +1,14 @@
+{
+ "path": "/v1/market/NVDA/next-market-calendar-transition",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:56:28.199Z",
+ "body": {
+  "market": "NVDA",
+  "marketCalendarId": "us_equities_extended",
+  "calendarUri": "https://phoenixcdn.trade/calendars/us_equities_extended.json",
+  "loadedAt": "2026-12-04T23:56:04.773763554Z",
+  "utcNextTransition": "2026-12-05T01:00:00Z",
+  "nextMarketState": "afterHours",
+  "currentState": "open"
+ }
+}

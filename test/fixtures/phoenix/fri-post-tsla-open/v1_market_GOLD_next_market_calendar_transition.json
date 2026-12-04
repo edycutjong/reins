@@ -1,0 +1,14 @@
+{
+ "path": "/v1/market/GOLD/next-market-calendar-transition",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:56:36.416Z",
+ "body": {
+  "market": "GOLD",
+  "marketCalendarId": "cme_commodities",
+  "calendarUri": "https://phoenixcdn.trade/calendars/cme_commodities.json",
+  "loadedAt": "2026-12-04T23:56:04.414527445Z",
+  "utcNextTransition": "2026-12-06T23:00:00Z",
+  "nextMarketState": "open",
+  "currentState": "afterHours"
+ }
+}

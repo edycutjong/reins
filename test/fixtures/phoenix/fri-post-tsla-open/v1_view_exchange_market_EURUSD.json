@@ -1,0 +1,127 @@
+{
+ "path": "/v1/view/exchange/market/EURUSD",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:56:40.285Z",
+ "body": {
+  "symbol": "EURUSD",
+  "assetId": 65641,
+  "marketStatus": "active",
+  "commodityMetadata": {
+   "isCommodity": true,
+   "isReopen": false,
+   "isAfterHours": true,
+   "status": "afterHours",
+   "afterHoursRadius": {
+    "value": 1083,
+    "decimals": 5,
+    "ui": "0.01083"
+   },
+   "lastKnownIndexPrice": {
+    "value": 108357,
+    "decimals": 5,
+    "ui": "1.08357"
+   },
+   "markPriceBand": {
+    "min": {
+     "value": 107274,
+     "decimals": 5,
+     "ui": "1.07274"
+    },
+    "max": {
+     "value": 109440,
+     "decimals": 5,
+     "ui": "1.09440"
+    }
+   },
+   "executionPriceBand": {
+    "min": {
+     "value": 107274,
+     "decimals": 5,
+     "ui": "1.07274"
+    },
+    "max": {
+     "value": 109440,
+     "decimals": 5,
+     "ui": "1.09440"
+    }
+   },
+   "lastIndexExpiryTimestamp": 1796594700
+  },
+  "metadata": {
+   "earningsDates": [],
+   "earningsDatesV2": [],
+   "name": "Euro",
+   "description": "EURUSD tracks the spot exchange rate of the euro against the US dollar, quoted in US dollars per euro.",
+   "classifications": [
+    "fx"
+   ],
+   "assetClass": null,
+   "logoUri": "https://phoenixcdn.trade/logos/EURUSD/2cfeb8b06325ac8a808848fecba65fed8cc946afe543b49edc87b444c9ce17da.svg",
+   "coinGeckoId": null,
+   "coinMarketCapId": null,
+   "tokensXyzAssetId": null,
+   "displayColor": null,
+   "circulatingSupply": null
+  },
+  "marketPubkey": "4Wt8wEQ1Th77qQfSjzq81xMTZcqwDpefompfhg7rZHpg",
+  "splinePubkey": "HyXSUMg1mG4n8UGGg4x2FJAQYPpTpNtQJGELy83peyic",
+  "tickSize": 1,
+  "baseLotsDecimals": 1,
+  "takerFee": 0.000035,
+  "makerFee": 0.000005,
+  "leverageTiers": [
+   {
+    "maxLeverage": 100,
+    "maxSizeBaseLots": 89545600,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 89545610,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 89545620,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 89545630,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   }
+  ],
+  "riskFactors": {
+   "maintenance": 50,
+   "maintenanceBps": 5000,
+   "backstop": 20,
+   "backstopBps": 2000,
+   "highRisk": 10,
+   "highRiskBps": 1000,
+   "upnl": 100,
+   "upnlBps": 10000,
+   "upnlForWithdrawals": 0,
+   "upnlForWithdrawalsBps": 0,
+   "cancelOrder": 75,
+   "cancelOrderBps": 7500
+  },
+  "fundingIntervalSeconds": 3600,
+  "fundingPeriodSeconds": 28800,
+  "maxFundingRatePerInterval": 260,
+  "maxFundingRatePerIntervalPercentage": 0.24014926200284487,
+  "openInterestCapBaseLots": "89545600",
+  "maxLiquidationSizeBaseLots": "4477300",
+  "isolatedOnly": false,
+  "statsSnapshot": {
+   "slot": 477566164,
+   "slotIndex": 555,
+   "openInterestBaseLots": "71803410",
+   "fundingStartIntervalTimestamp": "1796425200",
+   "cumulativeFundingRate": "726"
+  }
+ }
+}

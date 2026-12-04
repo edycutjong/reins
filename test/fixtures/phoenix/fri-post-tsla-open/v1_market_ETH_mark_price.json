@@ -1,0 +1,14 @@
+{
+ "path": "/v1/market/ETH/mark-price",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:56:25.414Z",
+ "body": {
+  "slot": 477566102,
+  "slotIndex": 563,
+  "symbol": "ETH",
+  "markPrice": {
+   "price": 1416.5,
+   "slot": 477566101
+  }
+ }
+}

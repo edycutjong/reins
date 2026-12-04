@@ -1,0 +1,14 @@
+{
+ "path": "/v1/market/SOL/mark-price",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:56:21.402Z",
+ "body": {
+  "slot": 477566084,
+  "slotIndex": 694,
+  "symbol": "SOL",
+  "markPrice": {
+   "price": 57.6,
+   "slot": 477566083
+  }
+ }
+}

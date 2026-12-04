@@ -1,0 +1,14 @@
+{
+ "path": "/v1/market/GOLD/mark-price",
+ "status": 200,
+ "fetchedAt": "2026-12-04T23:56:39.717Z",
+ "body": {
+  "slot": 477566162,
+  "slotIndex": 423,
+  "symbol": "GOLD",
+  "markPrice": {
+   "price": 3782.1,
+   "slot": 477566162
+  }
+ }
+}
