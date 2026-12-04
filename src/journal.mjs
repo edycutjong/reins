@@ -1,17 +1,19 @@
-// Append-only JSONL journal of every plan, refusal and transaction: ~/.reins/journal.jsonl.
+// Append-only JSONL journal of every plan, refusal and placement: ~/.reins/journal.jsonl ($REINS_JOURNAL).
+// Row: { n, ts, kind: plan|refusal|place|close|exchange_error|error, client, symbol, side, notionalUsd, leverage,
+//        verdict, violations[], fits, plan_id, signature, slot, txStatus, sent, tier, policyHash, sources[] }
 import { appendFileSync, readFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { reinsHome } from "./policy.mjs";
 
 const big = (_, x) => (typeof x === "bigint" ? x.toString() : x);
 
-export const createJournal = (path = process.env.REINS_JOURNAL ?? join(reinsHome(), "journal.jsonl")) => {
-  const append = (entry) => {
-    mkdirSync(dirname(path), { recursive: true });
-    const row = { at: new Date().toISOString(), ...entry };
-    appendFileSync(path, JSON.stringify(row, big) + "\n");
-    return row;
-  };
+// The daily cap counts every opening transaction Reins SENT today (UTC) — including ones that failed on chain
+// and ones whose send status is unknown. A would-place (no funded account) row is not a send.
+const countsTowardCap = (e) => e.kind === "place" && (e.sent === true || e.sent === "unknown");
+const today = (now) => now.toISOString().slice(0, 10);
+
+export const createJournal = (path = process.env.REINS_JOURNAL ?? join(reinsHome(), "journal.jsonl"), { now = () => new Date() } = {}) => {
+  let n = null;
   // A corrupt line fails closed (the daily cap cannot be counted), with a message that says where.
   const read = () => {
     if (!existsSync(path)) return [];
@@ -24,11 +26,24 @@ export const createJournal = (path = process.env.REINS_JOURNAL ?? join(reinsHome
       }
     });
   };
-  // The daily cap counts every opening transaction reins SENT today (UTC), including ones the
-  // exchange reverted (real sends) and ones whose send status is unknown. Closes never count.
-  const ordersToday = (now = new Date()) => {
-    const day = now.toISOString().slice(0, 10);
-    return read().filter((e) => e.at.startsWith(day) && (e.sent === true || e.sent === "unknown") && e.action === "open").length;
+  const append = (entry) => {
+    mkdirSync(dirname(path), { recursive: true });
+    if (n === null) n = read().reduce((m, e) => Math.max(m, e.n ?? 0), 0);
+    const row = { n: ++n, ts: now().toISOString(), ...entry };
+    appendFileSync(path, JSON.stringify(row, big) + "\n");
+    return row;
   };
+  const ordersToday = (at = now()) => read().filter((e) => e.ts?.startsWith(today(at)) && countsTowardCap(e)).length;
   return { path, append, read, ordersToday };
+};
+
+// Same interface, in memory (keyless page, tests). Nothing persists.
+export const memoryJournal = ({ now = () => new Date() } = {}) => {
+  const rows = [];
+  return {
+    path: "(memory)",
+    append: (entry) => { const row = { n: rows.length + 1, ts: now().toISOString(), ...entry }; rows.push(row); return row; },
+    read: () => rows.slice(),
+    ordersToday: (at = now()) => rows.filter((e) => e.ts.startsWith(today(at)) && countsTowardCap(e)).length,
+  };
 };

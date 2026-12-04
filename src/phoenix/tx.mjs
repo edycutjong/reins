@@ -1,0 +1,89 @@
+// Tier B execution: Phoenix REST builds the UNSIGNED isolated market order (+ its own liquidation estimate),
+// Reins signs locally with the position-authority key, sends, waits for confirmation and re-reads the
+// transaction with getTransaction. Only called after a cleared plan passed its live re-check.
+import {
+  AccountRole, address, appendTransactionMessageInstructions, createKeyPairSignerFromBytes, createSolanaRpc,
+  createTransactionMessage, getBase64EncodedWireTransaction, getSignatureFromTransaction, pipe,
+  setTransactionMessageFeePayerSigner, setTransactionMessageLifetimeUsingBlockhash, signTransactionMessageWithSigners,
+} from "@solana/kit";
+import { readFileSync } from "node:fs";
+import { priceUsdToTicksWithMarketParams } from "@ellipsis-labs/rise";
+
+export const QUOTE_LOTS_PER_USD = 1_000_000; // USDC, 6 decimals (docs: transferAmount 100_000_000 = $100)
+
+// Phoenix REST instruction JSON -> @solana/kit instruction. Accounts that must sign get our signer attached;
+// an instruction that wants any OTHER signer is refused (Reins never signs for an authority it does not hold).
+export const toKitInstruction = (ix, signer) => ({
+  programAddress: address(ix.programId),
+  accounts: ix.keys.map((k) => {
+    if (k.isSigner && k.pubkey !== signer.address) throw Object.assign(new Error(`Phoenix instruction wants signer ${k.pubkey}, Reins holds ${signer.address}`), { reinsUser: true, rule: "foreignSigner" });
+    const role = k.isSigner ? (k.isWritable ? AccountRole.WRITABLE_SIGNER : AccountRole.READONLY_SIGNER) : k.isWritable ? AccountRole.WRITABLE : AccountRole.READONLY;
+    return k.isSigner ? { address: address(k.pubkey), role, signer } : { address: address(k.pubkey), role };
+  }),
+  data: Uint8Array.from(Array.isArray(ix.data) ? ix.data : Buffer.from(ix.data, "base64")),
+});
+
+// Request body for POST /v1/ix/place-isolated-market-order-enhanced. The slippage bound rides in maxPriceInTicks
+// for buys (the request schema has no min-price field; documented in docs/PHOENIX_FEEDBACK.md).
+export const buildOrderRequest = ({ facts, order, a, policy, authority, positionAuthority = null, pdaIndex = 0 }) => {
+  const body = {
+    authority,
+    symbol: facts.symbol,
+    side: order.side === "long" ? "bid" : "ask",
+    numBaseLots: a.sizeBaseLots,
+    transferAmount: Math.round(a.marginUsd * QUOTE_LOTS_PER_USD),
+    allowCrossAndIsolatedForAsset: !facts.isolatedOnly,
+    pdaIndex,
+  };
+  if (positionAuthority) body.positionAuthority = positionAuthority;
+  if (order.side === "long") {
+    const limit = facts.markPriceUsd * (1 + policy.maxSlippageBps / 1e4);
+    body.maxPriceInTicks = Number(priceUsdToTicksWithMarketParams(limit, { tickSize: facts.restMarket.tickSize, baseLotsDecimals: facts.baseLotsDecimals }));
+  }
+  return body;
+};
+
+export const loadSigner = async (keyPath) => createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(readFileSync(keyPath, "utf8"))));
+
+// deps: px (Phoenix REST), rpc (kit RPC), signer (kit KeyPairSigner), owner (owner wallet when the signer is a
+// delegated position authority), pdaIndex, sleep, confirmTimeoutMs.
+export const createExecutor = ({ px, rpc, signer, owner = null, pdaIndex = 0, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), confirmTimeoutMs = 45_000 }) => {
+  const authority = owner ?? signer.address;
+  const positionAuthority = owner ? signer.address : null;
+  return {
+    address: signer.address,
+    // Phoenix's own estimate for the exact order (Tier B liquidation source) + the unsigned instructions.
+    build: async ({ facts, order, a, policy }) => {
+      const req = buildOrderRequest({ facts, order, a, policy, authority, positionAuthority, pdaIndex });
+      const r = await px.buildIsolatedMarketOrderEnhanced(req);
+      return { request: req, instructions: r.body.instructions, estimatedLiquidationPriceUsd: r.body.estimatedLiquidationPriceUsd ?? null, fetchedAt: r.fetchedAt };
+    },
+    send: async (instructions) => {
+      const { value: blockhash } = await rpc.getLatestBlockhash({ commitment: "confirmed" }).send();
+      const msg = pipe(
+        createTransactionMessage({ version: 0 }),
+        (m) => setTransactionMessageFeePayerSigner(signer, m),
+        (m) => setTransactionMessageLifetimeUsingBlockhash(blockhash, m),
+        (m) => appendTransactionMessageInstructions(instructions.map((ix) => toKitInstruction(ix, signer)), m),
+      );
+      const tx = await signTransactionMessageWithSigners(msg);
+      const signature = getSignatureFromTransaction(tx);
+      const wire = getBase64EncodedWireTransaction(tx);
+      await rpc.sendTransaction(wire, { encoding: "base64", preflightCommitment: "confirmed", skipPreflight: false }).send();
+      // Confirm, then re-read the landed transaction (slot + program error) — the receipt is the chain's, not ours.
+      const until = Date.now() + confirmTimeoutMs;
+      let status = null;
+      while (Date.now() < until) {
+        const { value } = await rpc.getSignatureStatuses([signature]).send();
+        status = value[0];
+        if (status && (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")) break;
+        await sleep(1000);
+      }
+      if (!status) return { signature, slot: null, txStatus: "unconfirmed", err: null };
+      const got = await rpc.getTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0, encoding: "json" }).send();
+      return { signature, slot: got?.slot != null ? Number(got.slot) : Number(status.slot), txStatus: got?.meta?.err || status.err ? "failed" : "confirmed", err: got?.meta?.err ?? status.err ?? null };
+    },
+  };
+};
+
+export const createRpc = (url) => createSolanaRpc(url);
