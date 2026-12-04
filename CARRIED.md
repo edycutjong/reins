@@ -5,7 +5,7 @@ The Solana Perps & Prediction Markets rules say: *"judges score what you build d
 This file is that statement for the code.
 
 **Origin.** Seven venue-agnostic modules were copied (files only, **no git history**) from the author's own earlier
-MIT-licensed project `dreamdex-pilot` at commit `9393f18` (2026-10-31), an MCP order guard built for a different,
+MIT-licensed project [`dreamdex-pilot`](https://github.com/edycutjong/dreamdex-pilot/tree/9393f18) at commit `9393f18` (2026-10-31), an MCP order guard built for a different,
 EVM testnet perps venue (dreamDEX on Somnia), plus that project's MIT `LICENSE` text and a `.gitignore` (edited). Nothing
 else was carried: no README, no evidence, no wallet addresses, no exchange client, no market code, no tests. At the carry
 commit `src/server.mjs` imports four modules that were deliberately not carried, so it does not run until the Phoenix rewrite.
@@ -13,7 +13,8 @@ commit `src/server.mjs` imports four modules that were deliberately not carried,
 **Scrub applied in the carry commit.** dreamDEX, Somnia and token names replaced in strings and comments, `~/.pilot` →
 `~/.reins`, `PILOT_*` env vars → `REINS_*`, `pilot*` identifiers → `reins*`, repo URL pointed at this repo, explorer URL emptied.
 Logic unchanged: only identifiers, strings and constants (`NETWORK`, `EXPLORER`, `REPO`) changed. A few venue-specific names
-(`sttHeldUntilCancel`, the `Voucher*` error names) remain until each file is rewritten for Phoenix.
+(`sttHeldUntilCancel`, the `Voucher*` error names) and some placeholder wording ("the venue") remain until each file is
+rewritten for Phoenix. To check: diff each file here against the same path at the linked origin commit.
 
 | File | Lines at carry | What it does | Planned change for Phoenix (this column is updated as each lands) |
 |---|---:|---|---|
@@ -26,4 +27,4 @@ Logic unchanged: only identifiers, strings and constants (`NETWORK`, `EXPLORER`,
 | `src/demo.mjs` | 138 | renders DEMO.md receipts from the journal | planned: Solana explorer links; receipts re-read with `getTransaction` |
 
 Everything else in this repository was written during the hackathon window, which opened on 2026-12-01; the repository's
-first commit is 2026-12-05 and every commit is dated inside the window (see `git log`).
+first commit is 2026-12-05 06:03 +0700 (2026-12-04 23:03 UTC) and every commit is dated inside the window (see `git log`).

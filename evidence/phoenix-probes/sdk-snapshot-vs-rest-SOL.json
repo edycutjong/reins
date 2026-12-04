@@ -1,0 +1,18 @@
+{
+ "probe": "sdk-snapshot-vs-rest-SOL",
+ "at": "2026-12-04T23:40:18.175Z",
+ "sdk": "@ellipsis-labs/rise 0.13.0 client.exchange.market(symbol).leverageTiers[0]",
+ "sdkSnapshotTier0": {
+  "maxLeverage": 25,
+  "maxSizeBaseLots": "32164684",
+  "limitOrderRiskFactor": 10000
+ },
+ "restTier0": {
+  "maxLeverage": 25,
+  "maxSizeBaseLots": 32164684,
+  "limitOrderRiskFactor": 100,
+  "limitOrderRiskFactorBps": 10000
+ },
+ "restUrl": "https://perp-api.phoenix.trade/v1/view/exchange/market/SOL",
+ "restFetchedAt": "2026-12-04T23:40:18.174Z"
+}
