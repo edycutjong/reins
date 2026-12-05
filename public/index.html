@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reins — the limit your AI agent cannot edit · Phoenix perps</title>
-<meta name="description" content="A pre-trade guard for AI agents trading Phoenix perps on Solana. Type an order; Reins checks it against your own rules on live Phoenix data and refuses it, or tells you what fits.">
+<title>Reins — limits no agent tool can change · Phoenix perps</title>
+<meta name="description" content="A pre-trade guard for AI agents trading Phoenix perps on Solana: your limits, which no agent tool can change, checked on live Phoenix data. Type an order and see it refused or cleared, with the data behind it.">
 <meta name="theme-color" content="#F2EEE4">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/francois-one.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,11 +14,11 @@
 <a class="skip" href="#ticket">Skip to the order ticket</a>
 <header>
   <h1>Reins</h1>
-  <p class="tag">the limit your AI agent cannot edit · Phoenix perps on Solana</p>
-  <span class="badge" id="tier-badge" title="Market data is read from Phoenix's public REST API; each verdict shows its age. Policy limits and margin are local and hypothetical. No wallet, no key.">Reading Phoenix…</span>
+  <p class="tag">limits no agent tool can change · Phoenix perps on Solana</p>
+  <span class="badge" id="tier-badge" title="Market data is read from Phoenix's public REST API. Policy limits and margin are local and hypothetical. No wallet, no key.">Reading Phoenix…</span>
 </header>
 
-<p class="lede">Letting an AI agent trade perps for you? Reins checks every order against limits the agent cannot edit, refuses the ones that break them, and shows the Phoenix data and the smaller order that fits.</p>
+<p class="lede">Letting an AI agent trade Phoenix perps for you? Reins checks every order it plans against your own limits, which no agent tool can change. It refuses the ones that break them, shows the Phoenix data behind the refusal, and offers what fits.</p>
 <main>
   <section class="left" aria-labelledby="t-h">
     <form id="ticket" class="ticket" autocomplete="off" novalidate>
@@ -47,11 +47,11 @@
       </div>
     </form>
     <div class="ticket counter" id="counter" hidden>
-      <h2>What fits <span class="mono">counter-ticket</span></h2>
+      <h2>What fits</h2>
       <div id="counter-body"></div>
     </div>
-    <p class="tierline mono" id="tierline" title="Tier A: live Phoenix reads on a hypothetical account. Nothing is signed or sent."></p>
-    <p class="tierline mono" id="age" aria-live="off"></p>
+    <p class="tierline mono" id="tierline" title="Live Phoenix reads on a hypothetical account. Nothing is signed or sent."></p>
+    <p class="tierline mono" id="age" aria-live="off" hidden></p>
     <div class="policy" id="policy-strip">
       <div id="policy-text"></div>
       <button type="button" class="ghost" id="policy-edit" aria-expanded="false" aria-controls="policy-drawer">edit (demo only)</button>

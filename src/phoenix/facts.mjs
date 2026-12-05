@@ -204,7 +204,7 @@ export const assess = (facts, order, { existingPositionUsd = 0, liquidation = ti
 };
 
 // Tier A: Phoenix's own margin engine (Rise SDK) on a HYPOTHETICAL isolated account holding exactly the order's margin.
-export const TIER_A_LIQ_SOURCE = "Phoenix margin engine (Rise createMarginCalculator), local, hypothetical isolated account";
+export const TIER_A_LIQ_SOURCE = "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account";
 export const tierALiquidation = (facts, order, marginUsd) => {
   const r = hypotheticalLiquidation({ market: facts.restMarket, markPriceUsd: facts.markPriceUsd, side: order.side === "long" ? "bid" : "ask", notionalUsd: order.notionalUsd, collateralUsd: marginUsd });
   return { priceUsd: r.liquidationPriceUsd, distancePct: r.liquidationDistancePct, source: TIER_A_LIQ_SOURCE, hypothetical: true, ...(r.liquidationPriceUsd == null ? { note: "the margin engine returns no liquidation price for this position (margin covers it)" } : {}) };

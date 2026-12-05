@@ -12,8 +12,10 @@ const LABEL = {
 const labelOf = (r) => LABEL[r] ?? r.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
 const num = (x, d = 2) => (x == null || Number.isNaN(Number(x)) ? "—" : Number(x).toLocaleString("en-US", { maximumFractionDigits: d }));
 const usd = (x) => `$${num(x)}`;
-const utc = (iso) => { const d = new Date(iso); return Number.isNaN(+d) ? "" : d.toLocaleString("en-GB", { timeZone: "UTC", day: "2-digit", month: "short", year: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).replace(",", " ·").toUpperCase() + " UTC"; };
-const when = (iso) => { const d = new Date(iso); return Number.isNaN(+d) ? "" : d.toLocaleString("en-GB", { timeZone: "UTC", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }) + " UTC"; };
+const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const p2 = (n) => String(n).padStart(2, "0");
+const utc = (iso) => { const d = new Date(iso); return Number.isNaN(+d) ? "" : `${DAY[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} UTC`; };
+const when = (iso) => { const d = new Date(iso); return Number.isNaN(+d) ? "" : `${DAY[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())} UTC`; };
 const link = (path) => (path.startsWith("/v1/") ? `<a class="mono" href="${PHOENIX}${esc(path)}" target="_blank" rel="noopener">${esc(path)}</a>` : `<span class="mono">${esc(path)}</span>`);
 
 let order = { symbol: "TSLA", side: "long", notionalUsd: 250, leverage: 5 };
@@ -83,7 +85,7 @@ function renderWhy(res) {
   let html = "";
   for (const x of v) {
     html += `<div class="rule fail"><span class="st">REFUSED</span> · <span class="rn">${esc(x.rule)}</span><p>${esc(x.detail ?? "")}</p>
-      <span class="src">${x.source ? link(x.source) + " · " : ""}${esc(x.field ?? "")} = ${esc(x.value)} · limit ${esc(x.limit)}</span></div>`;
+      <span class="src">${x.rule === "minLiqDistancePct" && x.liqPriceUsd != null ? `liquidation ${esc(usd(x.liqPriceUsd))} · ${esc(num(x.value))} % from fill · floor ${esc(x.limit)} % · ${esc(x.source ?? "")}` : `${x.source ? link(x.source) + " · " : ""}${esc(x.field ?? "")} = ${esc(x.value)} · limit ${esc(x.limit)}`}</span></div>`;
   }
   const c = res.card, pol = res.policyApplied ?? presetPolicy;
   if (c && pol) {
@@ -110,7 +112,7 @@ function fitOption(o) {
     <div class="f${chg("notionalUsd")}"><small>Size</small><span class="mono">${usd(o.notionalUsd)}</span></div>
     <div class="f${chg("leverage")}"><small>Lev</small><span class="mono">${num(o.leverage, 2)}×</span></div>
     <button type="button" class="replan">Re-plan with this</button>
-    <p class="meta mono">${esc(o.strategy)} · liquidation ≈ ${num(o.check?.liqDistancePct)} % away · slippage ${num(o.check?.slippageBps)} bps</p></div>`;
+    <p class="meta mono">${esc(o.strategy)} · liquidation ≈ ${num(o.check?.liqDistancePct)} % away (estimate) · slippage ≈ ${num(o.check?.slippageBps)} bps (estimated from Phoenix's visible book)</p></div>`;
 }
 function sameBetHtml(b) {
   const what = `${esc(b.symbol)} ${b.side === "long" ? "BUY" : "SELL"} ${usd(b.notionalUsd)} at ${num(b.leverage, 2)}×`;
@@ -147,14 +149,22 @@ function renderPolicy(pol) {
 }
 
 // One plain line on the ticket; the full Phoenix wording (session names, calendar ids) lives in the Why panel.
-const plain = (v, res) => (v.rule === "marketClosed" && v.utcNextTransition ? `${res.card?.symbol ?? "This market"} is closed. Phoenix says it ${v.nextMarketState === "open" ? "opens" : "changes state"} ${when(v.utcNextTransition)}.` : v.detail ?? v.rule);
+const plain = (v, res) => {
+  const sym = res.card?.symbol ?? "this market";
+  if (v.rule !== "marketClosed" || !v.utcNextTransition) return v.detail ?? v.rule;
+  const until = `until ${when(v.utcNextTransition)}`;
+  return v.session === "INTERNAL"
+    ? `${/equit/i.test(res.card?.calendar?.calendarId ?? "") ? "The US stock market" : `${sym}'s home market`} is shut; Phoenix is pricing ${sym} internally ${until}. Your policy blocks trading it then.`
+    : `Phoenix's calendar for ${sym} says ${v.value} ${until}. Your policy blocks trading outside the open session.`;
+};
 function render(res, o) {
   lastResult = res;
+  $("hero-hint").textContent = ""; // a caption belongs to the hero verdict only; hero() sets it after rendering
   unpend();
   const [text, cls] = stampHtml(res);
   showStamp(text, cls);
   const c = res.card;
-  $("t-meta").textContent = `${res.journalRow ? `journal row ${String(res.journalRow).padStart(4, "0")} · ` : ""}${utc(c?.fetchedAt ?? new Date().toISOString())}`;
+  $("t-meta").textContent = "";
   let reason = "";
   if (res.verdict === "cleared") reason = `<p>Every rule passed on live Phoenix data. A plan id was issued (<span class="mono">${esc((res.plan_id ?? "").slice(0, 8))}…</span>, valid ${esc(res.ttlSec)} s); a real agent would now call <span class="mono">place_order</span>, which re-checks against fresh data first.</p>`;
   else if (res.verdict === "no_verdict") reason = `<p>${esc(res.note ?? "")}</p><p class="mono">${esc(res.detail ?? "")}</p>`;
@@ -165,12 +175,12 @@ function render(res, o) {
   renderPolicy(res.policyApplied);
   if (c) {
     const l = c.liquidation;
-    $("tierline").textContent = `Tier A · live Phoenix data · hypothetical ${usd(c.marginUsd)} margin (= ${usd(c.notionalUsd)} ÷ ${num(c.leverage, 2)}×) · liquidation ${num(l.distancePct)} % away = ${l.source}`;
+    $("tierline").textContent = `Hypothetical ${usd(c.marginUsd)} margin (= ${usd(c.notionalUsd)} ÷ ${num(c.leverage, 2)}×) · liquidation ${num(l.distancePct)} % away, ${l.source}`;
     $("tierline").dataset.at = c.fetchedAt;
   } else { $("tierline").textContent = "No Phoenix data was read for this ticket, so no verdict was issued."; delete $("tierline").dataset.at; }
   tickAge();
   const unavailable = res.verdict === "no_verdict" || res.refused_by === "reins-unavailable";
-  setBadge(unavailable ? "No Phoenix data · no verdict" : "Live · mainnet data", unavailable);
+  setBadge(unavailable ? "No Phoenix data · no verdict" : "Live Phoenix mainnet data · no wallet", unavailable);
   $("announce").textContent = `${stampHtml(res)[0]}.${res.fits?.sameBet ? ` Your bet: the same ticket after ${res.fits.sameBet.when === "calendar" ? when(res.fits.sameBet.after) : res.fits.sameBet.after}.` : ""}${res.fits?.options?.length ? ` ${res.fits.options[0].differentAsset ? "Different asset, your call" : "Fits"}: ${res.fits.options.map((o) => `${o.symbol}, ${o.notionalUsd} dollars at ${o.leverage}x`).join("; ")}.` : ""}`;
 }
 
@@ -219,9 +229,12 @@ async function hero() {
   writeOrder(h.order);
   render({ ...h.result, policyApplied: h.policyApplied }, h.order);
   const at = h.result?.card?.fetchedAt ? ` Read from Phoenix at ${utc(h.result.card.fetchedAt)}.` : "";
-  $("hero-hint").textContent = h.rung === 1
-    ? `A real refusal, from Phoenix's own market calendar.${at}`
-    : `At the time of the read no Phoenix market was closed, so this is the next refusal on the ladder (rung ${h.rung}): ${h.why}.${h.rung1Returns ? ` The market-closed case returns ${when(h.rung1Returns)}.` : ""}${at}`;
+  const refused = h.result?.verdict === "refused";
+  $("hero-hint").textContent = !refused
+    ? `This ticket cleared on the data read just now; the refusal it was chosen for no longer holds.${at}`
+    : h.rung === 1
+      ? `A real refusal, from Phoenix's own market calendar.${at}`
+      : `No Phoenix market was closed at the time of the read, so this is the next live refusal (${h.why}).${h.rung1Returns ? ` The market-closed case returns ${when(h.rung1Returns)}.` : ""}${at}`;
 }
 
 // "data read N s ago": the shared first-screen verdict is CDN-cached (30 s + up to 120 s stale-while-revalidate); a typed order is read fresh (≤ 10 s Phoenix cache). The age is always shown, in the badge and under the ticket.
@@ -229,8 +242,8 @@ function tickAge() {
   const el = $("age"), at = $("tierline").dataset.at;
   if (!at) { el.textContent = ""; return; }
   const s = Math.max(0, Math.round((Date.now() - new Date(at)) / 1000));
-  el.textContent = `Phoenix data read ${s} s ago (${utc(at)})`;
-  if (!$("tier-badge").classList.contains("warn") && $("tier-badge").textContent.startsWith("Live")) $("tier-badge").textContent = `Live · mainnet data · read ${s} s ago${s > 90 ? " (edit any field to re-read)" : ""}`;
+  el.textContent = "";
+  $("t-meta").textContent = `Phoenix data read ${s} s ago · ${utc(at)}${s > 90 ? " · edit any field to re-read" : ""}`;
 }
 setInterval(tickAge, 1000);
 

@@ -91,7 +91,7 @@ export const RULES = [
     // No liquidation price is believable only when the margin covers the whole position (≤ 1×); above that, refuse.
     if (a.liq.distancePct == null && order.leverage > 1) return v("liquidationUnknown", { field: "liquidationPriceUsd", source: a.liq.source, value: null, limit: `≥ ${policy.minLiqDistancePct} %`, fix: "none", detail: `the margin engine returned no liquidation price at ${order.leverage}×; Reins refuses rather than guess` });
     return a.liq.distancePct != null && a.liq.distancePct < policy.minLiqDistancePct &&
-      v("minLiqDistancePct", { field: "liquidationPriceUsd", source: a.liq.source, value: r2(a.liq.distancePct), liqPriceUsd: r2(a.liq.priceUsd), limit: policy.minLiqDistancePct, fix: "size", detail: `liquidation would sit ${r2(a.liq.distancePct)} % from the fill (${usd(a.liq.priceUsd)}), closer than your ${policy.minLiqDistancePct} % floor` });
+      v("minLiqDistancePct", { field: "liquidation distance % (from the estimated liquidation price)", source: a.liq.source, value: r2(a.liq.distancePct), liqPriceUsd: r2(a.liq.priceUsd), limit: policy.minLiqDistancePct, fix: "size", detail: `liquidation would sit ${r2(a.liq.distancePct)} % from the fill (${usd(a.liq.priceUsd)}), closer than your ${policy.minLiqDistancePct} % floor` });
   },
   ({ facts, a, policy }) => {
     if (!a.slippage.filled) return v("maxSlippageBps", { field: "orderbook", source: EP.book(facts.symbol), value: "beyond visible book", limit: policy.maxSlippageBps, fix: "size", detail: `${facts.symbol}'s visible Phoenix book (${a.slippage.levels} levels) cannot fill ${r2(a.sizeUnits)} units` });
