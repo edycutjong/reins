@@ -1,6 +1,6 @@
 # Reins for judges: 30 seconds
 
-**Limits no agent tool can change, for AI agents that trade Phoenix perps on Solana.** The agent asks with
+**Pre-trade limits for AI agents that trade Phoenix perps on Solana, set by you and not editable through any Reins tool.** The agent asks with
 `plan_order`; Reins checks your policy against Phoenix's own live data and either refuses, naming the rule, the
 Phoenix field and what would fit, or returns a single-use `plan_id` that `place_order` re-checks before anything
 is signed.

@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/icon.svg" alt="Reins icon" width="144">
   <h1>Reins 🪢</h1>
-  <p><em>Limits no agent tool can change, for AI agents that trade Phoenix perps on Solana.</em></p>
+  <p><em>Pre-trade limits for AI agents that trade Phoenix perps on Solana, set by you and not editable through any Reins tool.</em></p>
   <a href="https://reins.edycu.dev"><img src="docs/broll/refusal.gif" alt="Live page: a TSLA $250 at 5x ticket is stamped REFUSED · MARKET CLOSED from Phoenix's calendar; What fits offers SOL; re-planned, the SOL ticket is CLEARED with a plan id" width="100%"></a>
 
   <p><sub>The live page on Sat 5 Dec 2026, 12:45 and 12:51 UTC: Phoenix's own calendar says the US stock market is shut until Mon 7 Dec 01:00 UTC, so Reins refuses the TSLA ticket and shows what fits; one click on <em>Re-plan with this</em> gets the SOL ticket CLEARED with a one-shot plan id. Plans only, no wallet, no account, no signature. Made from screenshots of the page's own elements (<a href="evidence/video/broll/README.md">sources</a>).</sub></p>

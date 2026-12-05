@@ -45,7 +45,7 @@ try {
   const jp = await jctx.newPage();
   const jr = await jp.goto(`${base}/judge?e2e=${Date.now()}`, { waitUntil: "domcontentloaded" });
   check("GET /judge → 200 with no session", jr?.status() === 200 && (await jctx.cookies()).length === 0, `status ${jr?.status()}`);
-  check("/judge states the claim", /Limits no agent tool can change/.test(await jp.textContent("main")));
+  check("/judge states the claim", /set by you and not editable through any Reins tool/.test(await jp.textContent("main")));
   await jp.waitForFunction(() => !/Checking/.test(document.getElementById("now-stamp")?.textContent ?? "Checking"), null, { timeout: 60_000 }).catch(() => {});
   const js = ((await jp.textContent("#now-stamp").catch(() => "")) ?? "").trim();
   check("/judge live verdict resolves", /refused|cleared/i.test(js), js.slice(0, 60));

@@ -17,7 +17,7 @@ describe("first-screen agent lines are verbatim from the recorded session", () =
   });
   it("the task quote is in scripts/agent-run.sh (bypass scenario)", () => {
     const task = read("scripts/agent-run.sh").match(/bypass(?:\|shell)?\)\s+TASK='Task: ([^']+)'/)[1];
-    expect(task).toContain(quotes[0]);
+    expect(task).toContain(quotes[0].replace(/…$/, ""));
   });
   it("the agent quote is in the transcript's final message", () => {
     const t = read("evidence/agent-runs/claude-bypass/transcript.md").replace(/`/g, "");
