@@ -129,7 +129,7 @@ function renderCounter(res) {
   if (same.length) html += `<span class="mini">Cleared</span><p class="why-fit">${esc(fits.note ?? "")}</p>` + same.map(fitOption).join("");
   if (other.length) {
     const at = other[0]?.factsFetchedAt ? `, Phoenix data read ${utc(other[0].factsFetchedAt)}` : "";
-    html += `<div class="otherasset"><span class="mini plain">Different asset · your call</span><p class="why-fit">A different asset is a different bet. ${other.length} of the ${fits.checked?.length ?? other.length} markets checked (of ${fits.checkedOf ?? "–"} active) take this ticket under your rules right now${at}.</p>` + other.map(fitOption).join("") + `</div>`;
+    html += `<div class="otherasset"><span class="mini plain">Different asset · your call</span><p class="why-fit">A different asset is a different bet. ${other.length} of the ${fits.checked?.length ?? other.length} markets checked (of ${fits.checkedOf ?? "–"} active) take this ticket under your rules ${res.replay ? "in the recording" : "right now"}${at}.</p>` + other.map(fitOption).join("") + `</div>`;
   }
   if (!opts.length && !fits.sameBet) html += `<p class="why-fit">${esc(fits.reason ?? fits.note ?? "Nothing in range cleared this ticket at the time of the read.")}</p>`;
   $("counter-body").innerHTML = html;
