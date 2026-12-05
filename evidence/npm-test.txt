@@ -1,8 +1,7 @@
-
 > reins@0.2.0 test
 > vitest run
  RUN  v5.1.2 <repo>
- Test Files  20 passed | 1 skipped (21)
-      Tests  179 passed | 2 skipped (181)
-   Start at  15:35:48
-   Duration  12.32s (tests 61%, import 37%, transform 2%)
+ Test Files  21 passed | 1 skipped (22)
+      Tests  182 passed | 2 skipped (184)
+   Start at  23:51:04
+   Duration  4.25s (tests 65%, import 32%, transform 2%)

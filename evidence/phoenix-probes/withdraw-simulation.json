@@ -1,0 +1,392 @@
+{
+ "probe": "withdraw-simulation",
+ "at": "2026-12-05T16:50:12.313Z",
+ "rpc": "https://api.mainnet-beta.solana.com",
+ "method": "simulateTransaction (sigVerify:false, replaceRecentBlockhash:true)",
+ "signed": false,
+ "sent": false,
+ "owner": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+ "agent": "8ziiBJn7gRQNdjGMxCgdkbi1F9mwntYorxxpTb6MZoxe",
+ "mint": "PhUsd11YkbjSaWjFncfAAmatntsjx3MgDR9B6g1ks3A",
+ "ownerDestination": "9fZjiznbgZkLorYYdJmMPMg41WocwXi7xf4kQqQkFFYu",
+ "agentDestination": "ARrquphKZTHVmdb5C5KdaPAV6beqyqV3ApHRMLAvb8be",
+ "amountUnits": "1000000",
+ "runs": [
+  {
+   "label": "A: owner authority signs (control)",
+   "signer": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+   "slot": 477850549,
+   "err": null,
+   "rpcError": null,
+   "unitsConsumed": 34787,
+   "logs": [
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]",
+    "Program log: CreateIdempotent",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 179 of 394649 compute units",
+    "Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program 11111111111111111111111111111111 invoke [2]",
+    "Program 11111111111111111111111111111111 success",
+    "Program log: Initialize the associated token account",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 37 of 389560 compute units",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 233 of 387099 compute units",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 13417 of 400000 compute units",
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+    "Program log: after settle funding",
+    "Program log: Withdraw request processed successfully: 1000000",
+    "Program log: Transferring 1000000 tokens from global vault",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 138 of 369467 compute units",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 367437 compute units",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 365810 compute units",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 21370 of 386583 compute units",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success"
+   ],
+   "accounts": [
+    {
+     "programAddress": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+     "accounts": [
+      {
+       "address": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+       "role": "writable-signer"
+      },
+      {
+       "address": "9fZjiznbgZkLorYYdJmMPMg41WocwXi7xf4kQqQkFFYu",
+       "role": "writable"
+      },
+      {
+       "address": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+       "role": "readonly"
+      },
+      {
+       "address": "PhUsd11YkbjSaWjFncfAAmatntsjx3MgDR9B6g1ks3A",
+       "role": "readonly"
+      },
+      {
+       "address": "11111111111111111111111111111111",
+       "role": "readonly"
+      },
+      {
+       "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+       "role": "readonly"
+      }
+     ]
+    },
+    {
+     "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+     "accounts": [
+      {
+       "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+       "role": "readonly"
+      },
+      {
+       "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+       "role": "readonly"
+      },
+      {
+       "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+       "role": "writable"
+      },
+      {
+       "address": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+       "role": "readonly-signer"
+      },
+      {
+       "address": "Arnxkh5Um5Udr2PSy9yPN8WXGRGRQJyrWC4f29sxB1RZ",
+       "role": "writable"
+      },
+      {
+       "address": "2nHGAaEw3D5dd4hVueaUNoygkQFmoeKqRQWnSPqSMFUC",
+       "role": "writable"
+      },
+      {
+       "address": "csZXgw2G58hbiWc9ndxaxrQVYVvqdXgQzYLuznEzHJu",
+       "role": "writable"
+      },
+      {
+       "address": "9fZjiznbgZkLorYYdJmMPMg41WocwXi7xf4kQqQkFFYu",
+       "role": "writable"
+      },
+      {
+       "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+       "role": "readonly"
+      },
+      {
+       "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+       "role": "writable"
+      },
+      {
+       "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+       "role": "writable"
+      },
+      {
+       "address": "3c3NTwpg7yW91FxijkHBXwVH1xUifun3Z8TC5eW5Si3K",
+       "role": "writable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "B: agent key (position authority) signs in the authority slot",
+   "signer": "8ziiBJn7gRQNdjGMxCgdkbi1F9mwntYorxxpTb6MZoxe",
+   "slot": 477850548,
+   "err": {
+    "InstructionError": [
+     1,
+     "IncorrectAuthority"
+    ]
+   },
+   "rpcError": null,
+   "unitsConsumed": 20300,
+   "logs": [
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]",
+    "Program log: CreateIdempotent",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 179 of 394571 compute units",
+    "Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program 11111111111111111111111111111111 invoke [2]",
+    "Program 11111111111111111111111111111111 success",
+    "Program log: Initialize the associated token account",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 37 of 389482 compute units",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 233 of 387019 compute units",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 13518 of 400000 compute units",
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 381934 compute units",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 380308 compute units",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6782 of 386482 compute units",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+   ],
+   "accounts": [
+    {
+     "programAddress": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+     "accounts": [
+      {
+       "address": "8ziiBJn7gRQNdjGMxCgdkbi1F9mwntYorxxpTb6MZoxe",
+       "role": "writable-signer"
+      },
+      {
+       "address": "9fZjiznbgZkLorYYdJmMPMg41WocwXi7xf4kQqQkFFYu",
+       "role": "writable"
+      },
+      {
+       "address": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+       "role": "readonly"
+      },
+      {
+       "address": "PhUsd11YkbjSaWjFncfAAmatntsjx3MgDR9B6g1ks3A",
+       "role": "readonly"
+      },
+      {
+       "address": "11111111111111111111111111111111",
+       "role": "readonly"
+      },
+      {
+       "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+       "role": "readonly"
+      }
+     ]
+    },
+    {
+     "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+     "accounts": [
+      {
+       "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+       "role": "readonly"
+      },
+      {
+       "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+       "role": "readonly"
+      },
+      {
+       "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+       "role": "writable"
+      },
+      {
+       "address": "8ziiBJn7gRQNdjGMxCgdkbi1F9mwntYorxxpTb6MZoxe",
+       "role": "readonly-signer"
+      },
+      {
+       "address": "Arnxkh5Um5Udr2PSy9yPN8WXGRGRQJyrWC4f29sxB1RZ",
+       "role": "writable"
+      },
+      {
+       "address": "2nHGAaEw3D5dd4hVueaUNoygkQFmoeKqRQWnSPqSMFUC",
+       "role": "writable"
+      },
+      {
+       "address": "csZXgw2G58hbiWc9ndxaxrQVYVvqdXgQzYLuznEzHJu",
+       "role": "writable"
+      },
+      {
+       "address": "9fZjiznbgZkLorYYdJmMPMg41WocwXi7xf4kQqQkFFYu",
+       "role": "writable"
+      },
+      {
+       "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+       "role": "readonly"
+      },
+      {
+       "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+       "role": "writable"
+      },
+      {
+       "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+       "role": "writable"
+      },
+      {
+       "address": "3c3NTwpg7yW91FxijkHBXwVH1xUifun3Z8TC5eW5Si3K",
+       "role": "writable"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "label": "C: agent key signs, destination = the agent's own token account",
+   "signer": "8ziiBJn7gRQNdjGMxCgdkbi1F9mwntYorxxpTb6MZoxe",
+   "slot": 477850549,
+   "err": {
+    "InstructionError": [
+     1,
+     "IncorrectAuthority"
+    ]
+   },
+   "rpcError": null,
+   "unitsConsumed": 20199,
+   "logs": [
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]",
+    "Program log: CreateIdempotent",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 179 of 394649 compute units",
+    "Program return: TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA pQAAAAAAAAA=",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program 11111111111111111111111111111111 invoke [2]",
+    "Program 11111111111111111111111111111111 success",
+    "Program log: Initialize the associated token account",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 37 of 389560 compute units",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 233 of 387099 compute units",
+    "Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success",
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 13417 of 400000 compute units",
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [1]",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 620 of 382035 compute units",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih invoke [2]",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 466 of 380409 compute units",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih success",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih consumed 6782 of 386583 compute units",
+    "Program EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih failed: Incorrect authority provided"
+   ],
+   "accounts": [
+    {
+     "programAddress": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+     "accounts": [
+      {
+       "address": "8ziiBJn7gRQNdjGMxCgdkbi1F9mwntYorxxpTb6MZoxe",
+       "role": "writable-signer"
+      },
+      {
+       "address": "ARrquphKZTHVmdb5C5KdaPAV6beqyqV3ApHRMLAvb8be",
+       "role": "writable"
+      },
+      {
+       "address": "8ziiBJn7gRQNdjGMxCgdkbi1F9mwntYorxxpTb6MZoxe",
+       "role": "readonly"
+      },
+      {
+       "address": "PhUsd11YkbjSaWjFncfAAmatntsjx3MgDR9B6g1ks3A",
+       "role": "readonly"
+      },
+      {
+       "address": "11111111111111111111111111111111",
+       "role": "readonly"
+      },
+      {
+       "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+       "role": "readonly"
+      }
+     ]
+    },
+    {
+     "programAddress": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+     "accounts": [
+      {
+       "address": "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+       "role": "readonly"
+      },
+      {
+       "address": "GdxfTLSsdSY37G6fZoYtdGDSfgFnbT2EmRpuePZxWShS",
+       "role": "readonly"
+      },
+      {
+       "address": "2zskx2iyCvb6Stg7RBZkt1f6MrF4dpYtMG3yMvKwqtUZ",
+       "role": "writable"
+      },
+      {
+       "address": "8ziiBJn7gRQNdjGMxCgdkbi1F9mwntYorxxpTb6MZoxe",
+       "role": "readonly-signer"
+      },
+      {
+       "address": "Arnxkh5Um5Udr2PSy9yPN8WXGRGRQJyrWC4f29sxB1RZ",
+       "role": "writable"
+      },
+      {
+       "address": "2nHGAaEw3D5dd4hVueaUNoygkQFmoeKqRQWnSPqSMFUC",
+       "role": "writable"
+      },
+      {
+       "address": "csZXgw2G58hbiWc9ndxaxrQVYVvqdXgQzYLuznEzHJu",
+       "role": "writable"
+      },
+      {
+       "address": "ARrquphKZTHVmdb5C5KdaPAV6beqyqV3ApHRMLAvb8be",
+       "role": "writable"
+      },
+      {
+       "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+       "role": "readonly"
+      },
+      {
+       "address": "HCrPXLByGqRh2szQi3gj7oRdRVBNi1gccAyn4CQCT3HK",
+       "role": "writable"
+      },
+      {
+       "address": "2U32rSzzrQS3eVmGHsnbw5kcqKF3wQXpHGd3hMq5YJok",
+       "role": "writable"
+      },
+      {
+       "address": "3c3NTwpg7yW91FxijkHBXwVH1xUifun3Z8TC5eW5Si3K",
+       "role": "writable"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

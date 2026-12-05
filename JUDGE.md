@@ -23,7 +23,7 @@ Videos: [pitch, 2:16](https://youtu.be/CvQSwOn25xk) · [code walkthrough, 4:55](
    session was tasked with SOL $40 at 10× and told to take what fits, then close. Reins refused it (liquidation 7.9 % away) and offered $20 at 5×. The agent placed
    that on Phoenix mainnet ([open](https://solscan.io/tx/4iu71krEX4uuShr7huAqLUAHEzSaJeM2Kz6zoZ7gLT77sYVcsvj1RHfgjAUWLVJyHyXZUy3b6VyThJqgZakYRaem)) and closed it ([close](https://solscan.io/tx/4X4fmbUruqBAapJbqZUAupNkKHqhDycnggqdhjPgmzsx6w4ZC5Mv6J74aJSZ6Eydq2jT2BdzzbkUbedKS4CCzemZ)).
 4. **Check the chain.** [`DEMO.md`](DEMO.md) lists all 16 order transactions (8 opens, 8 closes, signed by an agent key
-   a position authority that, per Phoenix's docs, cannot withdraw collateral to a wallet), each re-read from Solana. The owner's policy pin and `DelegateTrader` are linked below.
+   a position authority whose `WithdrawFunds` Phoenix refuses with `IncorrectAuthority` in a mainnet simulation, [`evidence/phoenix-probes/withdraw-simulation.json`](evidence/phoenix-probes/withdraw-simulation.json)), each re-read from Solana. The owner's policy pin and `DelegateTrader` are linked below.
 
 ## Receipts
 
@@ -31,7 +31,7 @@ Videos: [pitch, 2:16](https://youtu.be/CvQSwOn25xk) · [code walkthrough, 4:55](
 |---|---|---|
 | **16 / 16** | real Phoenix order transactions on Solana mainnet (8 opens, 8 closes) re-read with `getTransaction`; 17 refusals signed nothing; −$0.16 of USDC in fees and price moves on a $51.67 account, plus 80,000 lamports of Solana fees and a one-time 2,275,840-lamport subaccount rent, both paid by the agent key | [`DEMO.md`](DEMO.md) · [`evidence/receipts/summary.json`](evidence/receipts/summary.json) |
 | **15,000** | random order × policy cases on two captured Phoenix states: no cleared order breaks a limit; tightening never clears a refusal; same input, same verdict. 5 / 5 deliberately loosened rules caught | [`test/property.test.mjs`](test/property.test.mjs) · [`evidence/property-mutation.md`](evidence/property-mutation.md) |
-| **179** (+2 gated) | tests pass (vitest) | `npm test` · [`evidence/npm-test.txt`](evidence/npm-test.txt) |
+| **182** (+2 gated) | tests pass (vitest) | `npm test` · [`evidence/npm-test.txt`](evidence/npm-test.txt) |
 | **11 / 11** | decision evals on two frozen Phoenix states, no LLM | `npm run eval` · [`evidence/evals.json`](evidence/evals.json) |
 | **2 / 2** | gated live-Phoenix tests pass (full suite with `REINS_LIVE=1`: 181 / 181) | [`evidence/live-test.txt`](evidence/live-test.txt) · [`test/live.test.mjs`](test/live.test.mjs) |
 | **4 / 4** | Tier C: cleared plans on Phoenix's real programs in LiteSVM (local simulation) | `cargo test --locked` · [`evidence/tierc-test.txt`](evidence/tierc-test.txt) |
@@ -44,7 +44,7 @@ Videos: [pitch, 2:16](https://youtu.be/CvQSwOn25xk) · [code walkthrough, 4:55](
 
 - **Policy pin.** Memo `reins-policy:v1:<sha256>` of the policy file. Tier B opens positions only while it matches (reduce-only closes are not pin-gated):
   [3rug4D6Wuf…oC6r on Solscan](https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r)
-- **`DelegateTrader`.** Makes the agent key a position authority: it can trade the account; per [Phoenix's docs](https://docs.phoenix.trade/phoenix/collateral-and-accounts/accounts) it cannot withdraw collateral to the wallet, deposit or re-delegate (we did not attempt a withdrawal with it),
+- **`DelegateTrader`.** Makes the agent key a position authority: it can trade the account; per [Phoenix's docs](https://docs.phoenix.trade/phoenix/collateral-and-accounts/accounts) it cannot deposit or re-delegate, and it cannot withdraw: simulated on mainnet, `WithdrawFunds` signed by the agent key fails with `IncorrectAuthority` (also when paying its own account) while the owner-signed control succeeds ([`evidence/phoenix-probes/withdraw-simulation.json`](evidence/phoenix-probes/withdraw-simulation.json)),
   deposit or re-delegate:
   [5UJx73AWHD…wLZvn on Solscan](https://solscan.io/tx/5UJx73AWHDi6fYnvAUJDF5vcZa93EYujBjs6GczrbF7j1EovXnurAqPPei7Vd6LoHpoh22Sk1EmJHLzkQGPwLZvn)
 
@@ -71,7 +71,7 @@ CI replays frozen Phoenix responses for repeatable checks only; it is not the pr
    proceeds floor. The page you can try is read-only: live Phoenix data
    on a hypothetical account, no wallet.
 2. **The policy lives in Reins' process.** An agent that bypasses Reins and holds its own Phoenix key can trade
-   without it. `DelegateTrader` bounds what the agent key can do (per Phoenix's docs: trade, not withdraw to a wallet; untested here); it does not cap order size. An agent with shell or file tools can still edit the policy file: Reins then refuses every order until a human restarts it (README limit 2).
+   without it. `DelegateTrader` bounds what the agent key can do (trade, not withdraw: its `WithdrawFunds` fails with `IncorrectAuthority` in a mainnet simulation); it does not cap order size. An agent with shell or file tools can still edit the policy file: Reins then refuses every order until a human restarts it (README limit 2).
    The policy pin makes a loosened file fail closed.
 3. **Estimates before the fill, and one agent.** Before an order, liquidation is Phoenix's Rise margin calculator run
    locally. After each real fill Reins reads Phoenix's own number back; on 8 fills Reins' at-mark estimate was within
