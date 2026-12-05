@@ -89,7 +89,7 @@ Hackathon window: 2026-12-01 → 2026-12-08. This repository's first commit is 2
 
 About 605 of 1,592 starting source lines (~38 %) were carried; 434 of them (`policy`, `journal`, `server`, `demo`) have been edited and 171 are unchanged. The 987 venue lines (EVM client, markets, tools, trader) were **not** carried: they were rewritten for Phoenix.
 
-**New this week:** the Phoenix venue adapter (REST + Rise SDK), every Phoenix-native rule below, the same-bet re-planner (`src/fits.mjs`), the keyless page and `/api` functions, the `reins` CLI, the owner policy pin, `reins delegate`, the Tier C LiteSVM harness, the 163 tests, the agent runs and the receipts page. The earlier project this pattern came from is not claimed as a result of any kind.
+**New this week:** the Phoenix venue adapter (REST + Rise SDK), every Phoenix-native rule below, the same-bet re-planner (`src/fits.mjs`), the keyless page and `/api` functions, the `reins` CLI, the owner policy pin, `reins delegate`, the Tier C LiteSVM harness, the 179 tests, the agent runs, the receipts page, and the Tier B mainnet path (`close_position`, the post-fill liquidation read in `src/phoenix/postfill.mjs`, `scripts/receipts-run.mjs`, the receipts in [`DEMO.md`](DEMO.md)). The earlier project this pattern came from is not claimed as a result of any kind.
 
 ## 🏗️ Architecture & Tech Stack
 
@@ -124,7 +124,7 @@ Reins has 21 rule ids (`RULE_IDS` in [`src/rules/phoenix.mjs`](src/rules/phoenix
 | `openInterestCap`, `openInterestUnknown` | market open-interest cap vs current open interest |
 | `fundingAgainst`, `fundingUnknown` | `/v1/funding/{symbol}/rates` (annualised against your side) |
 | `marginMode` | market `isolatedOnly` |
-| `minLiqDistancePct`, `liquidationUnknown` | Rise `createMarginCalculator().simulatePositionFill`, local, hypothetical isolated account |
+| `minLiqDistancePct`, `liquidationUnknown` | Rise `createMarginCalculator().simulatePositionFill`, local, hypothetical isolated account (Tier B: at the worst-case fill). Tier B adds Phoenix's builder `estimatedLiquidationPriceUsd` before signing (`liqSourcesDisagree` over the tolerance), and after the fill `/v1/trader/state` `margin.positions[symbol].liquidationPrice` + Hawkeye `viewLiquidationPrice` |
 | `liqSourcesDisagree` | the builder's `estimatedLiquidationPriceUsd` vs the local calculator (needs a registered trader) |
 | `maxSlippageBps` | `/v1/view/orderbook/{symbol}` walked to your size (top-of-book estimate) |
 | `allowedMarkets`, `maxNotionalUsd`, `belowLotSize`, `dailyOrderCap` | your policy, plus Phoenix lot size and the local journal |
