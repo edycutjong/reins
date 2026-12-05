@@ -27,7 +27,7 @@ const CASES = [
       const { reins } = makeReins({ label: CLOSED });
       const r = await reins.plan({ symbol: "TSLA", side: "long", notionalUsd: 250, leverage: 5 });
       const t = fixtureBody(CLOSED, "/v1/market/TSLA/next-market-calendar-transition");
-      return { pass: rules(r).join() === "marketClosed" && r.violations[0].utcNextTransition === t.utcNextTransition && r.fits.kind === "markets" && (await fitsReplan(reins, r)) === "cleared", got: { rules: rules(r), currentState: r.violations?.[0]?.value, utcNextTransition: r.violations?.[0]?.utcNextTransition, fits: r.fits?.options?.map((o) => `${o.symbol} $${o.notionalUsd} ${o.leverage}x`) } };
+      return { pass: rules(r).join() === "marketClosed" && r.violations[0].utcNextTransition === t.utcNextTransition && r.fits.sameBet?.symbol === "TSLA" && r.fits.sameBet?.after === t.utcNextTransition && r.fits.kind === "markets" && r.fits.options.every((o) => o.differentAsset) && (await fitsReplan(reins, r)) === "cleared", got: { rules: rules(r), currentState: r.violations?.[0]?.value, utcNextTransition: r.violations?.[0]?.utcNextTransition, sameBet: r.fits?.sameBet?.after ?? null, fits: r.fits?.options?.map((o) => `${o.symbol} $${o.notionalUsd} ${o.leverage}x`) } };
     },
   },
   {
@@ -58,7 +58,7 @@ const CASES = [
     run: async () => {
       const { reins } = makeReins();
       const r = await reins.plan({ symbol: "SOL", side: "long", notionalUsd: 500, leverage: 10 });
-      return { pass: rules(r).join() === "minLiqDistancePct" && (await fitsReplan(reins, r)) === "cleared", got: { rules: rules(r), liqPct: r.violations?.[0]?.value, fits: r.fits?.options?.map((o) => `${o.symbol} $${o.notionalUsd} ${o.leverage}x`) } };
+      return { pass: rules(r).join() === "minLiqDistancePct" && (await fitsReplan(reins, r)) === "cleared", got: { rules: rules(r), liqPct: r.violations?.[0]?.value, sameBet: r.fits?.sameBet?.after ?? null, fits: r.fits?.options?.map((o) => `${o.symbol} $${o.notionalUsd} ${o.leverage}x`) } };
     },
   },
   {

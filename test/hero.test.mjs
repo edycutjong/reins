@@ -32,6 +32,9 @@ describe.skipIf(!have)(`hero: TSLA while Phoenix says closed (${CLOSED})`, () =>
     const o = r.fits.options[0];
     expect(o).toMatchObject({ side: "long", notionalUsd: 250, leverage: 5, check: { verdict: "cleared" } });
     expect(o.symbol).not.toBe("TSLA");
+    expect(o.differentAsset).toBe(true);
+    // ...but the first answer is the user's own bet: TSLA, same ticket, at Phoenix's next transition
+    expect(r.fits.sameBet).toMatchObject({ symbol: "TSLA", notionalUsd: 250, leverage: 5, when: "calendar", after: t.utcNextTransition });
 
     const re = await reins.plan({ symbol: o.symbol, side: o.side, notionalUsd: o.notionalUsd, leverage: o.leverage }, { client: "hero-test" });
     expect(re.verdict).toBe("cleared");

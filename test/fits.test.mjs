@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { makeReins } from "./helpers/reins.mjs";
-import { rankCandidates, sizeFits } from "../src/fits.mjs";
+import { rankCandidates, sizeFits, sameBetFor } from "../src/fits.mjs";
 import { parsePolicy } from "../src/policy.mjs";
 import { PAGE } from "./helpers/reins.mjs";
 
@@ -39,7 +39,12 @@ describe("what fits — every refusal's fits re-plans to cleared, or says why no
     expect(r.violations.map((v) => v.rule)).toEqual(["marketClosed"]);
     expect(r.fits.kind).toBe("markets");
     expect(r.fits.options[0]).toMatchObject({ symbol: "SOL", notionalUsd: 250, leverage: 5, check: { verdict: "cleared" } });
-    expect(r.fits.sameMarketAt).toMatchObject({ symbol: "GOLD", state: "open" });
+    // the user's bet comes first: the same GOLD ticket once Phoenix's calendar reopens it (a time, not a stamp)
+    expect(Object.keys(r.fits)[0]).toBe("sameBet");
+    expect(r.fits.sameBet).toMatchObject({ symbol: "GOLD", side: "long", notionalUsd: 250, leverage: 5, when: "calendar", state: "open", after: r.violations[0].utcNextTransition });
+    expect(r.fits.options.every((o) => o.differentAsset === true && o.strategy.startsWith("different asset"))).toBe(true);
+    expect(r.fits.note).toMatch(/^Different asset, your call: .* checked \d+ of \d+ other active Phoenix markets/);
+    expect(r.fits.checkedOf).toBeGreaterThanOrEqual(r.fits.checked.length);
     for (const o of r.fits.options) expect((await reins.plan({ symbol: o.symbol, side: o.side, notionalUsd: o.notionalUsd, leverage: o.leverage })).verdict).toBe("cleared");
   });
   it("daily cap → fits none with the retry time", async () => {
@@ -57,5 +62,20 @@ describe("what fits — every refusal's fits re-plans to cleared, or says why no
   });
   it("sizeFits returns nothing when even the smallest order fails", () => {
     expect(sizeFits({ symbol: "X", side: "long", notionalUsd: 100, leverage: 5 }, () => ({ violations: [{ rule: "minLiqDistancePct" }] }), ["minLiqDistancePct"])).toEqual([]);
+  });
+});
+
+describe("sameBet: the user's own bet survives a market-level refusal", () => {
+  const order = { symbol: "AVGO", side: "long", notionalUsd: 250, leverage: 5 };
+  it("earnings window → the same ticket after the report, no CLEARED claim", () => {
+    const b = sameBetFor(order, [{ rule: "earningsWindow", value: "2026-12-09 amc" }]);
+    expect(b).toMatchObject({ symbol: "AVGO", notionalUsd: 250, leverage: 5, when: "earnings", after: "2026-12-09 amc" });
+    expect(b).not.toHaveProperty("check");
+    expect(b.how).toMatch(/does not queue orders/);
+  });
+  it("a calendar refusal beats earnings; funding or allow-list refusals have no same-bet time", () => {
+    expect(sameBetFor(order, [{ rule: "earningsWindow", value: "x" }, { rule: "marketClosed", utcNextTransition: "2026-12-07T01:00:00Z", nextMarketState: "open" }]).when).toBe("calendar");
+    expect(sameBetFor(order, [{ rule: "fundingAgainst", value: 90 }])).toBeNull();
+    expect(sameBetFor(order, [{ rule: "marketClosed" }])).toBeNull(); // no transition time from Phoenix → no promised time
   });
 });

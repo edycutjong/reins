@@ -2,7 +2,9 @@
 // never guessed. Three shapes:
 //   size    — same market, same margin at lower leverage, or same leverage at a smaller size (binary search,
 //             then rounded DOWN to a human number and re-checked)
-//   markets — the same ticket on other Phoenix markets that clear right now (live facts for each candidate)
+//   markets — the same ticket on other Phoenix markets that clear right now (live facts for each candidate); these are a
+//             DIFFERENT asset (differentAsset: true), so a calendar/earnings refusal leads with `sameBet`: the same ticket on
+//             the same market once the block has passed
 //   none    — nothing an order change can fix (daily cap, exchange halted, Phoenix data missing), with the reason
 // Every option carries `check`: the verdict the rules gave it on the facts it was checked against.
 import { marketAllowed } from "./policy.mjs";
@@ -97,9 +99,13 @@ export const findFits = async ({ facts, order, violations, evalOn, factsFor, can
     if (options.length) return { kind: "size", options, note: "each option was re-checked against every rule on the same live facts" };
     return { kind: "none", reason: `no size of ${order.symbol} at or below this ticket clears every rule` };
   }
-  // Market-level refusal (closed, earnings, funding, margin mode, allow-list): try the same ticket elsewhere.
+  // Market-level refusal (closed, earnings, funding, margin mode, allow-list). The user's bet is THIS market: when the
+  // refusal has a time (calendar) or an event (earnings), the first answer is the same ticket on the same market after it.
+  // Other markets are a different bet — offered as "different asset, your call", never as the fix.
+  const sameBet = sameBetFor(order, violations);
   const calendarRefusal = rules.some((r) => r === "marketClosed" || r === "closeTransitionSoon");
-  const ranked = (await candidates({ calendarRefusal })).slice(0, maxCandidates);
+  const all = await candidates({ calendarRefusal });
+  const ranked = all.slice(0, maxCandidates);
   const options = [];
   const checked = [];
   for (const symbol of ranked) {
@@ -115,16 +121,26 @@ export const findFits = async ({ facts, order, violations, evalOn, factsFor, can
     const r = evalOn(f, alt);
     const s = summarize(r);
     checked.push({ symbol: f.symbol, ...s });
-    if (!r.violations.length) options.push({ strategy: "same ticket, another market", symbol: f.symbol, side: alt.side, notionalUsd: alt.notionalUsd, leverage: alt.leverage, marginUsd: round2(alt.notionalUsd / alt.leverage), check: s, factsFetchedAt: f.fetchedAt });
+    if (!r.violations.length) options.push({ strategy: "different asset, same ticket", differentAsset: true, symbol: f.symbol, side: alt.side, notionalUsd: alt.notionalUsd, leverage: alt.leverage, marginUsd: round2(alt.notionalUsd / alt.leverage), check: s, factsFetchedAt: f.fetchedAt });
     else if (r.violations.every((x) => SIZE_FIXABLE.has(x.rule))) {
       const [o] = sizeFits(alt, (x) => evalOn(f, x), r.violations.map((x) => x.rule));
-      if (o) options.push({ ...o, strategy: `another market, ${o.strategy}`, factsFetchedAt: f.fetchedAt });
+      if (o) options.push({ ...o, strategy: `different asset, ${o.strategy}`, differentAsset: true, factsFetchedAt: f.fetchedAt });
     }
   }
-  const reopen = violations.find((x) => x.rule === "marketClosed");
+  const scope = `checked ${checked.length} of ${all.length} other active Phoenix markets`;
   const out = options.length
-    ? { kind: "markets", options, checked, note: `${options.length} of ${checked.length} markets checked clear this ticket on live Phoenix data right now` }
-    : { kind: "none", reason: `none of the ${checked.length} markets checked (${checked.map((c) => c.symbol).join(", ")}) clears this ticket right now`, checked };
-  if (reopen?.utcNextTransition) out.sameMarketAt = { symbol: order.symbol, utc: reopen.utcNextTransition, state: reopen.nextMarketState };
-  return out;
+    ? { kind: "markets", options, checked, checkedOf: all.length, note: `Different asset, your call: ${options.length} cleared, ${scope}. A different asset is a different bet; ask the user before switching.` }
+    : { kind: "none", reason: `none of the ${checked.length} markets checked (${checked.map((c) => c.symbol).join(", ")}) clears this ticket right now`, checked, checkedOf: all.length };
+  return sameBet ? { sameBet, ...out } : out;
+};
+
+// The same ticket on the same market, after the thing that blocks it. Reins does not queue orders: the agent re-plans
+// then, against fresh Phoenix data, and every rule runs again.
+export const sameBetFor = (order, violations) => {
+  const t = { symbol: order.symbol, side: order.side, notionalUsd: order.notionalUsd, leverage: order.leverage };
+  const cal = violations.find((x) => x.rule === "marketClosed" && x.utcNextTransition);
+  if (cal) return { ...t, after: cal.utcNextTransition, when: "calendar", state: cal.nextMarketState ?? null, how: `re-plan this exact ticket after ${cal.utcNextTransition}, when Phoenix's calendar says ${order.symbol} is ${cal.nextMarketState ?? "next"}; Reins does not queue orders` };
+  const earn = violations.find((x) => x.rule === "earningsWindow" && x.value);
+  if (earn) return { ...t, after: String(earn.value), when: "earnings", state: null, how: `re-plan this exact ticket after ${order.symbol} reports (${earn.value}) and the report leaves your earnings window; Reins does not queue orders` };
+  return null;
 };

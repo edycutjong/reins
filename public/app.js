@@ -112,16 +112,24 @@ function fitOption(o) {
     <button type="button" class="replan">Re-plan with this</button>
     <p class="meta mono">${esc(o.strategy)} · liquidation ≈ ${num(o.check?.liqDistancePct)} % away · slippage ${num(o.check?.slippageBps)} bps</p></div>`;
 }
+function sameBetHtml(b) {
+  const what = `${esc(b.symbol)} ${b.side === "long" ? "BUY" : "SELL"} ${usd(b.notionalUsd)} at ${num(b.leverage, 2)}×`;
+  const after = b.when === "calendar" ? `after Phoenix reopens it, ${esc(when(b.after))}` : `after it reports earnings (${esc(b.after)})`;
+  return `<div class="samebet"><span class="mini plain">Your bet</span><p class="why-fit"><b>${what}</b>, the same ticket, ${after}. Reins does not queue orders: plan it again then and every rule runs on fresh data.</p></div>`;
+}
 function renderCounter(res) {
   const box = $("counter");
   const fits = res.fits, opts = fits?.options ?? [];
   if (res.verdict !== "refused" || !fits) { box.hidden = true; return; }
   let html = "";
-  const at = opts[0]?.factsFetchedAt ? ` (Phoenix data read ${utc(opts[0].factsFetchedAt)})` : "";
-  const note = fits.kind === "markets" && fits.checked ? `${fits.checked.filter((x) => x.verdict === "cleared").length} of ${fits.checked.length} other markets checked clear this ticket${at}` : (fits.note ?? "");
-  if (opts.length) html += `<span class="mini">Cleared</span><p class="why-fit">${esc(note)}</p>` + opts.map(fitOption).join("");
-  else html += `<p class="why-fit">${esc(fits.note ?? "Nothing in range cleared this ticket at the time of the read.")}</p>`;
-  if (fits.sameMarketAt) html += `<p class="meta mono muted">${esc(fits.sameMarketAt.symbol)} itself: ${esc(fits.sameMarketAt.state)} from ${esc(when(fits.sameMarketAt.utc))}</p>`;
+  if (fits.sameBet) html += sameBetHtml(fits.sameBet);
+  const other = opts.filter((o) => o.differentAsset), same = opts.filter((o) => !o.differentAsset);
+  if (same.length) html += `<span class="mini">Cleared</span><p class="why-fit">${esc(fits.note ?? "")}</p>` + same.map(fitOption).join("");
+  if (other.length) {
+    const at = other[0]?.factsFetchedAt ? `, Phoenix data read ${utc(other[0].factsFetchedAt)}` : "";
+    html += `<div class="otherasset"><span class="mini plain">Different asset · your call</span><p class="why-fit">A different asset is a different bet. ${other.length} of the ${fits.checked?.length ?? other.length} markets checked (of ${fits.checkedOf ?? "–"} active) take this ticket under your rules right now${at}.</p>` + other.map(fitOption).join("") + `</div>`;
+  }
+  if (!opts.length && !fits.sameBet) html += `<p class="why-fit">${esc(fits.reason ?? fits.note ?? "Nothing in range cleared this ticket at the time of the read.")}</p>`;
   $("counter-body").innerHTML = html;
   box.hidden = false;
   box.classList.remove("slide"); void box.offsetWidth; box.classList.add("slide");
@@ -163,7 +171,7 @@ function render(res, o) {
   tickAge();
   const unavailable = res.verdict === "no_verdict" || res.refused_by === "reins-unavailable";
   setBadge(unavailable ? "No Phoenix data · no verdict" : "Live · mainnet data", unavailable);
-  $("announce").textContent = `${stampHtml(res)[0]}.${res.fits?.options?.length ? ` Fits: ${res.fits.options.map((o) => `${o.symbol}, ${o.notionalUsd} dollars at ${o.leverage}x`).join("; ")}.` : ""}`;
+  $("announce").textContent = `${stampHtml(res)[0]}.${res.fits?.sameBet ? ` Your bet: the same ticket after ${res.fits.sameBet.when === "calendar" ? when(res.fits.sameBet.after) : res.fits.sameBet.after}.` : ""}${res.fits?.options?.length ? ` ${res.fits.options[0].differentAsset ? "Different asset, your call" : "Fits"}: ${res.fits.options.map((o) => `${o.symbol}, ${o.notionalUsd} dollars at ${o.leverage}x`).join("; ")}.` : ""}`;
 }
 
 async function plan() {

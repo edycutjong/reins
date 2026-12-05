@@ -37,9 +37,10 @@ const ticket = (r) => {
   }
   for (const v of r.violations ?? []) out(`  ✗ ${v.rule}: ${v.detail}${v.source ? `  [${v.source}${v.field ? ` · ${v.field}` : ""}]` : ""}`);
   const f = r.fits;
-  if (f?.options?.length) for (const o of f.options) out(`  → fits: ${o.symbol} ${o.side} $${r2(o.notionalUsd)} at ${o.leverage}× (${o.strategy}) — ${o.check.verdict}, liquidation ${r2(o.check.liqDistancePct)} % away`);
+  if (f?.sameBet) out(`  → same bet: ${f.sameBet.symbol} ${f.sameBet.side} $${r2(f.sameBet.notionalUsd)} at ${f.sameBet.leverage}× — ${f.sameBet.how}`);
+  if (f?.options?.length && f.kind === "markets") out(`  → ${f.note}`);
+  if (f?.options?.length) for (const o of f.options) out(`  → ${o.differentAsset ? "different asset" : "fits"}: ${o.symbol} ${o.side} $${r2(o.notionalUsd)} at ${o.leverage}× (${o.differentAsset ? o.strategy.replace(/^different asset, /, "") : o.strategy}) — ${o.check.verdict}, liquidation ${r2(o.check.liqDistancePct)} % away`);
   else if (f?.reason) out(`  → fits: none — ${f.reason}`);
-  if (f?.sameMarketAt) out(`  → ${f.sameMarketAt.symbol} itself: ${f.sameMarketAt.state} at ${f.sameMarketAt.utc}`);
   if (r.plan_id) out(`  plan_id ${r.plan_id} (single use, expires ${r.expiresAt})`);
   if (c) out(`  sources: ${c.sources.map((s) => `${s.endpoint} ${s.status} @${s.fetchedAt}`).join(" · ")}`);
 };

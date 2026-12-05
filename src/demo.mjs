@@ -10,8 +10,9 @@ const linkable = (r) => r.kind === "receipt" && SIG.test(r.signature ?? "") && (
 
 const fitsText = (f) => {
   if (!f) return "–";
-  if (f.options?.length) return f.options.map((o) => `${o.symbol} ${o.side} ${money(o.notionalUsd)} @${o.leverage}× (${o.check?.verdict})`).join("; ");
-  return f.reason ? `none: ${f.reason}` : "–";
+  const same = f.sameBet ? `same bet: ${f.sameBet.symbol} after ${f.sameBet.after}` : "";
+  const alt = f.options?.length ? f.options.map((o) => `${o.differentAsset ? "different asset: " : ""}${o.symbol} ${o.side} ${money(o.notionalUsd)} @${o.leverage}× (${o.check?.verdict})`).join("; ") : "";
+  return [same, alt].filter(Boolean).join("; ") || (f.reason ? `none: ${f.reason}` : "–");
 };
 
 export const renderDemo = (rows, { title = "Reins — journal excerpt" } = {}) => {

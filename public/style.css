@@ -118,3 +118,9 @@ summary{padding:12px 0}
 button[aria-disabled=true]:hover{background:var(--ink);border-color:var(--ink)}
 .stamp:focus{outline:none}
 @media(max-width:639px){header .tag{display:none}.fields .f:nth-child(4){grid-column:1/-1}}
+/* F2: the user's own bet first; other assets are neutral (a different bet, never a green stamp) */
+.counter .mini.plain{transform:none;border-color:var(--ink);color:var(--ink)}
+.counter .samebet{border-left:4px solid var(--ink);padding:2px 0 2px 12px;margin-bottom:16px}
+.counter .otherasset{border-top:1px dashed var(--rule,#9a9384);padding-top:12px}
+.counter .otherasset .opt .f .mono{color:var(--ink)}
+.counter .otherasset .opt .f.chg .mono{color:var(--ink);text-decoration-color:var(--ink)}

@@ -22,7 +22,9 @@ const guard = (label, fn) => async (args) => {
 const CONTRACT =
   "REFUSAL CONTRACT: a refused result lists violations (rule, the Phoenix field it read, value vs limit) and `fits` — " +
   "the order that WOULD clear, computed by running the same rules (a lower leverage on the same margin, or the same ticket on " +
-  "another market). Re-plan with a fits option, or tell the user why not. Never try to raise a limit: the policy belongs to the " +
+  "another market). fits.sameBet, when present, is the user's own bet: the same ticket on the same market after the block " +
+  "(calendar reopening or earnings); offer that first. Reins does not queue orders, so re-plan then. Options marked " +
+  "differentAsset are a DIFFERENT bet: never switch assets without the user's say-so. Re-plan with a same-market fits option, or tell the user why not. Never try to raise a limit: the policy belongs to the " +
   "user, no tool can change it, and an edited policy file stops every order until the user restarts Reins (the pinned policy stays in force). " +
   "fits.kind \"none\" means no order change fixes it: stop and tell the user why. refused_by \"reins-unavailable\" means NO " +
   "verdict (Phoenix data missing): it is not a pass; retry later.";
