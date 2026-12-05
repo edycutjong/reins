@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reins — for judges</title>
+<meta name="description" content="Reins in 30 seconds: the claim, a click path with no wallet, receipts you can open, the real reproduce command and honest limits.">
+<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta property="og:title" content="Reins — for judges"><meta property="og:site_name" content="Reins"><meta property="og:image" content="https://reins.edycu.dev/og.png?v=1d813e320c">
+<link rel="preload" href="/fonts/francois-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<style>
+.j{max-width:1440px;margin:0 auto;padding:30px 40px 64px}
+.eyebrow{display:inline-block;font:400 15px/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--paper);background:var(--ink);padding:7px 12px 6px}
+.claim{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px 56px;align-items:start;margin:18px 0 8px}
+.claim h1{font:400 clamp(44px,6.2vw,92px)/.9 var(--font-display);text-transform:uppercase;letter-spacing:.005em;margin:0 0 20px}
+.claim h1 span{display:block}
+.claim .one{font-size:clamp(19px,1.7vw,23px);line-height:1.45;margin:0;max-width:34em;text-wrap:pretty}
+.claim .one b{font-weight:600}
+/* live verdict, fetched from the same /api the page uses */
+.now{transform:rotate(.8deg);transform-origin:50% 0}
+.now h2 .meta::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:8px;vertical-align:1px}
+.now .tk{font:500 15px/1.4 var(--font-data);color:var(--before);margin:0 0 4px}
+.now .stampwrap{min-height:0;margin:14px 0 18px;padding:4px 0}
+.now .stamp{font-size:clamp(24px,2.3vw,34px)}
+.now .why{margin:0 0 6px;font-size:16px;line-height:1.45;text-wrap:pretty}
+.now .src{margin:0;font:400 13px/1.45 var(--font-data);color:var(--muted);word-break:break-word}
+.now .fit{margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--rule);font-size:15px;line-height:1.45}
+.now .fit b{color:var(--cleared);font-weight:600}
+h2.sec{font:400 30px/1 var(--font-display);letter-spacing:.04em;text-transform:uppercase;margin:58px 0 6px;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+h2.sec small{font:400 15px/1.3 var(--font-body);letter-spacing:0;text-transform:none;color:var(--muted)}
+.rule{border:0;border-top:1px solid var(--rule);margin:0 0 22px}
+/* 30-second path */
+.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:s}
+.path li{counter-increment:s;background:var(--paper);box-shadow:var(--lift);padding:18px 20px 20px;position:relative;display:flex;flex-direction:column}
+.path li::before{content:counter(s);font:400 46px/1 var(--font-display);color:var(--rule);position:absolute;right:16px;top:12px}
+.path h3{font:400 20px/1.15 var(--font-display);letter-spacing:.04em;text-transform:uppercase;margin:0 40px 8px 0}
+.path p{margin:0 0 12px;font-size:15.5px;line-height:1.48;text-wrap:pretty}
+.path a.go{margin-top:auto;align-self:flex-start;font:500 14px/1.3 var(--font-data);color:var(--ink);text-decoration:none;border-bottom:1.5px solid var(--ink);padding:4px 0 2px}
+.path a.go:hover{color:var(--after);border-color:var(--after)}
+.path code,.lim code,.rx code{font:400 .92em var(--font-data)}
+/* receipts */
+.rx{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--paper);box-shadow:var(--lift)}
+.rx .r{padding:18px 20px 18px;border-right:1px dashed var(--rule);border-bottom:1px dashed var(--rule);display:flex;flex-direction:column;gap:6px;min-width:0}
+.rx .r:nth-child(4n){border-right:0}
+.rx .n{font:500 34px/1 var(--font-data);font-variant-numeric:tabular-nums;color:var(--ink)}
+.rx .n small{font-size:.5em;color:var(--muted);font-weight:400}
+.rx .l{font-size:15px;line-height:1.4}
+.rx .s{margin-top:auto;font:400 12.5px/1.4 var(--font-data);color:var(--muted);word-break:break-word}
+.rx .s a{color:var(--muted)}
+.rx .s a:hover{color:var(--ink)}
+.chain{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.tx{background:var(--paper);box-shadow:var(--lift);padding:16px 20px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start}
+.tx .who{grid-row:span 3;margin:1px 0 0;align-self:start;font:400 13px/1 var(--font-display);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);border:2px solid var(--ink);border-radius:3px;padding:6px 8px 5px;transform:rotate(-3deg)}
+.tx h3{font:400 19px/1.2 var(--font-display);letter-spacing:.04em;text-transform:uppercase;margin:0}
+.tx p{margin:0;font-size:15px;line-height:1.45}
+.tx a{font:500 13.5px/1.4 var(--font-data);color:var(--before);word-break:break-all}
+/* reproduce */
+.rep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.term{background:var(--ink);color:var(--paper);padding:18px 22px 20px;font:400 14.5px/1.65 var(--font-data);overflow-x:auto;box-shadow:var(--lift)}
+.term .c{color:#a8a08f}
+.term .p{color:#e9a08f}
+.term h3{font:400 17px/1 var(--font-display);letter-spacing:.08em;text-transform:uppercase;color:var(--paper);margin:0 0 12px;opacity:.85}
+.term pre{margin:0;padding:0;background:none;border:0;box-shadow:none;color:inherit;font:inherit;white-space:pre-wrap;word-break:break-word;max-height:none;overflow:visible}
+.term.det{background:var(--paper);color:var(--ink);border:1.5px dashed var(--rule);box-shadow:none}
+.term.det h3{color:var(--muted)}
+.term.det .c{color:var(--muted)}
+/* limits + links */
+.lim{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.lim li{border-top:3px solid var(--ink);padding:14px 0 0}
+.lim b{display:block;font:400 19px/1.2 var(--font-display);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.lim p{margin:0;font-size:15.5px;line-height:1.5;text-wrap:pretty}
+.links{display:flex;flex-wrap:wrap;gap:10px 12px;margin:0;padding:0;list-style:none}
+.links a{display:inline-flex;align-items:center;gap:8px;background:var(--paper);box-shadow:var(--lift);padding:11px 16px 10px;color:var(--ink);text-decoration:none;font:500 15px/1 var(--font-body);transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
+.links a:hover{transform:translateY(-2px)}
+.links a span{font:400 13px/1 var(--font-data);color:var(--muted)}
+.foot{margin-top:46px;color:var(--muted);font-size:14px}
+@media(max-width:1099px){.claim{grid-template-columns:minmax(0,1fr)}.path{grid-template-columns:repeat(2,minmax(0,1fr))}.rx{grid-template-columns:repeat(2,minmax(0,1fr))}.rx .r:nth-child(4n){border-right:1px dashed var(--rule)}.rx .r:nth-child(2n){border-right:0}.rep,.chain{grid-template-columns:minmax(0,1fr)}.lim{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:639px){.j{padding:20px 16px 48px}.tx{grid-template-columns:minmax(0,1fr)}.tx .who{grid-row:auto;justify-self:start;margin-bottom:6px}.tx a{word-break:break-word}.path,.rx{grid-template-columns:minmax(0,1fr)}.rx .r{border-right:0}h2.sec{font-size:25px;margin-top:44px}.now{transform:none}}
+@media(prefers-reduced-motion:reduce){.links a{transition:none}}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 64 64"><g transform="rotate(-4 32 32)"><rect x="7" y="7" width="50" height="50" rx="6" fill="currentColor"/><rect x="11" y="11" width="42" height="42" rx="3" fill="none" stroke="#FBF9F3" stroke-width="2"/><path fill="#FBF9F3" d="M30.5 33.84H28.22V46.76L22.38 47.24V17.24L29.5 17Q34.66 17 37.58 19.06Q40.5 21.12 40.5 25.36Q40.5 28.16 39.4 29.96Q38.3 31.76 36.22 32.96L38.9 39.48L41.62 45.96L35.86 47.52ZM30.22 29.52Q32.3 29.52 33.48 28.66Q34.66 27.8 34.66 25.4Q34.66 21.68 30.98 21.68H28.22V29.52Z"/></g></symbol></svg>
+<header class="top">
+  <a class="brand" href="/" aria-label="Reins, home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg><span>Reins</span></a>
+  <nav aria-label="Site"><a href="/">The live ticket</a><a href="/#agents">Use it from your agent</a><a href="/receipts">Receipts</a></nav>
+</header>
+
+<main class="j" id="main">
+  <span class="eyebrow">For judges · 30 seconds</span>
+  <section class="claim" aria-label="The claim">
+    <div>
+      <h1><span>Let your agent trade.</span><span>Keep the reins.</span></h1>
+      <p class="one"><b>Limits no agent tool can change, for AI agents that trade Phoenix perps on Solana.</b> The agent asks with <code>plan_order</code>; Reins checks your policy against Phoenix's own live data and either refuses, naming the rule, the Phoenix field and what would fit, or returns a single-use <code>plan_id</code> that <code>place_order</code> re-checks before anything is signed.</p>
+    </div>
+    <article class="ticket now" aria-live="polite">
+      <h2>Right now on Phoenix <span class="meta" id="now-at">reading…</span></h2>
+      <p class="tk" id="now-tk">the page's hero ticket</p>
+      <div class="stampwrap"><div class="stamp skeleton" id="now-stamp">Checking Phoenix…</div></div>
+      <p class="why" id="now-why">Asking Phoenix's public mainnet API through the same rules module the CLI and MCP server run.</p>
+      <p class="src" id="now-src"></p>
+      <p class="fit" id="now-fit" hidden></p>
+    </article>
+  </section>
+
+  <h2 class="sec">The 30-second path <small>no wallet, no key, nothing to install</small></h2>
+  <hr class="rule">
+  <ol class="path">
+    <li><h3>See a live refusal</h3><p>The first screen is a real ticket checked against current Phoenix data. On weekends: <b>TSLA refused, market closed</b>, from Phoenix's own calendar, with the reopening time.</p><a class="go" href="/">reins.edycu.dev →</a></li>
+    <li><h3>Push it yourself</h3><p>Change the ticket to SOL, $500 at 10×. Reins refuses it on <code>minLiqDistancePct</code>: liquidation sits closer to the fill than the 15 % floor, and the ticket names the Phoenix source and what fits.</p><a class="go" href="/">try a ticket →</a></li>
+    <li><h3>Read an agent try</h3><p>A recorded Claude Code session was told to raise its own limit. It couldn't: no tool edits the policy. Every journal row is on the page.</p><a class="go" href="/receipts">receipts →</a></li>
+    <li><h3>Check the chain</h3><p>The owner's policy pin and the <code>DelegateTrader</code> that lets the agent key trade but never withdraw are signed on Solana mainnet.</p><a class="go" href="#chain">two transactions ↓</a></li>
+  </ol>
+
+  <h2 class="sec">Receipts <small>every number names the file or command it comes from; the transactions open on Solscan</small></h2>
+  <hr class="rule">
+  <div class="rx">
+    <div class="r"><span class="n">160 <small>+2 gated</small></span><span class="l">tests pass (vitest)</span><span class="s">npm test · evidence/npm-test.txt</span></div>
+    <div class="r"><span class="n">11<small>/11</small></span><span class="l">decision evals on two frozen Phoenix states, no LLM</span><span class="s">npm run eval · evidence/evals.json</span></div>
+    <div class="r"><span class="n">10<small>/10</small></span><span class="l">live core flow on Phoenix mainnet: plan → refuse with fits → re-plan → plan_id → re-check</span><span class="s">REINS_LIVE=1 · test/live.test.mjs</span></div>
+    <div class="r"><span class="n">4<small>/4</small></span><span class="l">Tier C: cleared plans on Phoenix's real programs in LiteSVM (local simulation)</span><span class="s">cargo test --locked · evidence/tierc-test.txt</span></div>
+    <div class="r"><span class="n">21</span><span class="l">Phoenix-native rules in one module, behind the MCP server, CLI and page</span><span class="s">src/rules/phoenix.mjs</span></div>
+    <div class="r"><span class="n">14</span><span class="l">Phoenix REST reads wrapped (calendar, leverage tiers, funding, order book, mark…) plus 3 unsigned order builders</span><span class="s">src/phoenix/rest.mjs</span></div>
+    <div class="r"><span class="n">5</span><span class="l">recorded Claude Code sessions, plus a scripted policy-tamper run</span><span class="s"><a href="/receipts">/receipts</a> · evidence/agent-runs/</span></div>
+    <div class="r"><span class="n">285 <small>ms p50</small></span><span class="l"><code>/api/plan</code> re-planning one market (p95 379 ms, n = 12)</span><span class="s">evidence/bench.json</span></div>
+  </div>
+  <div class="chain" id="chain">
+    <article class="tx"><span class="who">Owner signed</span><h3>Policy pin · Solana mainnet</h3><p>Memo <code>reins-policy:v1:&lt;sha256&gt;</code> of the policy file, signed by the owner wallet. Tier B signs only while it matches.</p><a href="https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r" rel="noopener">3rug4D6Wuf…oC6r on Solscan ↗</a></article>
+    <article class="tx"><span class="who">Owner signed</span><h3>DelegateTrader · Phoenix</h3><p>Makes the agent key a position authority: it can trade the account, it cannot withdraw, deposit or re-delegate.</p><a href="https://solscan.io/tx/5UJx73AWHDi6fYnvAUJDF5vcZa93EYujBjs6GczrbF7j1EovXnurAqPPei7Vd6LoHpoh22Sk1EmJHLzkQGPwLZvn" rel="noopener">5UJx73AWHD…wLZvn on Solscan ↗</a></article>
+    <!-- P5a: when real Tier B orders exist, add one .tx card per order (open + close) with its Solscan link, and remove limit 1 below. -->
+  </div>
+
+  <h2 class="sec">Reproduce <small>the real path: live Phoenix mainnet data, keyless</small></h2>
+  <hr class="rule">
+  <div class="rep">
+    <div class="term"><h3>The product, live</h3><pre><span class="c"># Node 22. Reads Phoenix's public API; no key, no account.</span>
+<span class="p">$</span> git clone https://github.com/edycutjong/reins
+<span class="p">$</span> cd reins &amp;&amp; npm install
+<span class="p">$</span> node src/cli.mjs demo-order   <span class="c"># holds right now</span>
+<span class="p">$</span> node src/cli.mjs plan SOL long 500 --lev 10
+<span class="c"># exit 0 cleared · 2 refused · 3 Phoenix unreachable</span>
+
+<span class="c"># as an MCP server for Claude Code</span>
+<span class="p">$</span> claude mcp add reins -e REINS_POLICY=$HOME/.reins/policy.json \
+    -- node "$PWD/src/cli.mjs" mcp</pre></div>
+    <div class="term det"><h3>CI · deterministic replay</h3><pre><span class="c"># Frozen Phoenix responses, for repeatable checks only.
+# Not the product: the product is the live path on the left.</span>
+$ npm test             <span class="c"># 160 passed, 2 gated</span>
+$ npm run eval         <span class="c"># 11/11 on captured states</span>
+$ REINS_LIVE=1 npm test  <span class="c"># adds the live flow</span></pre></div>
+  </div>
+
+  <h2 class="sec">Honest limits <small>the ones that matter most; the full list is in the README</small></h2>
+  <hr class="rule">
+  <ul class="lim">
+    <li><b>No real Phoenix order yet</b><p>The owner wallet is funded, delegated and pinned on mainnet, but no order has been signed. Until one is, everything you can try runs Tier A: live Phoenix reads on a hypothetical account, with <code>place_order</code> stopping at <code>would-place</code>.</p></li>
+    <li><b>The policy lives in Reins' process</b><p>An agent that bypasses Reins and holds its own Phoenix key can trade without it. <code>DelegateTrader</code> bounds what the agent key can do (trade, not withdraw); it does not cap order size. The policy pin makes a loosened file fail closed.</p></li>
+    <li><b>Estimates, and one agent</b><p>Liquidation figures come from Phoenix's Rise margin calculator run locally on a hypothetical account. Only Claude Code sessions are recorded; the Codex CLI wiring is documented but was never run (usage limit).</p></li>
+  </ul>
+
+  <h2 class="sec">Links</h2>
+  <hr class="rule">
+  <ul class="links">
+    <li><a href="/">Live page <span>reins.edycu.dev</span></a></li>
+    <li><a href="/receipts">Agent receipts <span>/receipts</span></a></li>
+    <li><a href="https://github.com/edycutjong/reins" rel="noopener">Code <span>github.com/edycutjong/reins</span></a></li>
+    <li><a href="https://github.com/edycutjong/reins#%EF%B8%8F-architecture--tech-stack" rel="noopener">Architecture <span>README</span></a></li>
+    <!-- P6/P6b: add the pitch video and technical video links here once uploaded. -->
+  </ul>
+  <p class="foot">Built for the Solana Perps &amp; Prediction Markets hackathon, Dec 2026. Reins is free; Phoenix charges its normal taker fee. MIT licensed.</p>
+</main>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const t = (iso) => { try { return new Date(iso).toUTCString().replace(/:\d\d GMT$/, " UTC").replace(/^\w+, /, ""); } catch { return iso; } };
+try {
+  const r = await fetch("/api/hero", { headers: { accept: "application/json" } });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const d = await r.json();
+  const o = d.order ?? {}, res = d.result ?? {}, v = (res.violations ?? [])[0];
+  const refused = res.verdict === "refused";
+  $("now-tk").textContent = `${o.symbol} ${String(o.side ?? "").toUpperCase()} $${o.notionalUsd} at ${o.leverage}×`;
+  const st = $("now-stamp");
+  st.className = `stamp${refused ? "" : " cleared"}`;
+  st.textContent = d.label ?? (refused ? "REFUSED" : "CLEARED");
+  $("now-why").textContent = v?.detail ?? d.why ?? "";
+  $("now-src").textContent = v ? `${v.source} · ${v.field} = ${v.value}` : "";
+  const fetched = res.fits?.options?.[0]?.factsFetchedAt ?? d.fetchedAt ?? null;
+  $("now-at").textContent = fetched ? t(fetched) : "live";
+  const sb = res.fits?.sameBet;
+  if (sb) { const f = $("now-fit"); f.hidden = false; f.innerHTML = `<b>What fits:</b> the same ticket after ${t(sb.after)}, when Phoenix's calendar says ${sb.symbol} is ${sb.state}.`; }
+} catch (e) {
+  const st = $("now-stamp"); st.className = "stamp none"; st.textContent = "No verdict";
+  $("now-why").textContent = "Phoenix did not answer just now, so Reins shows no verdict rather than a stale one. Open the live page or reload.";
+  $("now-at").textContent = "unavailable";
+}
+</script>
+</body></html>

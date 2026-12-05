@@ -37,6 +37,16 @@ try {
   const r = await ctx.request.get(`${base}/receipts`);
   check("GET /receipts → 200", r.status() === 200, `status ${r.status()}`);
 
+  // 3b. The judge page: no credentials, no session, the claim sentence present, and its live verdict resolves.
+  const jctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const jp = await jctx.newPage();
+  const jr = await jp.goto(`${base}/judge?e2e=${Date.now()}`, { waitUntil: "domcontentloaded" });
+  check("GET /judge → 200 with no session", jr?.status() === 200 && (await jctx.cookies()).length === 0, `status ${jr?.status()}`);
+  check("/judge states the claim", /Limits no agent tool can change/.test(await jp.textContent("main")));
+  await jp.waitForFunction(() => !/Checking/.test(document.getElementById("now-stamp")?.textContent ?? "Checking"), null, { timeout: 60_000 }).catch(() => {});
+  const js = ((await jp.textContent("#now-stamp").catch(() => "")) ?? "").trim();
+  check("/judge live verdict resolves", /refused|cleared/i.test(js), js.slice(0, 60));
+
   // 4. Responsive: no horizontal overflow; nav edges line up with the content column.
   for (const w of [375, 768, 1440, 1920]) {
     const p = await (await browser.newContext({ viewport: { width: w, height: 800 } })).newPage();
