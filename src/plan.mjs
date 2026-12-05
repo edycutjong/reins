@@ -52,7 +52,7 @@ const slimV = ({ rule, field, source, value, limit }) => ({ rule, field, source,
 // deps: px (Phoenix REST), policyStore, journal, tierB() status, executor(status) -> executor (Tier B only), now(),
 // existingPositionUsd(symbol, facts, tierBStatus) -> { longUsd, shortUsd } open exposure (Tier B reads the account;
 // Tier A has no account -> zeros; a bare number is read as same-direction USD).
-export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled: false, tier: "A", reason: "Tier A (keyless)" }), executor = null, now = () => new Date(), existingPositionUsd = async () => ({ longUsd: 0, shortUsd: 0 }), maxCandidates = 4 }) => {
+export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled: false, tier: "A", reason: "Tier A (keyless)" }), executor = null, now = () => new Date(), existingPositionUsd = async () => ({ longUsd: 0, shortUsd: 0 }), maxCandidates = 4, pinFor = () => null }) => {
   const plans = new Map();
   const planTimes = [];
   const policyRef = () => { const p = policyStore.pinned?.(); return { source: policyStore.path, sha256: p?.hash ?? null }; };
@@ -178,6 +178,14 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
       return { verdict: "cleared", status: "would-place (no funded account)", plan_id, tier: "A", tierLabel: TIER_LABEL.A, reason: tb.reason, recheck: "passed", changed, card: planCard(facts, p.order, a), journalRow: row.n };
     }
 
+    // Tier B: the owner's on-chain pin must name THIS policy file (src/pin.mjs), unless the owner opted out in TIER_B_OK.
+    const pinCheck = pinFor(tb);
+    if (pinCheck) {
+      const pin = await pinCheck(pol.hash);
+      if (pin.status !== "match") {
+        return reinsRefusal({ ...args, policyHash: pol.hash }, "policyPinMismatch", `the owner's on-chain policy pin is "${pin.status}"${pin.pinnedSha256 ? ` (pinned sha256 ${pin.pinnedSha256.slice(0, 12)}…)` : ""} and the local policy is sha256 ${pol.hash.slice(0, 12)}…; Reins signs on mainnet only under the policy the owner pinned. Nothing was built or sent`, "none", { source: `${pin.network} memo from ${pin.owner}`, field: "reins-policy:v1 memo", value: pin.status, limit: "match" });
+      }
+    }
     // Tier B: Phoenix builds the unsigned order and its own liquidation estimate; cross-check, then sign + send.
     let ex, built;
     try {
@@ -218,5 +226,12 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
     return { verdict: r.txStatus === "confirmed" ? "placed" : "sent", signature: r.signature, slot: r.slot, txStatus: r.txStatus, err: r.err, solscan: `https://solscan.io/tx/${r.signature}`, plan_id, tier: "B", tierLabel: TIER_LABEL.B, card: planCard(facts, p.order, a), journalRow: row?.n ?? null, ...(row ? {} : { journal: "the receipt row could not be written; keep this signature" }) };
   };
 
-  return { plan, place, plans, policyStore, journal, tierB };
+  // Every plan carries the owner's pin status when a pin is configured (a refusal or a clearance alike).
+  const planWithPin = async (...args) => {
+    const r = await plan(...args);
+    const check = pinFor(tierB());
+    if (check && r?.policy?.sha256) r.pin = await check(r.policy.sha256);
+    return r;
+  };
+  return { plan: planWithPin, place, plans, policyStore, journal, tierB };
 };

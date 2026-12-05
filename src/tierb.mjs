@@ -21,16 +21,16 @@ export const tierBStatus = (dir = tierBDir()) => {
     return { enabled: false, tier: "A", reason: `Tier B needs both ${keyPath} (${hasKey ? "present" : "missing"}) and ${okPath} (${hasOk ? "present" : "missing"}); only the human creates them` };
   }
   const raw = readFileSync(okPath, "utf8").trim();
-  let maxUsd, owner = null, pdaIndex = 0;
+  let maxUsd, owner = null, pdaIndex = 0, pin = "on";
   try {
     const j = JSON.parse(raw);
     if (typeof j === "number") maxUsd = j;
-    else ({ maxUsd, owner = null, pdaIndex = 0 } = j);
+    else ({ maxUsd, owner = null, pdaIndex = 0, pin = "on" } = j);
   } catch {
     maxUsd = Number(raw);
   }
   if (!(Number.isFinite(maxUsd) && maxUsd > 0)) return { enabled: false, tier: "A", reason: `${okPath} must hold a positive USD budget (e.g. 40); found "${raw.slice(0, 40)}"` };
-  return { enabled: true, tier: "B", keyPath, maxUsd, owner, pdaIndex };
+  return { enabled: true, tier: "B", keyPath, maxUsd, owner, pdaIndex, pin: pin === "off" ? "off" : "on" };
 };
 
 // The policy's own position cap must sit inside the human's budget, or Tier B refuses to start a send.

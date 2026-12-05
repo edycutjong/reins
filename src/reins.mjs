@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { createPhoenixRest } from "./phoenix/rest.mjs";
 import { createPolicyStore, staticPolicyStore, policyPath } from "./policy.mjs";
 import { createJournal, memoryJournal } from "./journal.mjs";
+import { createPinCheck } from "./pin.mjs";
 import { createReins } from "./plan.mjs";
 import { tierBStatus } from "./tierb.mjs";
 
@@ -45,6 +46,24 @@ export const buildReins = ({ mode = "mcp", policy, journal, px = createPhoenixRe
       throw e instanceof ReinsUnavailable ? e : new ReinsUnavailable("tier-b account", null, e.message); // journaled, fail closed
     }
   };
-  const reins = createReins({ px, policyStore: store, journal: journal ?? (mode === "page" ? memoryJournal() : createJournal()), tierB, executor: mode === "page" ? null : tierBExecutor(px), existingPositionUsd });
+  // Policy pin (src/pin.mjs). Tier B: the owner named in TIER_B_OK (the Phoenix account's authority), on mainnet;
+  // required unless TIER_B_OK says {"pin":"off"}. Otherwise optional: REINS_PIN_OWNER (+ REINS_PIN_NETWORK, default devnet).
+  const checkers = new Map();
+  const checker = (owner, network) => {
+    const k = `${network}:${owner}`;
+    if (!checkers.has(k)) checkers.set(k, createPinCheck({ owner, network, rpcUrl: network === "mainnet" ? process.env.SOLANA_RPC_URL || undefined : process.env.REINS_PIN_RPC || undefined }));
+    return checkers.get(k);
+  };
+  const pinFor = mode === "page" ? () => null : (tb) => {
+    if (tb.enabled) {
+      if (tb.pin === "off") return null;
+      const owner = tb.owner ?? process.env.REINS_PIN_OWNER;
+      if (!owner) return async () => ({ status: "unconfigured", owner: null, network: "mainnet", note: 'Tier B needs the owner wallet in TIER_B_OK ("owner") to read its pin, or {"pin":"off"} from the owner' });
+      return checker(owner, "mainnet");
+    }
+    const owner = process.env.REINS_PIN_OWNER;
+    return owner ? checker(owner, process.env.REINS_PIN_NETWORK === "mainnet" ? "mainnet" : "devnet") : null;
+  };
+  const reins = createReins({ px, policyStore: store, journal: journal ?? (mode === "page" ? memoryJournal() : createJournal()), tierB, executor: mode === "page" ? null : tierBExecutor(px), existingPositionUsd, pinFor });
   return { reins, px, note };
 };

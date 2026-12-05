@@ -6,6 +6,8 @@
 //   reins journal [--limit N] [--md [out.md]]
 //   reins policy [--policy <file>]
 //   reins mcp                          stdio MCP server for Claude Code / Codex CLI
+//   reins pin --owner-key <path> [--network devnet|mainnet] [--revoke] [--policy <file>]   the OWNER signs a Memo
+//             reins-policy:v1:<sha256 of the policy file> (or :revoke); `reins pin --check --owner <pubkey>` compares
 //   reins delegate --owner <pubkey> [--agent <pubkey>] [--pda N]   unsigned DelegateTrader for the HUMAN to sign
 //                  [--owner-key <path> --send]                      …or the human signs + sends it themselves
 import { stampOf } from "./labels.mjs";
@@ -18,7 +20,7 @@ import { createJournal } from "./journal.mjs";
 
 const argv = process.argv.slice(2);
 // Boolean flags never take a value (so `--json TSLA` keeps TSLA as a positional); valued flags take the next word.
-const BOOL = new Set(["json", "closed", "send"]);
+const BOOL = new Set(["json", "closed", "send", "revoke", "check"]);
 const flag = (name) => { const i = argv.indexOf(`--${name}`); if (i === -1) return undefined; if (BOOL.has(name)) { argv.splice(i, 1); return true; } const v = argv[i + 1]; argv.splice(i, v && !v.startsWith("--") ? 2 : 1); return v && !v.startsWith("--") ? v : true; };
 // Exit codes: 0 cleared · 2 refused (a verdict) · 3 no verdict (Phoenix data unavailable) · 1 usage/error.
 const exitFor = (r) => (r.verdict === "cleared" ? 0 : r.refused_by === "reins-unavailable" ? 3 : 2);
@@ -96,6 +98,34 @@ const main = async () => {
     if (note) out(`(policy: ${note})`);
     out(JSON.stringify(c.ok ? { path: c.path, sha256: c.hash, policy: c.policy } : c, null, 2));
     return c.ok ? 0 : 1;
+  }
+  if (cmd === "pin") {
+    const network = flag("network") ?? "devnet";
+    const revoke = flag("revoke") === true, check = flag("check") === true;
+    const keyPath = flag("owner-key"), ownerArg = flag("owner");
+    const pin = await import("./pin.mjs");
+    if (!pin.NETWORKS[network]) { console.error("--network devnet|mainnet"); return 1; }
+    const { reins, note } = buildReins({ mode: "cli", policy });
+    const c = reins.policyStore.check();
+    if (!c.ok) { console.error(c.detail ?? "policy unreadable"); return 1; }
+    if (note) console.error(`(policy: ${note})`);
+    const rpcUrl = network === "mainnet" ? process.env.SOLANA_RPC_URL || undefined : process.env.REINS_PIN_RPC || undefined;
+    const { createSolanaRpc } = await import("@solana/kit");
+    const rpc = createSolanaRpc(rpcUrl ?? pin.NETWORKS[network].rpc);
+    let owner = typeof ownerArg === "string" ? ownerArg : null, signer = null;
+    if (typeof keyPath === "string") { signer = await (await import("./phoenix/tx.mjs")).loadSigner(keyPath); owner = signer.address; }
+    if (!owner) { console.error("usage: reins pin --owner-key <owner keypair> [--network devnet|mainnet] [--revoke]  ·  reins pin --check --owner <pubkey> [--network …]"); return 1; }
+    if (!check) {
+      if (!signer) { console.error("sending a pin needs --owner-key (the OWNER signs; an agent key must not)"); return 1; }
+      const text = revoke ? pin.REVOKE : pin.pinMemo(c.hash);
+      const r = await pin.sendPin({ rpc, signer, text });
+      out(JSON.stringify({ network, owner, memo: text, policy: c.path, ...r, explorer: pin.NETWORKS[network].explorer(r.signature) }, null, 2));
+      if (r.status !== "confirmed") return 1;
+    }
+    const latest = await pin.readLatestPin({ rpc, owner });
+    const status = pin.pinStatus(latest, c.hash);
+    out(JSON.stringify({ check: status, network, owner, localSha256: c.hash, pinnedSha256: latest?.hash ?? null, revoked: latest?.revoked ?? false, signature: latest?.signature ?? null, explorer: latest?.signature ? pin.NETWORKS[network].explorer(latest.signature) : null }, null, 2));
+    return status === "match" || (revoke && status === "revoked") ? 0 : 2;
   }
   if (cmd === "delegate") {
     const owner = flag("owner");
