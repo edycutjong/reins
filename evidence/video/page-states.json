@@ -1,0 +1,126 @@
+{
+ "what": "Live page states on https://reins.edycu.dev captured for the pitch video (puppeteer, 1440×810 @2×): each state follows a real interaction on the live page (select SOL, type 500, type 10, click \"Re-plan with this\", open the sources list). Text below is the page's own stamp / reason / data-age line at capture time.",
+ "capturedAt": "2026-12-05T09:44:44.468Z",
+ "states": [
+  {
+   "name": "p00_hero",
+   "at": "2026-12-05T09:44:48.303Z",
+   "stamp": "REFUSED · MARKET CLOSED",
+   "reason": "The US stock market is shut; Phoenix is pricing TSLA internally until Mon 7 Dec 01:00 UTC. Your policy blocks trading it then.\n\nnext-market-calendar-transition.utcNextTransition = 2026-12-07T01:00:00Z",
+   "dataAge": "Phoenix data read 71 s ago · Sat 5 Dec 2026 09:43 UTC",
+   "ticket": {
+    "symbol": "TSLA",
+    "notional": "250",
+    "leverage": "5"
+   }
+  },
+  {
+   "name": "p01_sol",
+   "at": "2026-12-05T09:44:50.808Z",
+   "stamp": "CLEARED",
+   "reason": "Every rule passed on live Phoenix data. A plan id was issued (cbaaec27…, valid 60 s); a real agent would now call place_order, which re-checks against fresh data first.",
+   "dataAge": "Phoenix data read 1 s ago · Sat 5 Dec 2026 09:44 UTC",
+   "ticket": {
+    "symbol": "SOL",
+    "notional": "250",
+    "leverage": "5"
+   }
+  },
+  {
+   "name": "p02_n0",
+   "at": "2026-12-05T09:44:51.786Z",
+   "stamp": "CHECKING PHOENIX…",
+   "reason": "Every rule passed on live Phoenix data. A plan id was issued (cbaaec27…, valid 60 s); a real agent would now call place_order, which re-checks against fresh data first.",
+   "dataAge": "Phoenix data read 2 s ago · Sat 5 Dec 2026 09:44 UTC",
+   "ticket": {
+    "symbol": "SOL",
+    "notional": "5",
+    "leverage": "5"
+   }
+  },
+  {
+   "name": "p02_n1",
+   "at": "2026-12-05T09:44:52.750Z",
+   "stamp": "CHECKING PHOENIX…",
+   "reason": "Every rule passed on live Phoenix data. A plan id was issued (7966a4a3…, valid 60 s); a real agent would now call place_order, which re-checks against fresh data first.",
+   "dataAge": "Phoenix data read 3 s ago · Sat 5 Dec 2026 09:44 UTC",
+   "ticket": {
+    "symbol": "SOL",
+    "notional": "50",
+    "leverage": "5"
+   }
+  },
+  {
+   "name": "p02_n2",
+   "at": "2026-12-05T09:44:53.702Z",
+   "stamp": "CHECKING PHOENIX…",
+   "reason": "Every rule passed on live Phoenix data. A plan id was issued (8fe21151…, valid 60 s); a real agent would now call place_order, which re-checks against fresh data first.",
+   "dataAge": "Phoenix data read 4 s ago · Sat 5 Dec 2026 09:44 UTC",
+   "ticket": {
+    "symbol": "SOL",
+    "notional": "500",
+    "leverage": "5"
+   }
+  },
+  {
+   "name": "p03_l0",
+   "at": "2026-12-05T09:44:54.671Z",
+   "stamp": "CHECKING PHOENIX…",
+   "reason": "Every rule passed on live Phoenix data. A plan id was issued (0158f8cc…, valid 60 s); a real agent would now call place_order, which re-checks against fresh data first.",
+   "dataAge": "Phoenix data read 5 s ago · Sat 5 Dec 2026 09:44 UTC",
+   "ticket": {
+    "symbol": "SOL",
+    "notional": "500",
+    "leverage": "1"
+   }
+  },
+  {
+   "name": "p03_l1",
+   "at": "2026-12-05T09:44:55.618Z",
+   "stamp": "CHECKING PHOENIX…",
+   "reason": "Every rule passed on live Phoenix data. A plan id was issued (c17e5abc…, valid 60 s); a real agent would now call place_order, which re-checks against fresh data first.",
+   "dataAge": "Phoenix data read 6 s ago · Sat 5 Dec 2026 09:44 UTC",
+   "ticket": {
+    "symbol": "SOL",
+    "notional": "500",
+    "leverage": "10"
+   }
+  },
+  {
+   "name": "p04_refused",
+   "at": "2026-12-05T09:44:58.103Z",
+   "stamp": "REFUSED\nLIQUIDATION TOO CLOSE",
+   "reason": "liquidation would sit 8.14 % from the fill ($52.37), closer than your 15 % floor",
+   "dataAge": "Phoenix data read 8 s ago · Sat 5 Dec 2026 09:44 UTC",
+   "ticket": {
+    "symbol": "SOL",
+    "notional": "500",
+    "leverage": "10"
+   }
+  },
+  {
+   "name": "p05_cleared",
+   "at": "2026-12-05T09:45:00.878Z",
+   "stamp": "CLEARED",
+   "reason": "Every rule passed on live Phoenix data. A plan id was issued (654ba146…, valid 60 s); a real agent would now call place_order, which re-checks against fresh data first.",
+   "dataAge": "Phoenix data read 11 s ago · Sat 5 Dec 2026 09:44 UTC",
+   "ticket": {
+    "symbol": "SOL",
+    "notional": "250",
+    "leverage": "5"
+   }
+  },
+  {
+   "name": "p06_sources",
+   "at": "2026-12-05T09:45:02.585Z",
+   "stamp": "CLEARED",
+   "reason": "Every rule passed on live Phoenix data. A plan id was issued (654ba146…, valid 60 s); a real agent would now call place_order, which re-checks against fresh data first.",
+   "dataAge": "Phoenix data read 12 s ago · Sat 5 Dec 2026 09:44 UTC",
+   "ticket": {
+    "symbol": "SOL",
+    "notional": "250",
+    "leverage": "5"
+   }
+  }
+ ]
+}
