@@ -7,7 +7,7 @@
    Colour changes only when a rule trips, so colour always means a verdict. */
 :root{--bg:#F2EEE4;--paper:#FBF9F3;--ink:#1D1C19;--muted:#6C665A;--before:#24418F;--after:#C23A1E;--cleared:#2D6A46;--rule:#CFC5AE;
 --font-display:"Francois One","Arial Narrow",sans-serif;--font-body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--font-data:"IBM Plex Mono",ui-monospace,monospace;
---lift:0 1px 0 rgba(29,28,25,.05),0 18px 34px -24px rgba(29,28,25,.42),0 3px 8px -6px rgba(29,28,25,.2);
+--lift:0 0 0 .5px rgba(29,28,25,.07),0 1px 2px rgba(29,28,25,.16),0 12px 22px -16px rgba(29,28,25,.42);
 --ease:cubic-bezier(.16,1,.3,1);
 /* paper grain for the desk, and the uneven ink of a rubber stamp (authored SVG noise, no image requests) */
 --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .114 0 0 0 0 .11 0 0 0 0 .098 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
@@ -20,7 +20,7 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg) var(--grain);color:var(--ink);font:16px/1.5 var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 @media(min-width:900px){body{font-size:18px}}
-::selection{background:color-mix(in srgb,var(--before) 20%,var(--paper));color:var(--ink)}
+::selection{background:#D0D4DF;color:var(--ink)}
 input,select{caret-color:var(--before)}
 .mono{font-family:var(--font-data);font-variant-numeric:tabular-nums}
 code{font-family:var(--font-data);font-size:.88em}
@@ -62,25 +62,25 @@ h1 span{display:block}
 .lede{max-width:58ch;margin:0;font-size:clamp(16px,1.28vw,19px);line-height:1.5;text-wrap:pretty}
 
 /* the order ticket: paper on the desk, printed field boxes, the ask in carbon blue */
-.ticket{position:relative;z-index:1;background:var(--paper);border:1px solid var(--rule);padding:18px 24px 20px;box-shadow:var(--lift)}
+.ticket{position:relative;z-index:1;background:var(--paper);padding:18px 24px 20px;box-shadow:var(--lift)}
 .ticket h2{font:400 22px/1.15 var(--font-display);letter-spacing:.05em;text-transform:uppercase;margin:0 0 14px;padding-bottom:10px;border-bottom:1px dashed var(--rule);display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
 .ticket h2 .meta{font:400 12.5px/1.4 var(--font-data);font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none;color:var(--muted)}
 .ticket[data-mode=live] h2 .meta:not(:empty)::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:8px;vertical-align:1px}
 .fields{display:grid;grid-template-columns:1.35fr .95fr 1fr .8fr;padding:0 1px 1px 0}
 .f{display:block;min-width:0;border:1px solid var(--rule);margin:0 -1px -1px 0;padding:7px 12px 8px;background:var(--paper);transition:border-color .15s,background-color .15s}
-.f small{display:block;font:500 11px/1.3 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.f small{display:block;font:500 12px/1.3 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .f select,.f input{display:block;width:100%;min-width:0;border:0;border-radius:0;background:transparent;color:var(--before);font-size:clamp(18px,1.55vw,22px);line-height:1.3;padding:3px 0 1px;appearance:none;-webkit-appearance:none;transition:background-color .15s}
 .f select{cursor:pointer;padding-right:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='8' viewBox='0 0 13 8'%3E%3Cpath d='M1.5 1.5l5 5 5-5' fill='none' stroke='%231D1C19' stroke-width='1.7'/%3E%3C/svg%3E") no-repeat right 3px center}
 .f input::-webkit-inner-spin-button,.f input::-webkit-outer-spin-button{opacity:.35}
-.f:hover{background:color-mix(in srgb,var(--before) 5%,var(--paper))}
+.f:hover{background:#F1F0EE}
 .f:focus-within{position:relative;z-index:1;border-color:var(--before);outline:1px solid var(--before);outline-offset:-2px}
 .f select:focus-visible,.f input:focus-visible{outline:none}
 .seg{display:flex;margin-top:3px}
 .seg button{flex:1;min-height:36px;font:500 15px var(--font-data);background:transparent;color:var(--muted);border:1px solid var(--rule);padding:3px 6px;cursor:pointer}
 .seg button+button{border-left:0}
-.seg button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.seg button:hover{color:var(--ink);background:#EBE8E1}
 .seg button.on{background:var(--before);color:var(--paper);border-color:var(--before)}
-.seg button.on:hover{background:color-mix(in srgb,var(--before) 86%,var(--ink));color:var(--paper)}
+.seg button.on:hover{background:#233C7E;color:var(--paper)}
 
 /* the signature: the risk clerk's stamp lands across the ticket face at −4°, double rule, uneven ink */
 /* the −4° tilt lifts the stamp's right end ~32 px at 1440: it crosses only the bottom edge of the field boxes, never a value */
@@ -147,10 +147,10 @@ button[aria-disabled=true]:hover{background:var(--ink);border-color:var(--ink)}
 .pending{opacity:.4;transition:opacity .15s}
 
 /* the recorded agent: the ask in carbon blue, Reins' answer as a stamp, the agent's reply in plain ink */
-.agentline{background:var(--paper);border:1px solid var(--rule);padding:16px 20px 14px;box-shadow:var(--lift)}
+.agentline{background:var(--paper);padding:16px 20px 14px;box-shadow:var(--lift)}
 .agentline .slip-h{font:400 17px/1.2 var(--font-display);letter-spacing:.05em;text-transform:uppercase;text-wrap:balance;margin:0 0 12px;padding-bottom:9px;border-bottom:1px dashed var(--rule)}
 .agentline .who{margin:0 0 12px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:baseline}
-.agentline .k{font:500 11px var(--font-data);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.agentline .k{font:500 12px var(--font-data);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
 .agentline q{quotes:"\201C" "\201D"}
 .agentline .you q{color:var(--before);font-size:15.5px;line-height:1.45}
 .agentline .said{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
@@ -158,7 +158,7 @@ button[aria-disabled=true]:hover{background:var(--ink);border-color:var(--ink)}
   font:400 17px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;mix-blend-mode:multiply;-webkit-mask-image:var(--ink-wear);mask-image:var(--ink-wear);-webkit-mask-size:200px 100px;mask-size:200px 100px}
 .agentline .said .mono{font-size:13px;color:var(--ink)}
 .agentline .agent q{font-weight:600;font-size:18px;line-height:1.4;text-wrap:pretty}
-.agentline .cap{margin:2px 0 0;padding-top:9px;border-top:1px dashed var(--rule);font-size:11.5px;line-height:1.5;color:var(--muted)}
+.agentline .cap{margin:2px 0 0;padding-top:9px;border-top:1px dashed var(--rule);font-size:12.5px;line-height:1.5;color:var(--muted)}
 
 /* Why: Phoenix's own numbers. The refusal reads first; passes are a compact checklist */
 .why h2{font:400 22px/1.15 var(--font-display);letter-spacing:.05em;text-transform:uppercase;margin:0;padding-bottom:9px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
