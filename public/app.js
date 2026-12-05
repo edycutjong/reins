@@ -73,16 +73,16 @@ function renderWhy(res) {
   if (c && pol) {
     const pass = [];
     if (!bad.has("minLiqDistancePct")) pass.push(["minLiqDistancePct", `liquidation ${num(c.liquidation.distancePct)} % away (floor ${pol.minLiqDistancePct} %)`, c.liquidation.source]);
-    if (!bad.has("maxLeverage") && !bad.has("leverageTier")) pass.push(["maxLeverage", `${num(c.leverage, 2)}× (your cap ${pol.maxLeverage}×, Phoenix tier ${c.phoenixTier.maxLeverage}×)`, "/v1/view/exchange/market/" + c.symbol + " · leverageTiers"]);
-    if (!bad.has("marketClosed")) pass.push(["marketClosed", c.calendar?.configured ? `calendar ${c.calendar.calendarId}: ${c.calendar.currentState}` : "no Phoenix calendar for this market: trades 24/7", "/v1/market/" + c.symbol + "/next-market-calendar-transition"]);
-    if (!bad.has("fundingAgainst") && c.funding) pass.push(["fundingAgainst", `funding ${num(c.funding.annualisedPct)} %/yr, ${c.funding.payer} (limit ${pol.maxAnnualisedFundingAgainstPct} %/yr against you)`, "/v1/funding/" + c.symbol + "/rates"]);
-    for (const [r, t, s] of pass) html += `<div class="rule pass"><span class="st">PASS</span> · <span class="rn">${esc(r)}</span><p>${esc(t)}</p><span class="src">${s.startsWith("/v1/") ? link(s) : esc(s)}</span></div>`;
+    if (!bad.has("maxLeverage") && !bad.has("leverageTier")) pass.push(["maxLeverage", `${num(c.leverage, 2)}× (your cap ${pol.maxLeverage}×, Phoenix tier ${c.phoenixTier.maxLeverage}×)`, "/v1/view/exchange/market/" + c.symbol, "leverageTiers"]);
+    if (!bad.has("marketClosed")) pass.push(["marketClosed", c.calendar?.configured ? `calendar ${c.calendar.calendarId}: ${c.calendar.currentState}` : "no Phoenix calendar for this market: trades 24/7", "/v1/market/" + c.symbol + "/next-market-calendar-transition", c.calendar?.configured ? "currentState" : "HTTP 404 market_calendar_not_configured is Phoenix's answer for a 24/7 market", !c.calendar?.configured]);
+    if (!bad.has("fundingAgainst") && c.funding) pass.push(["fundingAgainst", `funding ${num(c.funding.annualisedPct)} %/yr, ${c.funding.payer} (limit ${pol.maxAnnualisedFundingAgainstPct} %/yr against you)`, "/v1/funding/" + c.symbol + "/rates", "rates[-1].fundingRatePercentage"]);
+    for (const [r, t, s, f, plain] of pass) html += `<div class="rule pass"><span class="st">PASS</span> · <span class="rn">${esc(r)}</span><p>${esc(t)}</p><span class="src">${plain || !s.startsWith("/v1/") ? `<span class="mono">${esc(s)}</span>` : link(s)}${f ? ` · ${esc(f)}` : ""}</span></div>`;
   }
   if (!html) html = `<p class="muted">${res.verdict === "no_verdict" ? esc(res.note ?? "") : "No rule trace for this result."}</p>`;
   $("why").innerHTML = html;
   const src = c?.sources ?? [];
   $("sources").innerHTML = src.length
-    ? `<table><thead><tr><th>endpoint</th><th>HTTP</th><th>ms</th><th>fetchedAt (UTC)</th></tr></thead><tbody>${src.map((s) => `<tr><td>${link(s.endpoint)}<br><span class="muted">${esc((s.fields ?? []).join(", "))}</span></td><td>${esc(s.status)}</td><td>${esc(s.ms)}</td><td>${esc(s.fetchedAt)}</td></tr>`).join("")}</tbody></table>`
+    ? `<table><thead><tr><th>endpoint</th><th>HTTP</th><th>ms</th><th>fetchedAt (UTC)</th></tr></thead><tbody>${src.map((s) => `<tr><td>${s.status === 200 ? link(s.endpoint) : `<span class="mono">${esc(s.endpoint)}</span>`}<br><span class="muted">${esc((s.fields ?? []).join(", "))}</span></td><td>${esc(s.status)}</td><td>${esc(s.ms)}</td><td>${esc(s.fetchedAt)}</td></tr>`).join("")}</tbody></table>`
     : `<p class="muted">No Phoenix trace on this result.</p>`;
 }
 
