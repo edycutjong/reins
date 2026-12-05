@@ -1,0 +1,112 @@
+{
+ "probe": "builder liquidation estimate vs price cap; first Tier B order's cost to the agent key",
+ "at": "2026-12-05T08:46:37.899Z",
+ "note": "build only: nothing signed or sent. The account's isolated subaccount 1 exists since the first order, so the builder now returns an estimate; for that first order it returned none (evidence/receipts/summary.json, builderUsd null).",
+ "rows": [
+  {
+   "symbol": "BTC",
+   "markPriceUsd": 45279,
+   "capBpsOverMark": 0,
+   "builderEstimateUsd": 20535.696202531642,
+   "localAtSameFillUsd": 20553,
+   "diffBps": 8.42,
+   "instructions": 6,
+   "signers": [
+    "agent"
+   ]
+  },
+  {
+   "symbol": "BTC",
+   "markPriceUsd": 45279,
+   "capBpsOverMark": 5,
+   "builderEstimateUsd": 20557.974683544304,
+   "localAtSameFillUsd": 20575,
+   "diffBps": 8.27,
+   "instructions": 6,
+   "signers": [
+    "agent"
+   ]
+  },
+  {
+   "symbol": "BTC",
+   "markPriceUsd": 45279,
+   "capBpsOverMark": 30,
+   "builderEstimateUsd": 20672.405063291142,
+   "localAtSameFillUsd": 20690,
+   "diffBps": 8.5,
+   "instructions": 6,
+   "signers": [
+    "agent"
+   ]
+  },
+  {
+   "symbol": "BTC",
+   "markPriceUsd": 45279,
+   "capBpsOverMark": 100,
+   "builderEstimateUsd": 20993.41772151899,
+   "localAtSameFillUsd": 21011,
+   "diffBps": 8.37,
+   "instructions": 6,
+   "signers": [
+    "agent"
+   ]
+  },
+  {
+   "symbol": "SOL",
+   "markPriceUsd": 57.86,
+   "capBpsOverMark": 0,
+   "builderEstimateUsd": 29.02881152460984,
+   "localAtSameFillUsd": 29.04,
+   "diffBps": 3.85,
+   "instructions": 6,
+   "signers": [
+    "agent"
+   ]
+  },
+  {
+   "symbol": "SOL",
+   "markPriceUsd": 57.86,
+   "capBpsOverMark": 5,
+   "builderEstimateUsd": 29.04921968787515,
+   "localAtSameFillUsd": 29.07,
+   "diffBps": 7.15,
+   "instructions": 6,
+   "signers": [
+    "agent"
+   ]
+  },
+  {
+   "symbol": "SOL",
+   "markPriceUsd": 57.86,
+   "capBpsOverMark": 30,
+   "builderEstimateUsd": 29.20228091236495,
+   "localAtSameFillUsd": 29.22,
+   "diffBps": 6.06,
+   "instructions": 6,
+   "signers": [
+    "agent"
+   ]
+  },
+  {
+   "symbol": "SOL",
+   "markPriceUsd": 57.86,
+   "capBpsOverMark": 100,
+   "builderEstimateUsd": 29.610444177671074,
+   "localAtSameFillUsd": 29.63,
+   "diffBps": 6.6,
+   "instructions": 6,
+   "signers": [
+    "agent"
+   ]
+  }
+ ],
+ "firstOrder": {
+  "signature": "paFU4ikXRGnAiVZryNnNwWBget2uaZjm74dADSChoHs7TYVrc1UM4i3W7pwYApEocmuTHhGkFdCa2twWEFQGhKD",
+  "slot": 477706696,
+  "feePayer": "agent",
+  "feeLamports": 5000,
+  "agentPreLamports": 20000000,
+  "agentPostLamports": 17719160,
+  "agentPaidLamports": 2280840
+ }
+}

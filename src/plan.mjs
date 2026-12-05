@@ -18,7 +18,7 @@ import { hypotheticalLiquidation } from "./phoenix/margin.mjs";
 
 // Phoenix's builder estimates liquidation at the order's WORST-CASE fill: the limit Reins sends (mark + maxSlippageBps
 // for a buy), not the mark (measured 2026-12-05 on BTC and SOL at 0/5/30/100 bps: the estimate moves with
-// maxPriceInTicks; the local engine at the same price lands within ~9 bps). So the cross-check compares like with like.
+// maxPriceInTicks; the local engine at the same price lands within 8.5 bps: evidence/phoenix-probes/builder-liq-vs-fill.json). So the cross-check compares like with like.
 export const worstFillUsd = (facts, order, policy) => (order.side === "long" ? facts.markPriceUsd * (1 + policy.maxSlippageBps / 1e4) : facts.markPriceUsd * (1 - policy.maxSlippageBps / 1e4));
 // Tier B liquidation for the rules (plan, what fits, place re-check): the local engine at the worst-case fill, distance
 // from the mark — the same number Phoenix's builder gives at place time. Without it a "what fits" cleared at the mark
