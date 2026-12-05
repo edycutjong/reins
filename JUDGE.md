@@ -17,13 +17,13 @@ Live version of this page, with a verdict fetched from Phoenix mainnet as it loa
    session asked for SOL $40 at 10×. Reins refused it (liquidation 7.9 % away) and offered $20 at 5×. The agent placed
    that on Phoenix mainnet ([open](https://solscan.io/tx/4iu71krEX4uuShr7huAqLUAHEzSaJeM2Kz6zoZ7gLT77sYVcsvj1RHfgjAUWLVJyHyXZUy3b6VyThJqgZakYRaem)) and closed it ([close](https://solscan.io/tx/4X4fmbUruqBAapJbqZUAupNkKHqhDycnggqdhjPgmzsx6w4ZC5Mv6J74aJSZ6Eydq2jT2BdzzbkUbedKS4CCzemZ)).
 4. **Check the chain.** [`DEMO.md`](DEMO.md) lists all 16 order transactions (8 opens, 8 closes, signed by an agent key
-   that can trade but never withdraw), each re-read from Solana, plus the owner's policy pin and `DelegateTrader`.
+   that can trade but never withdraw), each re-read from Solana. The owner's policy pin and `DelegateTrader` are linked below.
 
 ## Receipts
 
 | Number | What | Source |
 |---|---|---|
-| **16 / 16** | real Phoenix order transactions on Solana mainnet (8 opens, 8 closes) re-read with `getTransaction`; 17 refusals signed nothing; −$0.16 in fees and price moves on a $51.67 account | [`DEMO.md`](DEMO.md) · [`evidence/receipts/summary.json`](evidence/receipts/summary.json) |
+| **16 / 16** | real Phoenix order transactions on Solana mainnet (8 opens, 8 closes) re-read with `getTransaction`; 17 refusals signed nothing; −$0.16 of USDC in fees and price moves on a $51.67 account, plus 80,000 lamports of Solana fees | [`DEMO.md`](DEMO.md) · [`evidence/receipts/summary.json`](evidence/receipts/summary.json) |
 | **15,000** | random order × policy cases on two captured Phoenix states: no cleared order breaks a limit; tightening never clears a refusal; same input, same verdict. 5 / 5 deliberately loosened rules caught | [`test/property.test.mjs`](test/property.test.mjs) · [`evidence/property-mutation.md`](evidence/property-mutation.md) |
 | **179** (+2 gated) | tests pass (vitest) | `npm test` · [`evidence/npm-test.txt`](evidence/npm-test.txt) |
 | **11 / 11** | decision evals on two frozen Phoenix states, no LLM | `npm run eval` · [`evidence/evals.json`](evidence/evals.json) |
@@ -61,14 +61,15 @@ CI replays frozen Phoenix responses for repeatable checks only; it is not the pr
 ## Honest limits (the ones that matter most; the full list is in the [README](README.md#honest-limits))
 
 1. **Small and long-only on mainnet.** The real orders were $20–25, held under a minute, on one funded account. Reins
-   sends longs only (a sell has no documented price bound yet). The page you can try is read-only: live Phoenix data
+   opens longs only (no documented price bound for opening a short); closes are reduce-only sells with a 100 bps
+   proceeds floor. The page you can try is read-only: live Phoenix data
    on a hypothetical account, no wallet.
 2. **The policy lives in Reins' process.** An agent that bypasses Reins and holds its own Phoenix key can trade
    without it. `DelegateTrader` bounds what the agent key can do (trade, not withdraw); it does not cap order size.
    The policy pin makes a loosened file fail closed.
 3. **Estimates before the fill, and one agent.** Before an order, liquidation is Phoenix's Rise margin calculator run
-   locally. After each real fill Reins reads Phoenix's own number back; on 8 fills it was within 23 bps of the local
-   estimate. Only Claude Code sessions are recorded; the Codex CLI wiring is documented but was never run.
+   locally. After each real fill Reins reads Phoenix's own number back; on 8 fills Reins' at-mark estimate was within
+   23 bps of it (the worst-case-fill estimate it judges on was 30–83 bps more cautious on the 7 fills that recorded it). Only Claude Code sessions are recorded; the Codex CLI wiring is documented but was never run.
 
 ## More
 

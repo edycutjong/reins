@@ -1,6 +1,6 @@
 {
  "source": "GET https://perp-api.phoenix.trade/v1/trader/CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG/collateral-history-v2?limit=100",
- "fetchedAt": "2026-12-05T08:47:06.182Z",
+ "fetchedAt": "2026-12-05T09:01:46.242Z",
  "data": [
   {
    "slot": 477710971,
