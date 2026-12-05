@@ -28,8 +28,14 @@ const setBusy = (b) => { busy = b; $("hero-btn").setAttribute("aria-disabled", S
 function clearVerdict() {
   $("reason").innerHTML = ""; $("why").innerHTML = ""; $("sources").innerHTML = ""; $("counter").hidden = true; $("counter-body").innerHTML = "";
   $("tierline").textContent = ""; delete $("tierline").dataset.at; $("age").textContent = ""; $("announce").textContent = "";
+  $("t-meta").textContent = ""; $("hero-hint").textContent = "";
+  unpend();
   setBadge("Reading Phoenix…", false);
 }
+// A typed edit dims the previous verdict (it is replaced the moment the new one arrives); failures clear it outright.
+const PEND = ["reason", "why", "counter", "tierline", "age", "hero-hint"];
+const markPending = () => PEND.forEach((id) => $(id).classList.add("pending"));
+const unpend = () => PEND.forEach((id) => $(id).classList.remove("pending"));
 function setBadge(text, warn) { const b = $("tier-badge"); b.textContent = text; b.classList.toggle("warn", warn); }
 
 function readOrder() {
@@ -114,7 +120,7 @@ function renderCounter(res) {
   const at = opts[0]?.factsFetchedAt ? ` (Phoenix data read ${utc(opts[0].factsFetchedAt)})` : "";
   const note = fits.kind === "markets" && fits.checked ? `${fits.checked.filter((x) => x.verdict === "cleared").length} of ${fits.checked.length} other markets checked clear this ticket${at}` : (fits.note ?? "");
   if (opts.length) html += `<span class="mini">Cleared</span><p class="why-fit">${esc(note)}</p>` + opts.map(fitOption).join("");
-  else html += `<p class="why-fit">${esc(fits.note ?? "Nothing in range clears this ticket right now.")}</p>`;
+  else html += `<p class="why-fit">${esc(fits.note ?? "Nothing in range cleared this ticket at the time of the read.")}</p>`;
   if (fits.sameMarketAt) html += `<p class="meta mono muted">${esc(fits.sameMarketAt.symbol)} itself: ${esc(fits.sameMarketAt.state)} from ${esc(when(fits.sameMarketAt.utc))}</p>`;
   $("counter-body").innerHTML = html;
   box.hidden = false;
@@ -136,6 +142,7 @@ function renderPolicy(pol) {
 const plain = (v, res) => (v.rule === "marketClosed" && v.utcNextTransition ? `${res.card?.symbol ?? "This market"} is closed. Phoenix says it ${v.nextMarketState === "open" ? "opens" : "changes state"} ${when(v.utcNextTransition)}.` : v.detail ?? v.rule);
 function render(res, o) {
   lastResult = res;
+  unpend();
   const [text, cls] = stampHtml(res);
   showStamp(text, cls);
   const c = res.card;
@@ -163,16 +170,16 @@ async function plan() {
   const mine = ++seq;
   const o = readOrder();
   renderMargin();
-  if (!(o.notionalUsd > 0) || !(o.leverage > 0)) { clearVerdict(); showStamp("Enter a size and leverage", "none"); return; }
-  clearVerdict();
+  if (!(o.notionalUsd > 0) || !(o.leverage > 0)) { clearVerdict(); setBadge("No verdict", true); $("announce").textContent = "Enter a size and a leverage."; showStamp("Enter a size and leverage", "none"); return; }
+  markPending();
   showStamp("Checking Phoenix…", "skeleton");
   const r = await api("/api/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...o, ...(Object.keys(override).length ? { policy: override } : {}) }) });
   if (mine !== seq) return; // a newer edit superseded this one
-  if (r.status === 429) { showStamp("Slow down · rate limit", "none"); $("reason").innerHTML = `<p>${esc(r.body?.error ?? "rate limited")}. Try again in ${esc(r.body?.retryAfterSec ?? "a few")} s.</p>`; return; }
+  if (r.status === 429) { clearVerdict(); setBadge("Rate limited · no verdict", true); $("announce").textContent = "Rate limited: no verdict."; showStamp("Slow down · rate limit", "none"); $("reason").innerHTML = `<p>${esc(r.body?.error ?? "rate limited")}. Try again in ${esc(r.body?.retryAfterSec ?? "a few")} s.</p>`; return; }
   if (!r.body || (!r.ok && !r.body.verdict)) { render({ verdict: "no_verdict", note: "The Reins function did not answer.", detail: `HTTP ${r.status}` }, o); return; }
   render(r.body, o);
 }
-const schedule = () => { clearTimeout(timer); timer = setTimeout(plan, 300); };
+const schedule = () => { markPending(); clearTimeout(timer); timer = setTimeout(plan, 300); };
 
 function fillMarkets(list) {
   const sel = $("symbol"), cur = sel.value;
@@ -206,7 +213,7 @@ async function hero() {
   const at = h.result?.card?.fetchedAt ? ` Read from Phoenix at ${utc(h.result.card.fetchedAt)}.` : "";
   $("hero-hint").textContent = h.rung === 1
     ? `A real refusal, from Phoenix's own market calendar.${at}`
-    : `No Phoenix market is closed right now, so this is the next refusal on the ladder (rung ${h.rung}): ${h.why}.${h.rung1Returns ? ` The market-closed case returns ${when(h.rung1Returns)}.` : ""}${at}`;
+    : `At the time of the read no Phoenix market was closed, so this is the next refusal on the ladder (rung ${h.rung}): ${h.why}.${h.rung1Returns ? ` The market-closed case returns ${when(h.rung1Returns)}.` : ""}${at}`;
 }
 
 // "data read N s ago": the shared first-screen verdict is CDN-cached (30 s + up to 120 s stale-while-revalidate); a typed order is read fresh (≤ 10 s Phoenix cache). The age is always shown, in the badge and under the ticket.
@@ -215,7 +222,7 @@ function tickAge() {
   if (!at) { el.textContent = ""; return; }
   const s = Math.max(0, Math.round((Date.now() - new Date(at)) / 1000));
   el.textContent = `Phoenix data read ${s} s ago (${utc(at)})`;
-  if (!$("tier-badge").classList.contains("warn") && $("tier-badge").textContent.startsWith("Live")) $("tier-badge").textContent = `Live · mainnet data · read ${s} s ago${s > 90 ? " (press the button to re-read)" : ""}`;
+  if (!$("tier-badge").classList.contains("warn") && $("tier-badge").textContent.startsWith("Live")) $("tier-badge").textContent = `Live · mainnet data · read ${s} s ago${s > 90 ? " (edit any field to re-read)" : ""}`;
 }
 setInterval(tickAge, 1000);
 
@@ -230,7 +237,7 @@ $("ticket").addEventListener("submit", (e) => { e.preventDefault(); plan(); });
 $("hero-btn").addEventListener("click", hero); // aria-disabled (not disabled) while busy keeps keyboard focus on the button
 $("counter").addEventListener("click", (e) => {
   const b = e.target.closest(".replan"); if (!b) return;
-  writeOrder(JSON.parse(b.closest(".opt").dataset.o)); plan();
+  writeOrder(JSON.parse(b.closest(".opt").dataset.o)); plan(); $("stamp").focus({ preventScroll: true });
 });
 $("policy-edit").addEventListener("click", () => { const d = $("policy-drawer"); d.hidden = !d.hidden; $("policy-edit").setAttribute("aria-expanded", String(!d.hidden)); });
 $("policy-apply").addEventListener("click", () => {

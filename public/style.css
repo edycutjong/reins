@@ -16,7 +16,6 @@ header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:20p
 header h1{font:400 40px/1 var(--font-display);letter-spacing:.02em;margin:0;text-transform:uppercase}
 header .tag{margin:0;color:var(--muted);flex:1 1 280px}
 .badge{font-size:13px;border:1px solid var(--ink);padding:4px 10px;white-space:nowrap}
-.badge.warn{border-color:var(--after);color:var(--after)}
 main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;padding:28px 40px;max-width:1440px;margin:0 auto}
 .ticket{position:relative;background:var(--paper);border:1px solid var(--rule);padding:18px 22px 22px;box-shadow:3px 3px 0 var(--rule)}
 .ticket h2{border-bottom:1px dashed var(--rule);padding-bottom:10px}
@@ -50,9 +49,6 @@ button:hover{background:var(--before);border-color:var(--before)}
 button:active{transform:translateY(1px)}
 button.ghost{background:transparent;color:var(--before);border-color:var(--rule);padding:6px 12px}
 button.ghost:hover{background:var(--paper);border-color:var(--before);color:var(--ink)}
-button.hero{background:var(--after);border-color:var(--after)}
-button.hero:hover{background:var(--ink);border-color:var(--ink)}
-button[disabled]{opacity:.55;cursor:progress}
 .counter{margin:-1px 0 0 28px;border-top:3px solid var(--cleared)}
 .counter .opt{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px;align-items:stretch;margin-bottom:12px}
 .counter .opt .f .mono{color:var(--cleared);font-size:20px;display:block;overflow-wrap:anywhere}
@@ -99,7 +95,6 @@ footer{max-width:1440px;margin:0 auto;padding:0 40px 32px;color:var(--muted);fon
 }
 
 .lede{max-width:1440px;margin:0 auto;padding:18px 40px 0;font-size:18px;color:var(--ink)}
-.lede{max-width:min(1440px,100%)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .badge{font-family:var(--font-body);font-weight:600}
 .badge.warn{border-color:var(--muted);color:var(--muted)}
@@ -118,3 +113,8 @@ summary{padding:12px 0}
 .pair b{color:var(--ink)}
 .pol-note{flex-basis:100%;font-size:14px}
 @media(max-width:639px){.lede{padding:14px 16px 0;font-size:16px}.fields .f:first-child{grid-column:1/-1}}
+
+.pending{opacity:.4;transition:opacity .15s}
+button[aria-disabled=true]:hover{background:var(--ink);border-color:var(--ink)}
+.stamp:focus{outline:none}
+@media(max-width:639px){header .tag{display:none}.fields .f:nth-child(4){grid-column:1/-1}}
