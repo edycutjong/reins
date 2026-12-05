@@ -10,6 +10,8 @@
 
   [![For Judges](https://img.shields.io/badge/⚖️_For-Judges-1D1C19?style=for-the-badge)](https://reins.edycu.dev/judge)
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://reins.edycu.dev)
+  [![Pitch video](https://img.shields.io/badge/▶_Pitch-Video_2:16-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/CvQSwOn25xk)
+  [![Technical video](https://img.shields.io/badge/▶_Code-Walkthrough_4:55-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/sKvu6a2u-I4)
   [![Built for Solana Perps & Prediction Markets](https://img.shields.io/badge/Solana-Perps_%26_Prediction_Markets-8b5cf6?style=for-the-badge)](https://hackathons.solana.com/hackathons/perps-and-prediction-markets)
 
   <br/>
