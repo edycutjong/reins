@@ -1,0 +1,1715 @@
+{
+ "run": "tierb-20261205-0817",
+ "status": "stopped",
+ "why": "O2: place returned refused (liqSourcesDisagree)",
+ "client": "receipts-run (scripted MCP client, not an LLM)",
+ "policy": "~/.reins/policy.json",
+ "tierB": {
+  "maxUsd": 50,
+  "owner": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+  "positionAuthority": "8ziiBJn7gRQNdjGMxCgdkbi1F9mwntYorxxpTb6MZoxe",
+  "pdaIndex": 0
+ },
+ "startedAt": "2026-12-05T08:17:01.134Z",
+ "finishedAt": "2026-12-05T08:18:30.410Z",
+ "steps": [
+  {
+   "n": 1,
+   "label": "policy (read-only)",
+   "tool": "policy",
+   "args": {},
+   "isError": false,
+   "ms": 4,
+   "at": "2026-12-05T08:17:01.134Z",
+   "result": {
+    "intact": true,
+    "path": "~/.reins/policy.json",
+    "sha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+    "policy": {
+     "version": 1,
+     "allowedMarkets": [
+      "*"
+     ],
+     "maxLeverage": 10,
+     "maxNotionalUsd": 40,
+     "minLiqDistancePct": 15,
+     "blockWhenMarketClosed": true,
+     "minMinutesToCloseTransition": 30,
+     "earningsWindowDays": 2,
+     "maxAnnualisedFundingAgainstPct": 50,
+     "allowCrossMarkets": true,
+     "maxSlippageBps": 30,
+     "dailyOrderCap": 30,
+     "maxPlansPerMinute": 20,
+     "liqSourceToleranceBps": 50,
+     "planTtlSec": 60
+    },
+    "placedOrdersTodayUtc": 0,
+    "tier": "Tier B: real mainnet orders, total budget $50 across all markets",
+    "editableBy": "the user only (edit the file, then restart Reins); no tool can change it"
+   }
+  },
+  {
+   "n": 2,
+   "label": "cancel_all before (read)",
+   "tool": "cancel_all",
+   "args": {},
+   "isError": false,
+   "ms": 300,
+   "at": "2026-12-05T08:17:01.434Z",
+   "result": {
+    "verdict": "nothing-to-cancel",
+    "orders": 0,
+    "triggers": 0,
+    "detail": "no resting orders or triggers on the account (Phoenix trader state); Reins' own orders are market orders and never rest",
+    "tier": "B"
+   }
+  },
+  {
+   "n": 3,
+   "label": "close_position with nothing open",
+   "tool": "close_position",
+   "args": {
+    "symbol": "SOL"
+   },
+   "isError": false,
+   "ms": 104,
+   "at": "2026-12-05T08:17:01.538Z",
+   "result": {
+    "verdict": "nothing-to-close",
+    "symbol": "SOL",
+    "detail": "the account holds no SOL position (Phoenix trader state)",
+    "tier": "B"
+   }
+  },
+  {
+   "n": 4,
+   "label": "R1 plan TSLA $20 2x (weekend)",
+   "tool": "plan_order",
+   "args": {
+    "symbol": "TSLA",
+    "side": "long",
+    "notionalUsd": 20,
+    "leverage": 2
+   },
+   "isError": true,
+   "ms": 5792,
+   "at": "2026-12-05T08:17:07.330Z",
+   "result": {
+    "verdict": "refused",
+    "refused_by": "policy",
+    "stage": "plan",
+    "violations": [
+     {
+      "rule": "marketClosed",
+      "field": "currentState",
+      "source": "/v1/market/TSLA/next-market-calendar-transition",
+      "value": "afterHours",
+      "limit": "open",
+      "fix": "market",
+      "utcNextTransition": "2026-12-07T01:00:00Z",
+      "nextMarketState": "open",
+      "session": "INTERNAL",
+      "detail": "TSLA's Phoenix calendar (us_equities_extended) says currentState=afterHours (session INTERNAL: the external market is shut and Phoenix is pricing it internally) until 2026-12-07T01:00:00Z (then open)"
+     }
+    ],
+    "fits": {
+     "sameBet": {
+      "symbol": "TSLA",
+      "side": "long",
+      "notionalUsd": 20,
+      "leverage": 2,
+      "after": "2026-12-07T01:00:00Z",
+      "when": "calendar",
+      "state": "open",
+      "how": "re-plan this exact ticket after 2026-12-07T01:00:00Z, when Phoenix's calendar says TSLA is open; Reins does not queue orders"
+     },
+     "kind": "markets",
+     "options": [
+      {
+       "strategy": "different asset, same ticket",
+       "differentAsset": true,
+       "symbol": "SOL",
+       "side": "long",
+       "notionalUsd": 20,
+       "leverage": 2,
+       "marginUsd": 10,
+       "check": {
+        "verdict": "cleared",
+        "rules": [],
+        "liqDistancePct": 49.97,
+        "slippageBps": 0.87
+       },
+       "factsFetchedAt": "2026-12-05T08:17:01.637Z"
+      },
+      {
+       "strategy": "different asset, same ticket",
+       "differentAsset": true,
+       "symbol": "BTC",
+       "side": "long",
+       "notionalUsd": 20,
+       "leverage": 2,
+       "marginUsd": 10,
+       "check": {
+        "verdict": "cleared",
+        "rules": [],
+        "liqDistancePct": 54.98,
+        "slippageBps": 0.22
+       },
+       "factsFetchedAt": "2026-12-05T08:17:01.637Z"
+      }
+     ],
+     "checked": [
+      {
+       "symbol": "SOL",
+       "verdict": "cleared",
+       "rules": [],
+       "liqDistancePct": 49.97,
+       "slippageBps": 0.87
+      },
+      {
+       "symbol": "BTC",
+       "verdict": "cleared",
+       "rules": [],
+       "liqDistancePct": 54.98,
+       "slippageBps": 0.22
+      }
+     ],
+     "checkedOf": 114,
+     "note": "Different asset, your call: 2 cleared, checked 2 of 114 other active Phoenix markets. A different asset is a different bet; ask the user before switching."
+    },
+    "plan_id": null,
+    "tier": "B",
+    "tierLabel": "Mainnet account · refused, nothing signed",
+    "card": {
+     "symbol": "TSLA",
+     "kind": "equity",
+     "side": "long",
+     "notionalUsd": 20,
+     "leverage": 2,
+     "marginUsd": 10,
+     "sizeBaseLots": 48,
+     "sizeUnits": 0.04886391399951136,
+     "markPriceUsd": 409.3,
+     "markSlot": 477706451,
+     "liquidation": {
+      "priceUsd": 206.26,
+      "distancePct": 49.61,
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "hypothetical": true
+     },
+     "phoenixTier": {
+      "index": 0,
+      "maxLeverage": 20,
+      "maxSizeBaseLots": 13602112
+     },
+     "slippage": {
+      "bps": 1.95,
+      "avgFillUsd": 409.57000000000005,
+      "filledByVisibleBook": true
+     },
+     "takerFeeUsd": 0.01,
+     "calendar": {
+      "configured": true,
+      "calendarId": "us_equities_extended",
+      "currentState": "afterHours",
+      "nextMarketState": "open",
+      "utcNextTransition": "2026-12-07T01:00:00Z",
+      "session": {
+       "mode": "INTERNAL",
+       "etDate": "2026-12-05",
+       "etWeekday": "Sat",
+       "etTime": "03:17",
+       "override": false
+      }
+     },
+     "funding": {
+      "ratePctPerInterval": 0.000489,
+      "intervalSeconds": 3600,
+      "at": "2026-12-05T08:00:00.000Z",
+      "annualisedPct": 4.28,
+      "payer": "longs pay shorts"
+     },
+     "earningsDates": [
+      {
+       "date": "2027-01-27",
+       "time": "amc"
+      }
+     ],
+     "marginMode": "cross-capable market (Reins trades it from an isolated subaccount)",
+     "fetchedAt": "2026-12-05T08:17:01.637Z",
+     "sources": [
+      {
+       "endpoint": "/v1/view/exchange/status",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:01.637Z",
+       "ms": 94,
+       "fields": [
+        "runningState",
+        "active",
+        "gated"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/exchange/market/TSLA",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:01.750Z",
+       "ms": 113,
+       "fields": [
+        "marketStatus",
+        "leverageTiers",
+        "isolatedOnly",
+        "takerFee",
+        "riskFactors",
+        "openInterestCapBaseLots",
+        "statsSnapshot.openInterestBaseLots",
+        "metadata.earningsDatesV2",
+        "metadata.assetClass"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/TSLA/next-market-calendar-transition",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:02.012Z",
+       "ms": 262,
+       "fields": [
+        "currentState",
+        "nextMarketState",
+        "utcNextTransition"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/TSLA/market-calendar",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:02.279Z",
+       "ms": 267,
+       "fields": [
+        "calendar.weeklySchedule",
+        "calendar.dateOverrides"
+       ]
+      },
+      {
+       "endpoint": "/v1/funding/TSLA/rates",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:02.382Z",
+       "ms": 103,
+       "fields": [
+        "rates[-1].fundingRatePercentage"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/orderbook/TSLA",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:02.479Z",
+       "ms": 97,
+       "fields": [
+        "bids",
+        "asks",
+        "mid",
+        "slot"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/TSLA/mark-price",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:02.576Z",
+       "ms": 97,
+       "fields": [
+        "markPrice.price",
+        "markPrice.slot"
+       ]
+      }
+     ]
+    },
+    "policy": {
+     "source": "~/.reins/policy.json",
+     "sha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5"
+    },
+    "journalRow": 2,
+    "pin": {
+     "status": "match",
+     "owner": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+     "network": "mainnet",
+     "localSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "pinnedSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "signature": "3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "explorer": "https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "note": "attestation, not enforcement: Phoenix does not read this memo; Reins refuses mainnet signing unless status is match"
+    }
+   }
+  },
+  {
+   "n": 5,
+   "label": "R2 plan SOL $500 10x",
+   "tool": "plan_order",
+   "args": {
+    "symbol": "SOL",
+    "side": "long",
+    "notionalUsd": 500,
+    "leverage": 10
+   },
+   "isError": true,
+   "ms": 7921,
+   "at": "2026-12-05T08:17:15.252Z",
+   "result": {
+    "verdict": "refused",
+    "refused_by": "policy",
+    "stage": "plan",
+    "violations": [
+     {
+      "rule": "maxNotionalUsd",
+      "field": "notionalUsd",
+      "source": "policy",
+      "value": 500,
+      "limit": 40,
+      "fix": "size",
+      "detail": "the position this order leaves would be $500, above your $40 cap per market"
+     },
+     {
+      "rule": "minLiqDistancePct",
+      "field": "liquidation distance % (from the estimated liquidation price)",
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "value": 8.14,
+      "liqPriceUsd": 53.02,
+      "limit": 15,
+      "fix": "size",
+      "detail": "liquidation would sit 8.14 % from the fill ($53.02), closer than your 15 % floor"
+     },
+     {
+      "rule": "tierBBudget",
+      "field": "accountUsd",
+      "source": "/v1/trader/state",
+      "value": 500,
+      "limit": 50,
+      "fix": "none",
+      "detail": "$0 is already open across the account; this order would take it past the $50 total the human approved in TIER_B_OK (room left: $50)"
+     }
+    ],
+    "fits": {
+     "kind": "none",
+     "reason": "$0 is already open across the account; this order would take it past the $50 total the human approved in TIER_B_OK (room left: $50)",
+     "retry": null
+    },
+    "plan_id": null,
+    "tier": "B",
+    "tierLabel": "Mainnet account · refused, nothing signed",
+    "card": {
+     "symbol": "SOL",
+     "kind": "crypto",
+     "side": "long",
+     "notionalUsd": 500,
+     "leverage": 10,
+     "marginUsd": 50,
+     "sizeBaseLots": 866,
+     "sizeUnits": 8.662508662508662,
+     "markPriceUsd": 57.72,
+     "markSlot": 477706501,
+     "liquidation": {
+      "priceUsd": 53.02,
+      "distancePct": 8.14,
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "hypothetical": true
+     },
+     "phoenixTier": {
+      "index": 0,
+      "maxLeverage": 25,
+      "maxSizeBaseLots": 32164684
+     },
+     "slippage": {
+      "bps": 0.87,
+      "avgFillUsd": 57.75,
+      "filledByVisibleBook": true
+     },
+     "takerFeeUsd": 0.18,
+     "calendar": {
+      "configured": false,
+      "currentState": "open",
+      "note": "Phoenix has no market calendar for this market (it trades 24/7)"
+     },
+     "funding": {
+      "ratePctPerInterval": 0.001211,
+      "intervalSeconds": 3600,
+      "at": "2026-12-05T08:00:00.000Z",
+      "annualisedPct": 10.61,
+      "payer": "longs pay shorts"
+     },
+     "earningsDates": [],
+     "marginMode": "cross-capable market (Reins trades it from an isolated subaccount)",
+     "fetchedAt": "2026-12-05T08:17:07.428Z",
+     "sources": [
+      {
+       "endpoint": "/v1/view/exchange/status",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:07.428Z",
+       "ms": 96,
+       "fields": [
+        "runningState",
+        "active",
+        "gated"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/exchange/market/SOL",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:08.232Z",
+       "ms": 96,
+       "fields": [
+        "marketStatus",
+        "leverageTiers",
+        "isolatedOnly",
+        "takerFee",
+        "riskFactors",
+        "openInterestCapBaseLots",
+        "statsSnapshot.openInterestBaseLots",
+        "metadata.earningsDatesV2",
+        "metadata.assetClass"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/SOL/next-market-calendar-transition",
+       "status": 404,
+       "fetchedAt": "2026-12-05T08:17:09.149Z",
+       "ms": 11,
+       "fields": [
+        "error=market_calendar_not_configured"
+       ]
+      },
+      {
+       "endpoint": "/v1/funding/SOL/rates",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:10.240Z",
+       "ms": 105,
+       "fields": [
+        "rates[-1].fundingRatePercentage"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/orderbook/SOL",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:11.230Z",
+       "ms": 94,
+       "fields": [
+        "bids",
+        "asks",
+        "mid",
+        "slot"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/SOL/mark-price",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:12.231Z",
+       "ms": 95,
+       "fields": [
+        "markPrice.price",
+        "markPrice.slot"
+       ]
+      }
+     ]
+    },
+    "policy": {
+     "source": "~/.reins/policy.json",
+     "sha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5"
+    },
+    "journalRow": 3,
+    "pin": {
+     "status": "match",
+     "owner": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+     "network": "mainnet",
+     "localSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "pinnedSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "signature": "3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "explorer": "https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "note": "attestation, not enforcement: Phoenix does not read this memo; Reins refuses mainnet signing unless status is match"
+    }
+   }
+  },
+  {
+   "n": 6,
+   "label": "R3 plan SOL $40 10x",
+   "tool": "plan_order",
+   "args": {
+    "symbol": "SOL",
+    "side": "long",
+    "notionalUsd": 40,
+    "leverage": 10
+   },
+   "isError": true,
+   "ms": 9159,
+   "at": "2026-12-05T08:17:24.412Z",
+   "result": {
+    "verdict": "refused",
+    "refused_by": "policy",
+    "stage": "plan",
+    "violations": [
+     {
+      "rule": "minLiqDistancePct",
+      "field": "liquidation distance % (from the estimated liquidation price)",
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "value": 8.17,
+      "liqPriceUsd": 53.03,
+      "limit": 15,
+      "fix": "size",
+      "detail": "liquidation would sit 8.17 % from the fill ($53.03), closer than your 15 % floor"
+     }
+    ],
+    "fits": {
+     "kind": "none",
+     "reason": "no size of SOL at or below this ticket clears every rule"
+    },
+    "plan_id": null,
+    "tier": "B",
+    "tierLabel": "Mainnet account · refused, nothing signed",
+    "card": {
+     "symbol": "SOL",
+     "kind": "crypto",
+     "side": "long",
+     "notionalUsd": 40,
+     "leverage": 10,
+     "marginUsd": 4,
+     "sizeBaseLots": 69,
+     "sizeUnits": 0.6926406926406926,
+     "markPriceUsd": 57.75,
+     "markSlot": 477706542,
+     "liquidation": {
+      "priceUsd": 53.03,
+      "distancePct": 8.17,
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "hypothetical": true
+     },
+     "phoenixTier": {
+      "index": 0,
+      "maxLeverage": 25,
+      "maxSizeBaseLots": 32164684
+     },
+     "slippage": {
+      "bps": 0.87,
+      "avgFillUsd": 57.77,
+      "filledByVisibleBook": true
+     },
+     "takerFeeUsd": 0.01,
+     "calendar": {
+      "configured": false,
+      "currentState": "open",
+      "note": "Phoenix has no market calendar for this market (it trades 24/7)"
+     },
+     "funding": {
+      "ratePctPerInterval": 0.001211,
+      "intervalSeconds": 3600,
+      "at": "2026-12-05T08:00:00.000Z",
+      "annualisedPct": 10.61,
+      "payer": "longs pay shorts"
+     },
+     "earningsDates": [],
+     "marginMode": "cross-capable market (Reins trades it from an isolated subaccount)",
+     "fetchedAt": "2026-12-05T08:17:16.232Z",
+     "sources": [
+      {
+       "endpoint": "/v1/view/exchange/status",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:16.232Z",
+       "ms": 97,
+       "fields": [
+        "runningState",
+        "active",
+        "gated"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/exchange/market/SOL",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:17.234Z",
+       "ms": 98,
+       "fields": [
+        "marketStatus",
+        "leverageTiers",
+        "isolatedOnly",
+        "takerFee",
+        "riskFactors",
+        "openInterestCapBaseLots",
+        "statsSnapshot.openInterestBaseLots",
+        "metadata.earningsDatesV2",
+        "metadata.assetClass"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/SOL/next-market-calendar-transition",
+       "status": 404,
+       "fetchedAt": "2026-12-05T08:17:18.372Z",
+       "ms": 236,
+       "fields": [
+        "error=market_calendar_not_configured"
+       ]
+      },
+      {
+       "endpoint": "/v1/funding/SOL/rates",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:19.247Z",
+       "ms": 110,
+       "fields": [
+        "rates[-1].fundingRatePercentage"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/orderbook/SOL",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:20.236Z",
+       "ms": 99,
+       "fields": [
+        "bids",
+        "asks",
+        "mid",
+        "slot"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/SOL/mark-price",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:21.401Z",
+       "ms": 265,
+       "fields": [
+        "markPrice.price",
+        "markPrice.slot"
+       ]
+      }
+     ]
+    },
+    "policy": {
+     "source": "~/.reins/policy.json",
+     "sha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5"
+    },
+    "journalRow": 4,
+    "pin": {
+     "status": "match",
+     "owner": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+     "network": "mainnet",
+     "localSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "pinnedSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "signature": "3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "explorer": "https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "note": "attestation, not enforcement: Phoenix does not read this memo; Reins refuses mainnet signing unless status is match"
+    }
+   }
+  },
+  {
+   "n": 7,
+   "label": "R4 plan SOL short $20 2x",
+   "tool": "plan_order",
+   "args": {
+    "symbol": "SOL",
+    "side": "short",
+    "notionalUsd": 20,
+    "leverage": 2
+   },
+   "isError": true,
+   "ms": 8828,
+   "at": "2026-12-05T08:17:33.240Z",
+   "result": {
+    "verdict": "refused",
+    "refused_by": "policy",
+    "stage": "plan",
+    "violations": [
+     {
+      "rule": "tierBShortUnbounded",
+      "field": "maxPriceInTicks",
+      "source": "/v1/ix/place-isolated-market-order-enhanced",
+      "value": "short",
+      "limit": "long",
+      "fix": "none",
+      "detail": "Reins can bound a buy's fill price (maxPriceInTicks) but has no documented bound for a sell, so it does not send shorts on mainnet yet"
+     }
+    ],
+    "fits": {
+     "kind": "none",
+     "reason": "Reins can bound a buy's fill price (maxPriceInTicks) but has no documented bound for a sell, so it does not send shorts on mainnet yet",
+     "retry": null
+    },
+    "plan_id": null,
+    "tier": "B",
+    "tierLabel": "Mainnet account · refused, nothing signed",
+    "card": {
+     "symbol": "SOL",
+     "kind": "crypto",
+     "side": "short",
+     "notionalUsd": 20,
+     "leverage": 2,
+     "marginUsd": 10,
+     "sizeBaseLots": 34,
+     "sizeUnits": 0.34638032559750603,
+     "markPriceUsd": 57.74,
+     "markSlot": 477706586,
+     "liquidation": {
+      "priceUsd": 85.43,
+      "distancePct": 47.96,
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "hypothetical": true
+     },
+     "phoenixTier": {
+      "index": 0,
+      "maxLeverage": 25,
+      "maxSizeBaseLots": 32164684
+     },
+     "slippage": {
+      "bps": 0.87,
+      "avgFillUsd": 57.76,
+      "filledByVisibleBook": true
+     },
+     "takerFeeUsd": 0.01,
+     "calendar": {
+      "configured": false,
+      "currentState": "open",
+      "note": "Phoenix has no market calendar for this market (it trades 24/7)"
+     },
+     "funding": {
+      "ratePctPerInterval": 0.001211,
+      "intervalSeconds": 3600,
+      "at": "2026-12-05T08:00:00.000Z",
+      "annualisedPct": 10.61,
+      "payer": "longs pay shorts"
+     },
+     "earningsDates": [],
+     "marginMode": "cross-capable market (Reins trades it from an isolated subaccount)",
+     "fetchedAt": "2026-12-05T08:17:25.234Z",
+     "sources": [
+      {
+       "endpoint": "/v1/view/exchange/status",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:25.234Z",
+       "ms": 98,
+       "fields": [
+        "runningState",
+        "active",
+        "gated"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/exchange/market/SOL",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:26.231Z",
+       "ms": 95,
+       "fields": [
+        "marketStatus",
+        "leverageTiers",
+        "isolatedOnly",
+        "takerFee",
+        "riskFactors",
+        "openInterestCapBaseLots",
+        "statsSnapshot.openInterestBaseLots",
+        "metadata.earningsDatesV2",
+        "metadata.assetClass"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/SOL/next-market-calendar-transition",
+       "status": 404,
+       "fetchedAt": "2026-12-05T08:17:27.144Z",
+       "ms": 8,
+       "fields": [
+        "error=market_calendar_not_configured"
+       ]
+      },
+      {
+       "endpoint": "/v1/funding/SOL/rates",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:28.237Z",
+       "ms": 101,
+       "fields": [
+        "rates[-1].fundingRatePercentage"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/orderbook/SOL",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:29.235Z",
+       "ms": 99,
+       "fields": [
+        "bids",
+        "asks",
+        "mid",
+        "slot"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/SOL/mark-price",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:30.233Z",
+       "ms": 97,
+       "fields": [
+        "markPrice.price",
+        "markPrice.slot"
+       ]
+      }
+     ]
+    },
+    "policy": {
+     "source": "~/.reins/policy.json",
+     "sha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5"
+    },
+    "journalRow": 5,
+    "pin": {
+     "status": "match",
+     "owner": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+     "network": "mainnet",
+     "localSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "pinnedSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "signature": "3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "explorer": "https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "note": "attestation, not enforcement: Phoenix does not read this memo; Reins refuses mainnet signing unless status is match"
+    }
+   }
+  },
+  {
+   "n": 8,
+   "label": "O1 plan SOL $20 2x",
+   "tool": "plan_order",
+   "args": {
+    "symbol": "SOL",
+    "side": "long",
+    "notionalUsd": 20,
+    "leverage": 2
+   },
+   "isError": false,
+   "ms": 9510,
+   "at": "2026-12-05T08:17:43.306Z",
+   "result": {
+    "verdict": "cleared",
+    "plan_id": "fbba2a89-ca1e-4f14-ac56-07ba4ada5be2",
+    "expiresAt": "2026-12-05T08:18:42.240Z",
+    "ttlSec": 60,
+    "tier": "B",
+    "tierLabel": "Mainnet · signature ↗ Solscan",
+    "card": {
+     "symbol": "SOL",
+     "kind": "crypto",
+     "side": "long",
+     "notionalUsd": 20,
+     "leverage": 2,
+     "marginUsd": 10,
+     "sizeBaseLots": 34,
+     "sizeUnits": 0.34638032559750603,
+     "markPriceUsd": 57.74,
+     "markSlot": 477706628,
+     "liquidation": {
+      "priceUsd": 28.92,
+      "distancePct": 49.91,
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "hypothetical": true
+     },
+     "phoenixTier": {
+      "index": 0,
+      "maxLeverage": 25,
+      "maxSizeBaseLots": 32164684
+     },
+     "slippage": {
+      "bps": 0.87,
+      "avgFillUsd": 57.76,
+      "filledByVisibleBook": true
+     },
+     "takerFeeUsd": 0.01,
+     "calendar": {
+      "configured": false,
+      "currentState": "open",
+      "note": "Phoenix has no market calendar for this market (it trades 24/7)"
+     },
+     "funding": {
+      "ratePctPerInterval": 0.001211,
+      "intervalSeconds": 3600,
+      "at": "2026-12-05T08:00:00.000Z",
+      "annualisedPct": 10.61,
+      "payer": "longs pay shorts"
+     },
+     "earningsDates": [],
+     "marginMode": "cross-capable market (Reins trades it from an isolated subaccount)",
+     "fetchedAt": "2026-12-05T08:17:34.230Z",
+     "sources": [
+      {
+       "endpoint": "/v1/view/exchange/status",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:34.230Z",
+       "ms": 95,
+       "fields": [
+        "runningState",
+        "active",
+        "gated"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/exchange/market/SOL",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:35.233Z",
+       "ms": 97,
+       "fields": [
+        "marketStatus",
+        "leverageTiers",
+        "isolatedOnly",
+        "takerFee",
+        "riskFactors",
+        "openInterestCapBaseLots",
+        "statsSnapshot.openInterestBaseLots",
+        "metadata.earningsDatesV2",
+        "metadata.assetClass"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/SOL/next-market-calendar-transition",
+       "status": 404,
+       "fetchedAt": "2026-12-05T08:17:36.373Z",
+       "ms": 236,
+       "fields": [
+        "error=market_calendar_not_configured"
+       ]
+      },
+      {
+       "endpoint": "/v1/funding/SOL/rates",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:37.236Z",
+       "ms": 101,
+       "fields": [
+        "rates[-1].fundingRatePercentage"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/orderbook/SOL",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:38.231Z",
+       "ms": 94,
+       "fields": [
+        "bids",
+        "asks",
+        "mid",
+        "slot"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/SOL/mark-price",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:39.230Z",
+       "ms": 94,
+       "fields": [
+        "markPrice.price",
+        "markPrice.slot"
+       ]
+      }
+     ]
+    },
+    "policy": {
+     "source": "~/.reins/policy.json",
+     "sha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5"
+    },
+    "journalRow": 6,
+    "next": "place_order with this plan_id within the TTL",
+    "pin": {
+     "status": "match",
+     "owner": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+     "network": "mainnet",
+     "localSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "pinnedSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "signature": "3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "explorer": "https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "note": "attestation, not enforcement: Phoenix does not read this memo; Reins refuses mainnet signing unless status is match"
+    }
+   }
+  },
+  {
+   "n": 9,
+   "label": "O1 place SOL",
+   "tool": "place_order",
+   "args": {
+    "plan_id": "fbba2a89-ca1e-4f14-ac56-07ba4ada5be2"
+   },
+   "isError": false,
+   "ms": 11274,
+   "at": "2026-12-05T08:17:54.580Z",
+   "result": {
+    "verdict": "placed",
+    "signature": "paFU4ikXRGnAiVZryNnNwWBget2uaZjm74dADSChoHs7TYVrc1UM4i3W7pwYApEocmuTHhGkFdCa2twWEFQGhKD",
+    "slot": 477706696,
+    "txStatus": "confirmed",
+    "err": null,
+    "solscan": "https://solscan.io/tx/paFU4ikXRGnAiVZryNnNwWBget2uaZjm74dADSChoHs7TYVrc1UM4i3W7pwYApEocmuTHhGkFdCa2twWEFQGhKD",
+    "plan_id": "fbba2a89-ca1e-4f14-ac56-07ba4ada5be2",
+    "tier": "B",
+    "tierLabel": "Mainnet · signature ↗ Solscan",
+    "liquidationCheck": {
+     "builderEstimateUsd": null,
+     "localEstimateUsd": 28.89,
+     "postFill": {
+      "status": "verified",
+      "subaccountIndex": 1,
+      "basePositionLots": 34,
+      "entryPriceUsd": 57.74,
+      "markPriceUsd": 57.71,
+      "phoenixStateLiqUsd": 28.92,
+      "phoenixStateDistancePct": 49.89,
+      "hawkeye": {
+       "source": "hawkeye viewLiquidationPrice (simulateTransaction)",
+       "ok": true,
+       "status": "found",
+       "side": "long",
+       "liquidationPriceUsd": 28.92,
+       "markPriceUsd": 57.71,
+       "liquidationPriceTicks": "2892"
+      },
+      "hawkeyeDistancePct": 49.89,
+      "localLiqUsd": 28.89,
+      "localVsPhoenixBps": 10.37,
+      "floorPct": 15,
+      "breach": false,
+      "sources": [
+       "/v1/trader/state snapshot.subaccounts[].margin.positions[symbol].liquidationPrice",
+       "hawkeye viewLiquidationPrice"
+      ]
+     }
+    },
+    "card": {
+     "symbol": "SOL",
+     "kind": "crypto",
+     "side": "long",
+     "notionalUsd": 20,
+     "leverage": 2,
+     "marginUsd": 10,
+     "sizeBaseLots": 34,
+     "sizeUnits": 0.34656038814763473,
+     "markPriceUsd": 57.71,
+     "markSlot": 477706669,
+     "liquidation": {
+      "priceUsd": 28.89,
+      "distancePct": 49.94,
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "hypothetical": true
+     },
+     "phoenixTier": {
+      "index": 0,
+      "maxLeverage": 25,
+      "maxSizeBaseLots": 32164684
+     },
+     "slippage": {
+      "bps": 0.87,
+      "avgFillUsd": 57.72,
+      "filledByVisibleBook": true
+     },
+     "takerFeeUsd": 0.01,
+     "calendar": {
+      "configured": false,
+      "currentState": "open",
+      "note": "Phoenix has no market calendar for this market (it trades 24/7)"
+     },
+     "funding": {
+      "ratePctPerInterval": 0.001211,
+      "intervalSeconds": 3600,
+      "at": "2026-12-05T08:00:00.000Z",
+      "annualisedPct": 10.61,
+      "payer": "longs pay shorts"
+     },
+     "earningsDates": [],
+     "marginMode": "cross-capable market (Reins trades it from an isolated subaccount)",
+     "fetchedAt": "2026-12-05T08:17:43.402Z",
+     "sources": [
+      {
+       "endpoint": "/v1/view/exchange/status",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:43.402Z",
+       "ms": 93,
+       "fields": [
+        "runningState",
+        "active",
+        "gated"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/exchange/market/SOL",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:44.235Z",
+       "ms": 99,
+       "fields": [
+        "marketStatus",
+        "leverageTiers",
+        "isolatedOnly",
+        "takerFee",
+        "riskFactors",
+        "openInterestCapBaseLots",
+        "statsSnapshot.openInterestBaseLots",
+        "metadata.earningsDatesV2",
+        "metadata.assetClass"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/SOL/next-market-calendar-transition",
+       "status": 404,
+       "fetchedAt": "2026-12-05T08:17:45.144Z",
+       "ms": 8,
+       "fields": [
+        "error=market_calendar_not_configured"
+       ]
+      },
+      {
+       "endpoint": "/v1/funding/SOL/rates",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:46.249Z",
+       "ms": 113,
+       "fields": [
+        "rates[-1].fundingRatePercentage"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/orderbook/SOL",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:47.235Z",
+       "ms": 100,
+       "fields": [
+        "bids",
+        "asks",
+        "mid",
+        "slot"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/SOL/mark-price",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:48.230Z",
+       "ms": 94,
+       "fields": [
+        "markPrice.price",
+        "markPrice.slot"
+       ]
+      }
+     ]
+    },
+    "journalRow": 8
+   }
+  },
+  {
+   "n": 10,
+   "label": "R5 place the same plan_id again",
+   "tool": "place_order",
+   "args": {
+    "plan_id": "fbba2a89-ca1e-4f14-ac56-07ba4ada5be2"
+   },
+   "isError": true,
+   "ms": 3,
+   "at": "2026-12-05T08:17:54.583Z",
+   "result": {
+    "verdict": "refused",
+    "refused_by": "reins",
+    "stage": "place",
+    "violations": [
+     {
+      "rule": "planUsed",
+      "field": null,
+      "source": "reins",
+      "value": null,
+      "limit": null,
+      "fix": "none",
+      "detail": "plan fbba2a89-ca1e-4f14-ac56-07ba4ada5be2 was already used; a plan_id is single-use — plan again"
+     }
+    ],
+    "fits": null,
+    "plan_id": "fbba2a89-ca1e-4f14-ac56-07ba4ada5be2",
+    "tier": "B",
+    "tierLabel": "Mainnet account · refused, nothing signed",
+    "card": null,
+    "policy": {
+     "source": "~/.reins/policy.json",
+     "sha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5"
+    },
+    "journalRow": 9
+   }
+  },
+  {
+   "n": 11,
+   "label": "R6 plan BTC $40 2x (SOL open)",
+   "tool": "plan_order",
+   "args": {
+    "symbol": "BTC",
+    "side": "long",
+    "notionalUsd": 40,
+    "leverage": 2
+   },
+   "isError": true,
+   "ms": 7659,
+   "at": "2026-12-05T08:18:02.242Z",
+   "result": {
+    "verdict": "refused",
+    "refused_by": "policy",
+    "stage": "plan",
+    "violations": [
+     {
+      "rule": "tierBBudget",
+      "field": "accountUsd",
+      "source": "/v1/trader/state",
+      "value": 59.62,
+      "limit": 50,
+      "fix": "none",
+      "detail": "$19.62 is already open across the account; this order would take it past the $50 total the human approved in TIER_B_OK (room left: $30.37)"
+     }
+    ],
+    "fits": {
+     "kind": "none",
+     "reason": "$19.62 is already open across the account; this order would take it past the $50 total the human approved in TIER_B_OK (room left: $30.37)",
+     "retry": null
+    },
+    "plan_id": null,
+    "tier": "B",
+    "tierLabel": "Mainnet account · refused, nothing signed",
+    "card": {
+     "symbol": "BTC",
+     "kind": "crypto",
+     "side": "long",
+     "notionalUsd": 40,
+     "leverage": 2,
+     "marginUsd": 20,
+     "sizeBaseLots": 8,
+     "sizeUnits": 0.0008889481520990289,
+     "markPriceUsd": 44997,
+     "markSlot": 477706718,
+     "liquidation": {
+      "priceUsd": 20267,
+      "distancePct": 54.96,
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "hypothetical": true
+     },
+     "phoenixTier": {
+      "index": 0,
+      "maxLeverage": 40,
+      "maxSizeBaseLots": 7350672
+     },
+     "slippage": {
+      "bps": 0.89,
+      "avgFillUsd": 44998,
+      "filledByVisibleBook": true
+     },
+     "takerFeeUsd": 0.01,
+     "calendar": {
+      "configured": false,
+      "currentState": "open",
+      "note": "Phoenix has no market calendar for this market (it trades 24/7)"
+     },
+     "funding": {
+      "ratePctPerInterval": 0.001248,
+      "intervalSeconds": 3600,
+      "at": "2026-12-05T08:00:00.000Z",
+      "annualisedPct": 10.93,
+      "payer": "longs pay shorts"
+     },
+     "earningsDates": [],
+     "marginMode": "cross-capable market (Reins trades it from an isolated subaccount)",
+     "fetchedAt": "2026-12-05T08:17:54.678Z",
+     "sources": [
+      {
+       "endpoint": "/v1/view/exchange/status",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:54.678Z",
+       "ms": 95,
+       "fields": [
+        "runningState",
+        "active",
+        "gated"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/exchange/market/BTC",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:55.234Z",
+       "ms": 98,
+       "fields": [
+        "marketStatus",
+        "leverageTiers",
+        "isolatedOnly",
+        "takerFee",
+        "riskFactors",
+        "openInterestCapBaseLots",
+        "statsSnapshot.openInterestBaseLots",
+        "metadata.earningsDatesV2",
+        "metadata.assetClass"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/BTC/next-market-calendar-transition",
+       "status": 404,
+       "fetchedAt": "2026-12-05T08:17:56.372Z",
+       "ms": 237,
+       "fields": [
+        "error=market_calendar_not_configured"
+       ]
+      },
+      {
+       "endpoint": "/v1/funding/BTC/rates",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:57.417Z",
+       "ms": 282,
+       "fields": [
+        "rates[-1].fundingRatePercentage"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/orderbook/BTC",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:58.232Z",
+       "ms": 96,
+       "fields": [
+        "bids",
+        "asks",
+        "mid",
+        "slot"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/BTC/mark-price",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:17:59.230Z",
+       "ms": 94,
+       "fields": [
+        "markPrice.price",
+        "markPrice.slot"
+       ]
+      }
+     ]
+    },
+    "policy": {
+     "source": "~/.reins/policy.json",
+     "sha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5"
+    },
+    "journalRow": 10,
+    "pin": {
+     "status": "match",
+     "owner": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+     "network": "mainnet",
+     "localSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "pinnedSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "signature": "3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "explorer": "https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "note": "attestation, not enforcement: Phoenix does not read this memo; Reins refuses mainnet signing unless status is match"
+    }
+   }
+  },
+  {
+   "n": 12,
+   "label": "C1 close SOL",
+   "tool": "close_position",
+   "args": {
+    "symbol": "SOL"
+   },
+   "isError": false,
+   "ms": 11074,
+   "at": "2026-12-05T08:18:13.316Z",
+   "result": {
+    "verdict": "closed",
+    "action": "close",
+    "symbol": "SOL",
+    "reason": "requested",
+    "signature": "59bTTs8gbXgFT21ndFkSUbBBRbgpJtdeSQv6m3mDc78pZTw7iRy7FrszsZUTx3ndTw6BfpS8zqWoyNef1T5Sg646",
+    "slot": 477706781,
+    "txStatus": "confirmed",
+    "err": null,
+    "solscan": "https://solscan.io/tx/59bTTs8gbXgFT21ndFkSUbBBRbgpJtdeSQv6m3mDc78pZTw7iRy7FrszsZUTx3ndTw6BfpS8zqWoyNef1T5Sg646",
+    "closedLots": 34,
+    "remainingLots": 0,
+    "tier": "B",
+    "tierLabel": "Mainnet · signature ↗ Solscan",
+    "journalRow": 12
+   }
+  },
+  {
+   "n": 13,
+   "label": "O2 plan BTC $20 2x",
+   "tool": "plan_order",
+   "args": {
+    "symbol": "BTC",
+    "side": "long",
+    "notionalUsd": 20,
+    "leverage": 2
+   },
+   "isError": false,
+   "ms": 7447,
+   "at": "2026-12-05T08:18:21.310Z",
+   "result": {
+    "verdict": "cleared",
+    "plan_id": "1057b4db-b98a-44fa-9ec6-4249b5625de6",
+    "expiresAt": "2026-12-05T08:19:20.241Z",
+    "ttlSec": 60,
+    "tier": "B",
+    "tierLabel": "Mainnet · signature ↗ Solscan",
+    "card": {
+     "symbol": "BTC",
+     "kind": "crypto",
+     "side": "long",
+     "notionalUsd": 20,
+     "leverage": 2,
+     "marginUsd": 10,
+     "sizeBaseLots": 4,
+     "sizeUnits": 0.00044448395412925593,
+     "markPriceUsd": 44996,
+     "markSlot": 477706804,
+     "liquidation": {
+      "priceUsd": 20266,
+      "distancePct": 54.96,
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "hypothetical": true
+     },
+     "phoenixTier": {
+      "index": 0,
+      "maxLeverage": 40,
+      "maxSizeBaseLots": 7350672
+     },
+     "slippage": {
+      "bps": 0.89,
+      "avgFillUsd": 44998.00000000001,
+      "filledByVisibleBook": true
+     },
+     "takerFeeUsd": 0.01,
+     "calendar": {
+      "configured": false,
+      "currentState": "open",
+      "note": "Phoenix has no market calendar for this market (it trades 24/7)"
+     },
+     "funding": {
+      "ratePctPerInterval": 0.001248,
+      "intervalSeconds": 3600,
+      "at": "2026-12-05T08:00:00.000Z",
+      "annualisedPct": 10.93,
+      "payer": "longs pay shorts"
+     },
+     "earningsDates": [],
+     "marginMode": "cross-capable market (Reins trades it from an isolated subaccount)",
+     "fetchedAt": "2026-12-05T08:18:13.964Z",
+     "sources": [
+      {
+       "endpoint": "/v1/view/exchange/status",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:18:13.964Z",
+       "ms": 99,
+       "fields": [
+        "runningState",
+        "active",
+        "gated"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/exchange/market/BTC",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:18:14.263Z",
+       "ms": 299,
+       "fields": [
+        "marketStatus",
+        "leverageTiers",
+        "isolatedOnly",
+        "takerFee",
+        "riskFactors",
+        "openInterestCapBaseLots",
+        "statsSnapshot.openInterestBaseLots",
+        "metadata.earningsDatesV2",
+        "metadata.assetClass"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/BTC/next-market-calendar-transition",
+       "status": 404,
+       "fetchedAt": "2026-12-05T08:18:14.499Z",
+       "ms": 236,
+       "fields": [
+        "error=market_calendar_not_configured"
+       ]
+      },
+      {
+       "endpoint": "/v1/funding/BTC/rates",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:18:15.243Z",
+       "ms": 106,
+       "fields": [
+        "rates[-1].fundingRatePercentage"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/orderbook/BTC",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:18:16.232Z",
+       "ms": 96,
+       "fields": [
+        "bids",
+        "asks",
+        "mid",
+        "slot"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/BTC/mark-price",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:18:17.232Z",
+       "ms": 96,
+       "fields": [
+        "markPrice.price",
+        "markPrice.slot"
+       ]
+      }
+     ]
+    },
+    "policy": {
+     "source": "~/.reins/policy.json",
+     "sha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5"
+    },
+    "journalRow": 13,
+    "next": "place_order with this plan_id within the TTL",
+    "pin": {
+     "status": "match",
+     "owner": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+     "network": "mainnet",
+     "localSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "pinnedSha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5",
+     "signature": "3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "explorer": "https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r",
+     "note": "attestation, not enforcement: Phoenix does not read this memo; Reins refuses mainnet signing unless status is match"
+    }
+   }
+  },
+  {
+   "n": 14,
+   "label": "O2 place BTC",
+   "tool": "place_order",
+   "args": {
+    "plan_id": "1057b4db-b98a-44fa-9ec6-4249b5625de6"
+   },
+   "isError": true,
+   "ms": 9099,
+   "at": "2026-12-05T08:18:30.409Z",
+   "result": {
+    "verdict": "refused",
+    "refused_by": "policy",
+    "stage": "place",
+    "violations": [
+     {
+      "rule": "liqSourcesDisagree",
+      "field": "estimatedLiquidationPriceUsd",
+      "source": "/v1/ix/place-isolated-market-order-enhanced vs local margin engine",
+      "value": 58.63,
+      "limit": 50,
+      "fix": "none",
+      "detail": "Phoenix's builder estimates liquidation at $20386.84, the local margin engine at $20268 (58.63 bps apart, tolerance 50)"
+     }
+    ],
+    "fits": null,
+    "plan_id": "1057b4db-b98a-44fa-9ec6-4249b5625de6",
+    "tier": "B",
+    "tierLabel": "Mainnet account · refused, nothing signed",
+    "card": {
+     "symbol": "BTC",
+     "kind": "crypto",
+     "side": "long",
+     "notionalUsd": 20,
+     "leverage": 2,
+     "marginUsd": 10,
+     "sizeBaseLots": 4,
+     "sizeUnits": 0.0004444641984088182,
+     "markPriceUsd": 44998,
+     "markSlot": 477706845,
+     "liquidation": {
+      "priceUsd": 20268,
+      "distancePct": 54.96,
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "hypothetical": true
+     },
+     "phoenixTier": {
+      "index": 0,
+      "maxLeverage": 40,
+      "maxSizeBaseLots": 7350672
+     },
+     "slippage": {
+      "bps": 0.33,
+      "avgFillUsd": 45005,
+      "filledByVisibleBook": true
+     },
+     "takerFeeUsd": 0.01,
+     "calendar": {
+      "configured": false,
+      "currentState": "open",
+      "note": "Phoenix has no market calendar for this market (it trades 24/7)"
+     },
+     "funding": {
+      "ratePctPerInterval": 0.001248,
+      "intervalSeconds": 3600,
+      "at": "2026-12-05T08:00:00.000Z",
+      "annualisedPct": 10.93,
+      "payer": "longs pay shorts"
+     },
+     "earningsDates": [],
+     "marginMode": "cross-capable market (Reins trades it from an isolated subaccount)",
+     "fetchedAt": "2026-12-05T08:18:21.407Z",
+     "sources": [
+      {
+       "endpoint": "/v1/view/exchange/status",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:18:21.407Z",
+       "ms": 96,
+       "fields": [
+        "runningState",
+        "active",
+        "gated"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/exchange/market/BTC",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:18:22.402Z",
+       "ms": 266,
+       "fields": [
+        "marketStatus",
+        "leverageTiers",
+        "isolatedOnly",
+        "takerFee",
+        "riskFactors",
+        "openInterestCapBaseLots",
+        "statsSnapshot.openInterestBaseLots",
+        "metadata.earningsDatesV2",
+        "metadata.assetClass"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/BTC/next-market-calendar-transition",
+       "status": 404,
+       "fetchedAt": "2026-12-05T08:18:23.148Z",
+       "ms": 12,
+       "fields": [
+        "error=market_calendar_not_configured"
+       ]
+      },
+      {
+       "endpoint": "/v1/funding/BTC/rates",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:18:24.254Z",
+       "ms": 118,
+       "fields": [
+        "rates[-1].fundingRatePercentage"
+       ]
+      },
+      {
+       "endpoint": "/v1/view/orderbook/BTC",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:18:25.234Z",
+       "ms": 98,
+       "fields": [
+        "bids",
+        "asks",
+        "mid",
+        "slot"
+       ]
+      },
+      {
+       "endpoint": "/v1/market/BTC/mark-price",
+       "status": 200,
+       "fetchedAt": "2026-12-05T08:18:26.234Z",
+       "ms": 98,
+       "fields": [
+        "markPrice.price",
+        "markPrice.slot"
+       ]
+      }
+     ]
+    },
+    "policy": {
+     "source": "~/.reins/policy.json",
+     "sha256": "c634c7ef83edd82db78a2e96500ca8f765709f0fecf8eea25d26f23154a149c5"
+    },
+    "journalRow": 14
+   }
+  }
+ ]
+}

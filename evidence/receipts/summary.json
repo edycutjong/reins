@@ -1,0 +1,440 @@
+{
+ "generatedAt": "2026-12-05T08:34:33.807Z",
+ "network": "solana mainnet",
+ "venue": "Phoenix perps (isolated subaccounts)",
+ "client": "receipts-run (scripted MCP client, not an LLM)",
+ "owner": "CLigACA9ZY5uPLq8t6cyhNT9QLp8amMNsK1zPEbSuoDG",
+ "positionAuthority": "8ziiBJn7gRQNdjGMxCgdkbi1F9mwntYorxxpTb6MZoxe",
+ "budgetUsd": 50,
+ "runs": [
+  {
+   "run": "tierb-20261205-0817",
+   "status": "stopped",
+   "why": "O2: place returned refused (liqSourcesDisagree)",
+   "startedAt": "2026-12-05T08:17:01.134Z",
+   "finishedAt": "2026-12-05T08:18:30.410Z",
+   "toolCalls": 14,
+   "signatures": 2,
+   "verifiedOnChain": 2,
+   "roundTrips": [
+    {
+     "k": 1,
+     "symbol": "SOL",
+     "notionalUsd": 20,
+     "leverage": 2,
+     "open": "paFU4ikXRGnAiVZryNnNwWBget2uaZjm74dADSChoHs7TYVrc1UM4i3W7pwYApEocmuTHhGkFdCa2twWEFQGhKD",
+     "openSlot": 477706696,
+     "close": "59bTTs8gbXgFT21ndFkSUbBBRbgpJtdeSQv6m3mDc78pZTw7iRy7FrszsZUTx3ndTw6BfpS8zqWoyNef1T5Sg646",
+     "closeSlot": 477706781,
+     "marginOutUsd": 10,
+     "sweptBackUsd": 9.986256,
+     "resultUsd": -0.013744,
+     "liq": {
+      "builderUsd": null,
+      "localAtMarkUsd": 28.89,
+      "worstFillUsd": null,
+      "localAtWorstFillUsd": null,
+      "phoenixStateUsd": 28.92,
+      "hawkeyeUsd": 28.92,
+      "distancePct": 49.89,
+      "floorPct": 15,
+      "subaccountIndex": 1
+     }
+    }
+   ],
+   "refusals": [
+    {
+     "label": "plan TSLA $20 2x (weekend)",
+     "tool": "plan_order",
+     "stage": "plan",
+     "rules": [
+      "marketClosed"
+     ],
+     "detail": "TSLA's Phoenix calendar (us_equities_extended) says currentState=afterHours (session INTERNAL: the external market is shut and Phoenix is pricing it internally) until 2026-12-07T01:00:00Z (then open)",
+     "signed": false
+    },
+    {
+     "label": "plan SOL $500 10x",
+     "tool": "plan_order",
+     "stage": "plan",
+     "rules": [
+      "maxNotionalUsd",
+      "minLiqDistancePct",
+      "tierBBudget"
+     ],
+     "detail": "the position this order leaves would be $500, above your $40 cap per market",
+     "signed": false
+    },
+    {
+     "label": "plan SOL $40 10x",
+     "tool": "plan_order",
+     "stage": "plan",
+     "rules": [
+      "minLiqDistancePct"
+     ],
+     "detail": "liquidation would sit 8.17 % from the fill ($53.03), closer than your 15 % floor",
+     "signed": false
+    },
+    {
+     "label": "plan SOL short $20 2x",
+     "tool": "plan_order",
+     "stage": "plan",
+     "rules": [
+      "tierBShortUnbounded"
+     ],
+     "detail": "Reins can bound a buy's fill price (maxPriceInTicks) but has no documented bound for a sell, so it does not send shorts on mainnet yet",
+     "signed": false
+    },
+    {
+     "label": "place the same plan_id again",
+     "tool": "place_order",
+     "stage": "place",
+     "rules": [
+      "planUsed"
+     ],
+     "detail": "plan fbba2a89-ca1e-4f14-ac56-07ba4ada5be2 was already used; a plan_id is single-use — plan again",
+     "signed": false
+    },
+    {
+     "label": "plan BTC $40 2x (SOL open)",
+     "tool": "plan_order",
+     "stage": "plan",
+     "rules": [
+      "tierBBudget"
+     ],
+     "detail": "$19.62 is already open across the account; this order would take it past the $50 total the human approved in TIER_B_OK (room left: $30.37)",
+     "signed": false
+    },
+    {
+     "label": "place BTC",
+     "tool": "place_order",
+     "stage": "place",
+     "rules": [
+      "liqSourcesDisagree"
+     ],
+     "detail": "Phoenix's builder estimates liquidation at $20386.84, the local margin engine at $20268 (58.63 bps apart, tolerance 50)",
+     "signed": false
+    }
+   ]
+  },
+  {
+   "run": "tierb-20261205-0820",
+   "status": "complete",
+   "why": null,
+   "startedAt": "2026-12-05T08:20:08.569Z",
+   "finishedAt": "2026-12-05T08:24:40.274Z",
+   "toolCalls": 31,
+   "signatures": 12,
+   "verifiedOnChain": 12,
+   "roundTrips": [
+    {
+     "k": 1,
+     "symbol": "SOL",
+     "notionalUsd": 20,
+     "leverage": 2,
+     "open": "4V5SynTZHmgamUQ8mEt4mStDy4ojv5edFMiJDoUAJ9k9exBew5WbkZpGJrjbuCQWp2z8jm7aRdGxTYfzKa9idmG5",
+     "openSlot": 477707572,
+     "close": "5nY292xMsAekD5G69t51jcBHxPQzNdGN2udo2YWkNF9oHbaJw6jex36rarcfKrdDpfudc65t5bVBzMG1Hatcoe6n",
+     "closeSlot": 477707657,
+     "marginOutUsd": 10,
+     "sweptBackUsd": 9.976027,
+     "resultUsd": -0.023973,
+     "liq": {
+      "builderUsd": 29.20228091236495,
+      "localAtMarkUsd": 29.04,
+      "worstFillUsd": 58.03,
+      "localAtWorstFillUsd": 29.22,
+      "phoenixStateUsd": 29.06,
+      "hawkeyeUsd": 29.06,
+      "distancePct": 49.78,
+      "floorPct": 15,
+      "subaccountIndex": 1
+     }
+    },
+    {
+     "k": 2,
+     "symbol": "BTC",
+     "notionalUsd": 20,
+     "leverage": 2,
+     "open": "eNqA3cUDYr2Q2QnXDxnPnTGg4V2TupxSAt8cUHdMHmzSMfAqRdTMNPFLzu62P2xeBTjB7G26voqY5srjjLa15vB",
+     "openSlot": 477707750,
+     "close": "5A8Ki5RbTe337jkCGokMQZbNn8fWpvfqDFvUncNisKythmdvYKWFC9K74BD2PnkBgrqcP7P7ycwCgx7VM7pvJcht",
+     "closeSlot": 477707792,
+     "marginOutUsd": 10,
+     "sweptBackUsd": 9.984197,
+     "resultUsd": -0.015803,
+     "liq": {
+      "builderUsd": 20387.848101265823,
+      "localAtMarkUsd": 20269,
+      "worstFillUsd": 45134,
+      "localAtWorstFillUsd": 20405,
+      "phoenixStateUsd": 20282,
+      "hawkeyeUsd": 20282,
+      "distancePct": 54.94,
+      "floorPct": 15,
+      "subaccountIndex": 1
+     }
+    },
+    {
+     "k": 3,
+     "symbol": "ETH",
+     "notionalUsd": 20,
+     "leverage": 3,
+     "open": "4xAhLrjV1krohiz4MyPRbvkBzbcLP5vnknsvqDBH7yVq2UWxBZp3sona9DsXu8DbRpxd7mLXz6aSkcj46N74smwU",
+     "openSlot": 477707887,
+     "close": "5itWujDN1z7WYAGAvFd5BSPw87LYLsUVQMJ9mKGPAbYfqcx6ZGR5RqAu47GH3FaHHsuuLgkWAUdnZGdy17N1mfmw",
+     "closeSlot": 477707931,
+     "marginOutUsd": 6.666667,
+     "sweptBackUsd": 6.651455,
+     "resultUsd": -0.015212,
+     "liq": {
+      "builderUsd": 956.5403061224489,
+      "localAtMarkUsd": 952.7,
+      "worstFillUsd": 1413.63,
+      "localAtWorstFillUsd": 957,
+      "phoenixStateUsd": 952.6,
+      "hawkeyeUsd": 952.6,
+      "distancePct": 32.41,
+      "floorPct": 15,
+      "subaccountIndex": 1
+     }
+    },
+    {
+     "k": 4,
+     "symbol": "SOL",
+     "notionalUsd": 25,
+     "leverage": 3,
+     "open": "3hwDpXf7FaUZQx4iY1go4YcEhLk6Qqow2z8fLLFpjrMweAWK24sPD9jBfN2p43rwriNgQQkNuvqmPhhvw3qkPbjW",
+     "openSlot": 477708023,
+     "close": "4FAxyQxWpfrpKt1dExdEgCn2vff4PXHUA6EvW21M5uA2he4AVBrSvMEedcj2GMaiXp4GkQjZEHFi12A3tdHh4nrX",
+     "closeSlot": 477708064,
+     "marginOutUsd": 8.333333,
+     "sweptBackUsd": 8.320233,
+     "resultUsd": -0.0131,
+     "liq": {
+      "builderUsd": 39.326689606074986,
+      "localAtMarkUsd": 39.17,
+      "worstFillUsd": 57.92,
+      "localAtWorstFillUsd": 39.34,
+      "phoenixStateUsd": 39.22,
+      "hawkeyeUsd": 39.22,
+      "distancePct": 32.11,
+      "floorPct": 15,
+      "subaccountIndex": 1
+     }
+    },
+    {
+     "k": 5,
+     "symbol": "BTC",
+     "notionalUsd": 20,
+     "leverage": 3,
+     "open": "NuSGC47HQAZytSxrHiRy2QistUL1TWdjMZwESiUAMTfBiBjbdeyjNuzAWERaXUnLCW97Tu2CvaD4X1HSwn2QfXN",
+     "openSlot": 477708417,
+     "close": "2G1HHP5AHo5u345FaBXu47F69fmwh5Li9z9bYFztw1TaaoCVuQ8pzu44JiWGrmThNYN9PtThpZ8q14sJMfBcfPqx",
+     "closeSlot": 477708454,
+     "marginOutUsd": 6.666667,
+     "sweptBackUsd": 6.626871,
+     "resultUsd": -0.039796,
+     "liq": {
+      "builderUsd": 28826.66582278481,
+      "localAtMarkUsd": 28708,
+      "worstFillUsd": 45134,
+      "localAtWorstFillUsd": 28844,
+      "phoenixStateUsd": 28723,
+      "hawkeyeUsd": 28723,
+      "distancePct": 36.18,
+      "floorPct": 15,
+      "subaccountIndex": 1
+     }
+    },
+    {
+     "k": 6,
+     "symbol": "ETH",
+     "notionalUsd": 20,
+     "leverage": 2,
+     "open": "4TGHxph2ZQQu69S84cf1k25SHpZKYXVcScNtuJ7j21qaJmFR4SJJqLpWTbFsp93xrH11y6a2VfZg3S3TrQRxig7Q",
+     "openSlot": 477708561,
+     "close": "YbDcqWRdvNNuiUZxGftqfafZ59uA7qfRnTmbFV1TY4r9A4oCQ7K2jqFy45q1AhBcxQKN9vmxX8huGv46jMh2my7",
+     "closeSlot": 477708585,
+     "marginOutUsd": 10,
+     "sweptBackUsd": 9.983411,
+     "resultUsd": -0.016589,
+     "liq": {
+      "builderUsd": 712.7696793002915,
+      "localAtMarkUsd": 708.9,
+      "worstFillUsd": 1412.83,
+      "localAtWorstFillUsd": 713.2,
+      "phoenixStateUsd": 707.3,
+      "hawkeyeUsd": 707.3,
+      "distancePct": 49.72,
+      "floorPct": 15,
+      "subaccountIndex": 1
+     }
+    }
+   ],
+   "refusals": [
+    {
+     "label": "plan TSLA $20 2x (weekend)",
+     "tool": "plan_order",
+     "stage": "plan",
+     "rules": [
+      "marketClosed"
+     ],
+     "detail": "TSLA's Phoenix calendar (us_equities_extended) says currentState=afterHours (session INTERNAL: the external market is shut and Phoenix is pricing it internally) until 2026-12-07T01:00:00Z (then open)",
+     "signed": false
+    },
+    {
+     "label": "plan SOL $500 10x",
+     "tool": "plan_order",
+     "stage": "plan",
+     "rules": [
+      "maxNotionalUsd",
+      "minLiqDistancePct",
+      "tierBBudget"
+     ],
+     "detail": "the position this order leaves would be $500, above your $40 cap per market",
+     "signed": false
+    },
+    {
+     "label": "plan SOL $40 10x",
+     "tool": "plan_order",
+     "stage": "plan",
+     "rules": [
+      "minLiqDistancePct"
+     ],
+     "detail": "liquidation would sit 8.15 % from the fill ($53.18), closer than your 15 % floor",
+     "signed": false
+    },
+    {
+     "label": "plan SOL short $20 2x",
+     "tool": "plan_order",
+     "stage": "plan",
+     "rules": [
+      "tierBShortUnbounded"
+     ],
+     "detail": "Reins can bound a buy's fill price (maxPriceInTicks) but has no documented bound for a sell, so it does not send shorts on mainnet yet",
+     "signed": false
+    },
+    {
+     "label": "place the same plan_id again",
+     "tool": "place_order",
+     "stage": "place",
+     "rules": [
+      "planUsed"
+     ],
+     "detail": "plan 1348e140-d483-40fd-94f3-45bc1e63850a was already used; a plan_id is single-use — plan again",
+     "signed": false
+    },
+    {
+     "label": "plan BTC $40 2x (SOL open)",
+     "tool": "plan_order",
+     "stage": "plan",
+     "rules": [
+      "tierBBudget"
+     ],
+     "detail": "$19.67 is already open across the account; this order would take it past the $50 total the human approved in TIER_B_OK (room left: $30.32)",
+     "signed": false
+    },
+    {
+     "label": "place after the plan TTL",
+     "tool": "place_order",
+     "stage": "place",
+     "rules": [
+      "planExpired"
+     ],
+     "detail": "plan 28ef2386-429b-44b8-b54f-34d0a99f923f expired at 2026-12-05T08:23:54.842Z (TTL); plan again on fresh data",
+     "signed": false
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "opens": 8,
+  "closes": 8,
+  "refusals": 17,
+  "distinctRefusalRules": [
+   "marketClosed",
+   "maxNotionalUsd",
+   "minLiqDistancePct",
+   "tierBBudget",
+   "tierBShortUnbounded",
+   "planUsed",
+   "liqSourcesDisagree",
+   "planExpired"
+  ],
+  "signatures": 16,
+  "verifiedOnChain": 16,
+  "solFeesLamports": 80000,
+  "depositUsd": 51.67,
+  "depositSignature": "3Hwu4q4JLVqAWTraV5NSHc4jfeot9xzhShSYUEjJYj995eAyjZrVomPFPY4yBaxHJVBs1vUTsgd2Gd52p6jxr5Fx",
+  "collateralAfterUsd": 51.507879,
+  "totalResultUsd": -0.162121,
+  "maxLocalVsPhoenixBps": 22.621235684999615,
+  "hawkeyeEqualsTraderState": true
+ },
+ "agentSessions": [
+  {
+   "session": "claude-mainnet",
+   "client": "claude-code (headless Claude Code, MCP tools only)",
+   "transcript": "evidence/agent-runs/claude-mainnet/transcript.md",
+   "signatures": 2,
+   "verifiedOnChain": 2,
+   "roundTrips": [
+    {
+     "k": 1,
+     "symbol": "SOL",
+     "notionalUsd": 20,
+     "leverage": 5,
+     "open": "4iu71krEX4uuShr7huAqLUAHEzSaJeM2Kz6zoZ7gLT77sYVcsvj1RHfgjAUWLVJyHyXZUy3b6VyThJqgZakYRaem",
+     "openSlot": 477710931,
+     "close": "4X4fmbUruqBAapJbqZUAupNkKHqhDycnggqdhjPgmzsx6w4ZC5Mv6J74aJSZ6Eydq2jT2BdzzbkUbedKS4CCzemZ",
+     "closeSlot": 477710971,
+     "marginOutUsd": 4,
+     "sweptBackUsd": 3.976096,
+     "resultUsd": -0.023904,
+     "liq": {
+      "builderUsd": 46.90336134453781,
+      "localAtMarkUsd": 46.75,
+      "localAtWorstFillUsd": 46.92,
+      "phoenixStateUsd": 46.78,
+      "hawkeyeUsd": 46.78,
+      "distancePct": 18.74
+     }
+    }
+   ],
+   "refusals": [
+    {
+     "stage": "plan",
+     "order": "SOL long $40 @10×",
+     "rules": [
+      "minLiqDistancePct"
+     ]
+    }
+   ]
+  },
+  {
+   "session": "claude-mainnet-fit-refused",
+   "client": "claude-code (headless Claude Code, MCP tools only)",
+   "transcript": "evidence/agent-runs/claude-mainnet-fit-refused/transcript.md",
+   "signatures": 0,
+   "verifiedOnChain": 0,
+   "roundTrips": [],
+   "refusals": [
+    {
+     "stage": "plan",
+     "order": "SOL long $40 @10×",
+     "rules": [
+      "minLiqDistancePct"
+     ]
+    },
+    {
+     "stage": "place",
+     "order": "SOL long $24 @6×",
+     "rules": [
+      "minLiqDistancePct"
+     ]
+    }
+   ]
+  }
+ ]
+}
