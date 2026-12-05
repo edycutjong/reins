@@ -61,7 +61,7 @@ main.desk{grid-area:desk;min-width:0;padding:0;margin:0;max-width:none}
 .side .policy{margin-top:-6px}
 h1{font:400 clamp(44px,4.5vw,66px)/.93 var(--font-display);text-transform:uppercase;letter-spacing:.008em;margin:0 0 16px;text-wrap:balance}
 h1 span{display:block}
-.lede{max-width:31em;margin:0;font-size:clamp(16px,1.28vw,19px);line-height:1.5;text-wrap:pretty}
+.lede{max-width:34em;margin:0;font-size:clamp(16px,1.28vw,19px);line-height:1.5;text-wrap:pretty}
 
 /* the order ticket: paper on the desk, printed field boxes, the ask in carbon blue */
 .ticket{position:relative;z-index:1;background:var(--paper);padding:18px 24px 20px;box-shadow:var(--lift)}

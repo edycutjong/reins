@@ -132,6 +132,7 @@ function sameBetHtml(b) {
   const after = b.when === "calendar" ? `after Phoenix reopens it, ${esc(when(b.after))}` : `after it reports earnings (${esc(b.after)})`;
   return `<div class="samebet"><span class="mini plain">Your bet</span><p class="why-fit"><b>${what}</b>, the same ticket, ${after}. Reins does not queue orders: plan it again then and every rule runs on fresh data.</p></div>`;
 }
+const checkedShare = (n, of) => n !== of ? `${n} of the ${of} markets checked` : of === 1 ? "The one market checked" : of === 2 ? "Both markets checked" : `All ${of} markets checked`;
 function renderCounter(res) {
   const box = $("counter");
   const fits = res.fits, opts = fits?.options ?? [];
@@ -142,7 +143,7 @@ function renderCounter(res) {
   if (same.length) html += `<span class="mini">Cleared</span><p class="why-fit">${esc(fits.note ?? "")}</p>` + same.map(fitOption).join("");
   if (other.length) {
     const at = other[0]?.factsFetchedAt ? `, Phoenix data read ${utc(other[0].factsFetchedAt)}` : "";
-    html += `<div class="otherasset"><span class="mini plain">Different asset · your call</span><p class="why-fit">A different asset is a different bet. ${other.length} of the ${fits.checked?.length ?? other.length} markets checked (of ${fits.checkedOf ?? "–"} active) take this ticket under your rules ${res.replay ? "in the recording" : "right now"}${at}.</p>` + other.map(fitOption).join("") + `</div>`;
+    html += `<div class="otherasset"><span class="mini plain">Different asset · your call</span><p class="why-fit">A different asset is a different bet. ${checkedShare(other.length, fits.checked?.length ?? other.length)} (of ${fits.checkedOf ?? "–"} active) ${other.length === 1 ? "takes" : "take"} this ticket under your rules ${res.replay ? "in the recording" : "right now"}${at}.</p>` + other.map(fitOption).join("") + `</div>`;
   }
   if (!opts.length && !fits.sameBet) html += `<p class="why-fit">${esc(fits.reason ?? fits.note ?? "Nothing in range cleared this ticket at the time of the read.")}</p>`;
   $("counter-body").innerHTML = html;
@@ -244,15 +245,18 @@ async function hero() {
   showStamp("Checking Phoenix…", "skeleton");
   let r;
   try { r = await api("/api/hero"); } finally { setBusy(false); }
-  if (!r.body?.result) { render({ verdict: "no_verdict", note: "A live refusal needs live Phoenix data, and none could be read (Phoenix or the Reins function did not answer).", detail: r.body?.detail ?? `HTTP ${r.status}` }, order); heroButton("Try the live refusal again"); return; }
+  if (!r.body?.result) { render({ verdict: "no_verdict", note: "A live refusal needs live Phoenix data, and none could be read (Phoenix or the Reins function did not answer).", detail: r.body?.detail ?? `HTTP ${r.status}` }, order); heroButton("Try the live refusal again"); $("replay-btn").hidden = false; return; }
   const h = r.body;
   seq++;
   writeOrder(h.order);
   render({ ...h.result, policyApplied: h.policyApplied }, h.order);
-  heroButton(null);
-  const refused = h.result?.verdict === "refused";
+  const unavail = h.result?.verdict === "no_verdict" || h.result?.refused_by === "reins-unavailable"; // Phoenix failed between the rung pick and the plan
+  heroButton(unavail ? "Try the live refusal again" : null);
+  const refused = h.result?.verdict === "refused" && !unavail;
   $("replay-btn").hidden = refused && h.rung === 1; // live market-closed refusal on screen → no need for the recording
-  $("hero-hint").textContent = !refused
+  $("hero-hint").textContent = unavail
+    ? `Phoenix did not answer in full just now, so there is no verdict.`
+    : !refused
     ? `This ticket cleared on the data read just now; the refusal it was chosen for no longer holds.`
     : h.rung === 1
       ? `A real refusal, from Phoenix's own market calendar.`
