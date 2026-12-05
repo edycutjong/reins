@@ -62,7 +62,7 @@ export const buildReins = ({ mode = "mcp", policy, journal, px = createPhoenixRe
       return checker(owner, "mainnet");
     }
     const owner = process.env.REINS_PIN_OWNER;
-    return owner ? checker(owner, process.env.REINS_PIN_NETWORK === "mainnet" ? "mainnet" : "devnet") : null;
+    return owner ? checker(owner, ["mainnet", "local"].includes(process.env.REINS_PIN_NETWORK) ? process.env.REINS_PIN_NETWORK : "devnet") : null;
   };
   const reins = createReins({ px, policyStore: store, journal: journal ?? (mode === "page" ? memoryJournal() : createJournal()), tierB, executor: mode === "page" ? null : tierBExecutor(px), existingPositionUsd, pinFor });
   return { reins, px, note };

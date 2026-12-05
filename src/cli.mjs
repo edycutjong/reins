@@ -115,16 +115,17 @@ const main = async () => {
     let owner = typeof ownerArg === "string" ? ownerArg : null, signer = null;
     if (typeof keyPath === "string") { signer = await (await import("./phoenix/tx.mjs")).loadSigner(keyPath); owner = signer.address; }
     if (!owner) { console.error("usage: reins pin --owner-key <owner keypair> [--network devnet|mainnet] [--revoke]  ·  reins pin --check --owner <pubkey> [--network …]"); return 1; }
+    let sent = null;
     if (!check) {
       if (!signer) { console.error("sending a pin needs --owner-key (the OWNER signs; an agent key must not)"); return 1; }
       const text = revoke ? pin.REVOKE : pin.pinMemo(c.hash);
       const r = await pin.sendPin({ rpc, signer, text });
-      out(JSON.stringify({ network, owner, memo: text, policy: c.path, ...r, explorer: pin.NETWORKS[network].explorer(r.signature) }, null, 2));
-      if (r.status !== "confirmed") return 1;
+      sent = { memo: text, policy: c.path, ...r, explorer: pin.NETWORKS[network].explorer(r.signature) };
+      if (r.status !== "confirmed") { out(JSON.stringify({ network, owner, sent }, null, 2)); return 1; }
     }
     const latest = await pin.readLatestPin({ rpc, owner });
     const status = pin.pinStatus(latest, c.hash);
-    out(JSON.stringify({ check: status, network, owner, localSha256: c.hash, pinnedSha256: latest?.hash ?? null, revoked: latest?.revoked ?? false, signature: latest?.signature ?? null, explorer: latest?.signature ? pin.NETWORKS[network].explorer(latest.signature) : null }, null, 2));
+    out(JSON.stringify({ ...(sent ? { sent } : {}), check: status, network, owner, localSha256: c.hash, pinnedSha256: latest?.hash ?? null, revoked: latest?.revoked ?? false, signature: latest?.signature ?? null, explorer: latest?.signature ? pin.NETWORKS[network].explorer(latest.signature) : null }, null, 2));
     return status === "match" || (revoke && status === "revoked") ? 0 : 2;
   }
   if (cmd === "delegate") {

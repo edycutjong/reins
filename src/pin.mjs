@@ -19,6 +19,7 @@ export const REVOKE = `${PIN_PREFIX}revoke`;
 export const NETWORKS = {
   devnet: { rpc: "https://api.devnet.solana.com", explorer: (sig) => `https://explorer.solana.com/tx/${sig}?cluster=devnet` },
   mainnet: { rpc: "https://api.mainnet-beta.solana.com", explorer: (sig) => `https://solscan.io/tx/${sig}` },
+  local: { rpc: "http://127.0.0.1:8899", explorer: (sig) => `local solana-test-validator (no public explorer): ${sig}` },
 };
 export const pinMemo = (hash) => {
   if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error(`a policy pin is a sha256 hex digest; got "${String(hash).slice(0, 20)}"`);

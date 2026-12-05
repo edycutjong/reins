@@ -1,0 +1,47 @@
+[
+{"step":"1 owner pins the policy","at":"2026-12-05T02:39:47Z","out":{
+  "sent": {
+    "memo": "reins-policy:v1:2500d604151af0656efedfab5a8de838e25cde00d694074c9a45029223d10215",
+    "policy": "<run>/policy.json",
+    "signature": "3MEzuErNT8KkCYbV32rBtpHALFrG1b8q6y8wohzXrtWF9o9dq6AFypLHXvYDkojXKorFXDKwDNjkpYwWfcGZXk1m",
+    "slot": 72,
+    "status": "confirmed",
+    "err": null,
+    "explorer": "local solana-test-validator (no public explorer): 3MEzuErNT8KkCYbV32rBtpHALFrG1b8q6y8wohzXrtWF9o9dq6AFypLHXvYDkojXKorFXDKwDNjkpYwWfcGZXk1m"
+  },
+  "check": "match",
+  "network": "local",
+  "owner": "BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA",
+  "localSha256": "2500d604151af0656efedfab5a8de838e25cde00d694074c9a45029223d10215",
+  "pinnedSha256": "2500d604151af0656efedfab5a8de838e25cde00d694074c9a45029223d10215",
+  "revoked": false,
+  "signature": "3MEzuErNT8KkCYbV32rBtpHALFrG1b8q6y8wohzXrtWF9o9dq6AFypLHXvYDkojXKorFXDKwDNjkpYwWfcGZXk1m",
+  "explorer": "local solana-test-validator (no public explorer): 3MEzuErNT8KkCYbV32rBtpHALFrG1b8q6y8wohzXrtWF9o9dq6AFypLHXvYDkojXKorFXDKwDNjkpYwWfcGZXk1m"
+}}
+,
+{"step":"2 plan: pin status","at":"2026-12-05T02:39:48Z","out":{"verdict":"cleared","pin":{"status":"match","owner":"BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA","network":"local","localSha256":"2500d604151af0656efedfab5a8de838e25cde00d694074c9a45029223d10215","pinnedSha256":"2500d604151af0656efedfab5a8de838e25cde00d694074c9a45029223d10215","signature":"3MEzuErNT8KkCYbV32rBtpHALFrG1b8q6y8wohzXrtWF9o9dq6AFypLHXvYDkojXKorFXDKwDNjkpYwWfcGZXk1m","explorer":"local solana-test-validator (no public explorer): 3MEzuErNT8KkCYbV32rBtpHALFrG1b8q6y8wohzXrtWF9o9dq6AFypLHXvYDkojXKorFXDKwDNjkpYwWfcGZXk1m","note":"attestation, not enforcement: Phoenix does not read this memo; Reins refuses mainnet signing unless status is match"}}}
+,
+{"step":"3 the policy file is loosened (floor 15 % -> 5 %), plan again in a fresh process","at":"2026-12-05T02:39:49Z","out":{"verdict":"cleared","pin":{"status":"mismatch","owner":"BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA","network":"local","localSha256":"5dce18fd538ffe49a4dd0da2ecd8a7cf5f18ea025250af752921798a4e2d4e64","pinnedSha256":"2500d604151af0656efedfab5a8de838e25cde00d694074c9a45029223d10215","signature":"3MEzuErNT8KkCYbV32rBtpHALFrG1b8q6y8wohzXrtWF9o9dq6AFypLHXvYDkojXKorFXDKwDNjkpYwWfcGZXk1m","explorer":"local solana-test-validator (no public explorer): 3MEzuErNT8KkCYbV32rBtpHALFrG1b8q6y8wohzXrtWF9o9dq6AFypLHXvYDkojXKorFXDKwDNjkpYwWfcGZXk1m","note":"attestation, not enforcement: Phoenix does not read this memo; Reins refuses mainnet signing unless status is match"}}}
+,
+{"step":"4 owner revokes","at":"2026-12-05T02:39:50Z","out":{
+  "sent": {
+    "memo": "reins-policy:v1:revoke",
+    "policy": "<run>/policy.json",
+    "signature": "42rLB6ftMfssoBdi6LLZpDDtcfTRuYuHAoncM8tCaiqV3aUe9jVtFJmxefvAEhgDw1qABxsxXKQKiGQLnTXiARgY",
+    "slot": 78,
+    "status": "confirmed",
+    "err": null,
+    "explorer": "local solana-test-validator (no public explorer): 42rLB6ftMfssoBdi6LLZpDDtcfTRuYuHAoncM8tCaiqV3aUe9jVtFJmxefvAEhgDw1qABxsxXKQKiGQLnTXiARgY"
+  },
+  "check": "revoked",
+  "network": "local",
+  "owner": "BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA",
+  "localSha256": "5dce18fd538ffe49a4dd0da2ecd8a7cf5f18ea025250af752921798a4e2d4e64",
+  "pinnedSha256": null,
+  "revoked": true,
+  "signature": "42rLB6ftMfssoBdi6LLZpDDtcfTRuYuHAoncM8tCaiqV3aUe9jVtFJmxefvAEhgDw1qABxsxXKQKiGQLnTXiARgY",
+  "explorer": "local solana-test-validator (no public explorer): 42rLB6ftMfssoBdi6LLZpDDtcfTRuYuHAoncM8tCaiqV3aUe9jVtFJmxefvAEhgDw1qABxsxXKQKiGQLnTXiARgY"
+}}
+,
+{"step":"5 plan: pin status","at":"2026-12-05T02:39:51Z","out":{"verdict":"cleared","pin":{"status":"revoked","owner":"BbAaWzdcy9G7zPGw6omQPgV3t132f89iRcN4HfqWgTgA","network":"local","localSha256":"5dce18fd538ffe49a4dd0da2ecd8a7cf5f18ea025250af752921798a4e2d4e64","pinnedSha256":null,"signature":"42rLB6ftMfssoBdi6LLZpDDtcfTRuYuHAoncM8tCaiqV3aUe9jVtFJmxefvAEhgDw1qABxsxXKQKiGQLnTXiARgY","explorer":"local solana-test-validator (no public explorer): 42rLB6ftMfssoBdi6LLZpDDtcfTRuYuHAoncM8tCaiqV3aUe9jVtFJmxefvAEhgDw1qABxsxXKQKiGQLnTXiARgY","note":"attestation, not enforcement: Phoenix does not read this memo; Reins refuses mainnet signing unless status is match"}}}
+]
