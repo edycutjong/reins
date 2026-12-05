@@ -12,6 +12,8 @@ coverage/
 id.json
 .reins/
 journal.jsonl
+# recorded agent sessions are published evidence (README, /receipts); a real user journal stays ignored
+!evidence/agent-runs/*/journal.jsonl
 graphify-out/
 CLAUDE.md
 AGENTS.md
