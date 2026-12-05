@@ -91,19 +91,9 @@ About 605 of 1,592 starting source lines (~38 %) were carried; 434 of them (`pol
 
 ## 🏗️ Architecture & Tech Stack
 
-```mermaid
-flowchart LR
-  A[AI agent<br/>Claude Code · Codex · any MCP client] -- plan_order --> M[Reins MCP server / CLI / page API]
-  M --> F[Facts<br/>Phoenix REST: status, market, calendar,<br/>funding, orderbook, mark]
-  F --> R[Rules module<br/>one implementation, policy file]
-  R -- margin --> L[Rise SDK margin calculator<br/>local, hypothetical account]
-  R -- verdict --> M
-  M -- refused + what fits --> A
-  M -- cleared: one-shot plan_id --> A
-  A -- place_order plan_id --> G{Tier B files<br/>+ owner pin?}
-  G -- no --> W[would-place, nothing signed]
-  G -- yes --> P[Phoenix order via Rise SDK<br/>signed, journalled, re-read]
-```
+<div align="center">
+  <a href="docs/architecture.png"><img src="docs/architecture.png" alt="Reins architecture: the agent asks through plan_order; one rules module checks the owner's policy against live Phoenix facts; refused orders come back with what fits, cleared ones get a single-use plan_id; place_order re-checks, then the Tier B gate (agent key, TIER_B_OK budget, owner's on-chain policy pin) decides whether the agent key signs a Phoenix order." width="100%"></a>
+</div>
 
 The page's serverless functions (`api/plan.js`, `api/hero.js`, `api/markets.js`) import the same `src/` modules as the CLI and MCP server, so there is no second rules implementation.
 
