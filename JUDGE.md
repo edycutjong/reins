@@ -36,7 +36,7 @@ Live version of this page, with a verdict fetched from Phoenix mainnet as it loa
 
 ### On Solana mainnet (signed by the owner wallet, 2026-12-05)
 
-- **Policy pin.** Memo `reins-policy:v1:<sha256>` of the policy file. Tier B signs only while it matches:
+- **Policy pin.** Memo `reins-policy:v1:<sha256>` of the policy file. Tier B opens positions only while it matches (reduce-only closes are not pin-gated):
   [3rug4D6Wuf…oC6r on Solscan](https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r)
 - **`DelegateTrader`.** Makes the agent key a position authority: it can trade the account, it cannot withdraw,
   deposit or re-delegate:
