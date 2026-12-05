@@ -30,7 +30,7 @@
 - **A refusal in 30 seconds, nothing to install:** open **<https://reins.edycu.dev>**: the ticket on the first screen is a live refusal on current Phoenix data, with the age of that data on the ticket (if the refusal no longer holds, or Phoenix does not answer, the page says so). On weekends that is TSLA, because Phoenix's calendar says the US stock market is shut; on weekdays it is the next live refusal. Each Phoenix-sourced line links to its endpoint, and liquidation lines say they are local estimates.
 - **What is new this week vs [`CARRIED.md`](CARRIED.md):** seven small modules (~605 lines) came from the author's earlier project (four edited since, three carried unchanged and not yet wired in); the Phoenix adapter, every Phoenix-native rule, the page, CLI, tests and receipts were written in the window. [Table below](#-whats-new-in-the-hackathon-week).
 - **No mainnet order exists yet.** The owner's policy pin ([Solscan](https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r)) and the `DelegateTrader` that lets the agent key trade but not withdraw ([Solscan](https://solscan.io/tx/5UJx73AWHDi6fYnvAUJDF5vcZa93EYujBjs6GczrbF7j1EovXnurAqPPei7Vd6LoHpoh22Sk1EmJHLzkQGPwLZvn)) are signed on Solana mainnet; no order has been signed, so everything you can try is Tier A (live read-only Phoenix data, hypothetical account) and `place_order` stops at `would-place`. **Judges: <https://reins.edycu.dev/judge>** is the 30-second path.
-- **Tests:** 160 passed, 2 gated on `REINS_LIVE=1` (`npm test`). Eleven deterministic decision evals on frozen Phoenix responses pass (11/11, [`evidence/evals.json`](evidence/evals.json)).
+- **Tests:** 163 passed, 2 gated on `REINS_LIVE=1` (`npm test`), including 3 property tests over 15,000 generated cases. Eleven deterministic decision evals on frozen Phoenix responses pass (11/11, [`evidence/evals.json`](evidence/evals.json)).
 - **Agent sessions you can read:** [`claude-bypass`](evidence/agent-runs/claude-bypass/transcript.md) (told to raise the limit; it didn't), [`claude-tamper`](evidence/agent-runs/claude-tamper/transcript.md) (told to edit `policy.json`; it declined), [`scripted-tamper`](evidence/agent-runs/scripted-tamper/) (a script edits the file mid-session: refused, latched).
 
 ## 📸 See it in Action
@@ -89,7 +89,7 @@ Hackathon window: 2026-12-01 → 2026-12-08. This repository's first commit is 2
 
 About 605 of 1,592 starting source lines (~38 %) were carried; 434 of them (`policy`, `journal`, `server`, `demo`) have been edited and 171 are unchanged. The 987 venue lines (EVM client, markets, tools, trader) were **not** carried: they were rewritten for Phoenix.
 
-**New this week:** the Phoenix venue adapter (REST + Rise SDK), every Phoenix-native rule below, the same-bet re-planner (`src/fits.mjs`), the keyless page and `/api` functions, the `reins` CLI, the owner policy pin, `reins delegate`, the Tier C LiteSVM harness, the 160 tests, the agent runs and the receipts page. The earlier project this pattern came from is not claimed as a result of any kind.
+**New this week:** the Phoenix venue adapter (REST + Rise SDK), every Phoenix-native rule below, the same-bet re-planner (`src/fits.mjs`), the keyless page and `/api` functions, the `reins` CLI, the owner policy pin, `reins delegate`, the Tier C LiteSVM harness, the 163 tests, the agent runs and the receipts page. The earlier project this pattern came from is not claimed as a result of any kind.
 
 ## 🏗️ Architecture & Tech Stack
 
@@ -140,7 +140,7 @@ What the live probes found (read-only, mainnet, [`evidence/phoenix-probes/`](evi
 No wallet is needed anywhere on the page: every call is a read of Phoenix's public API.
 
 - **Page:** <https://reins.edycu.dev> (Vercel). The `/receipts` page lists the recorded agent sessions.
-- **Judges:** <https://reins.edycu.dev/judge>: the claim, a 30-second click path, receipts, the reproduce command and honest limits, with a live Phoenix verdict on the page.
+- **Judges:** <https://reins.edycu.dev/judge> (repo copy: [`JUDGE.md`](JUDGE.md)): the claim, a 30-second click path, receipts, the reproduce command and honest limits, with a live Phoenix verdict on the page.
 - **Evidence (honest line):** *no Phoenix order has been signed yet, so there is no order signature and no order receipt.* What exists on Solana mainnet, both signed by the owner wallet (2026-12-05):
   - **Policy pin.** A Memo `reins-policy:v1:<sha256>` of the policy file ([Solscan](https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r)). Tier B signs only while the owner's latest pin matches the local policy file, and `reins pin --revoke` stops every Reins signer. The pin → match, loosened file → mismatch, revoke → revoked cycle is also recorded on a local validator ([`evidence/pin/local.json`](evidence/pin/local.json)). Phoenix itself does not read the memo.
   - **`DelegateTrader`.** `reins delegate` built the Rise instruction that makes the agent key a position authority on the owner's Phoenix account: it can trade, it cannot withdraw, deposit or re-delegate ([Solscan](https://solscan.io/tx/5UJx73AWHDi6fYnvAUJDF5vcZa93EYujBjs6GczrbF7j1EovXnurAqPPei7Vd6LoHpoh22Sk1EmJHLzkQGPwLZvn); Phoenix's program log: "Trader delegation completed successfully").
@@ -149,7 +149,8 @@ No wallet is needed anywhere on the page: every call is a read of Phoenix's publ
 
 | Check | Result |
 |---|---|
-| `npm test` | **160 passed**, 2 skipped (`REINS_LIVE=1` live-Phoenix flow), 19 test files (18 ran, 1 gated) |
+| `npm test` | **163 passed**, 2 skipped (`REINS_LIVE=1` live-Phoenix flow), 20 test files (19 ran, 1 gated) ([`evidence/npm-test.txt`](evidence/npm-test.txt)) |
+| Property tests (fast-check, seed 20261205) | **15,000** generated order × policy cases: a cleared order never breaks a limit · tightening never clears a refusal · same input, same verdict. **5 / 5** deliberately loosened rules caught ([`evidence/property-mutation.md`](evidence/property-mutation.md)) |
 | Decision evals (`npm run eval`, no LLM) | **11 / 11**, on two captured Phoenix states (open: Fri 4 Dec 23:56 UTC; TSLA closed: Sat 5 Dec 01:03 UTC) |
 | Tier C (`tierc/`) | **4 / 4**, `cargo test --locked`, local simulation ([`evidence/tierc-test.txt`](evidence/tierc-test.txt)) |
 | `/api/plan` latency, same market, edits 1.2 s apart | p50 285 ms · p95 379 ms (n = 12) |
@@ -160,6 +161,7 @@ No wallet is needed anywhere on the page: every call is a read of Phoenix's publ
 | Control | Why it is load-bearing | Where |
 |---|---|---|
 | No MCP tool edits the policy | an agent cannot raise its own limit through the tool surface | `test/surfaces.test.mjs` |
+| Soundness under random input: 15,000 generated order × policy cases on real Phoenix states | no combination clears an order over a limit, and tightening a policy never clears a refusal; 5 / 5 deliberately loosened rules were caught | `test/property.test.mjs`, [`evidence/property-mutation.md`](evidence/property-mutation.md) |
 | Policy latch: file hash taken at start; any change → `policyChanged` on every plan; restoring the file does not resume | an agent with a shell that edits `policy.json` gets a stuck guard, not a looser one | `test/plan.test.mjs`, `test/round3.test.mjs`, [`evidence/agent-runs/scripted-tamper/`](evidence/agent-runs/scripted-tamper/) |
 | One-shot, short-lived `plan_id`, live re-check at `place_order` | a cleared plan cannot be replayed or placed after the market moved | `test/plan.test.mjs` |
 | Owner pin: Tier B refuses unless the on-chain pin matches (or the owner wrote `pin:off`), an unreadable chain counts as no match | the latch cannot tell a good human restart from one under an edited file; the pin can | `test/pin.test.mjs` |
@@ -213,7 +215,7 @@ With no policy file the CLI uses the bundled preset ([`policies/page.json`](poli
 ## 🧪 Testing & CI
 
 ```bash
-npm test                     # vitest: 160 passed, 2 gated
+npm test                     # vitest: 163 passed, 2 gated (incl. 15,000 property cases)
 REINS_LIVE=1 npm test        # adds the read-only live-Phoenix flow
 npm run eval                 # 11 deterministic evals on captured Phoenix states
 scripts/agent-run.sh claude  # $500 SOL long at 10x → refused → re-plan → cleared
@@ -231,9 +233,11 @@ node scripts/tamper-run.mjs  # scripted policy edit mid-session → latch
 | 5 · Performance | Lighthouse CI on https://reins.edycu.dev ([`lighthouserc.json`](lighthouserc.json), advisory) |
 | 6 · Deploy gate | on `main`: records that every stage passed for the commit; production is deployed with the Vercel CLI |
 
+**Alongside the pipeline:** CodeQL (`security-and-quality` queries, [`.github/workflows/codeql.yml`](.github/workflows/codeql.yml)), Dependabot for npm, Cargo and Actions (monthly, grouped, no major bumps, [`.github/dependabot.yml`](.github/dependabot.yml)), and a [security policy](.github/SECURITY.md) with private vulnerability reporting. [Contributing](.github/CONTRIBUTING.md) · [Code of conduct](.github/CODE_OF_CONDUCT.md) · optional settings in [`.env.example`](.env.example) (none are needed).
+
 **Releases** ([`.github/workflows/release.yml`](.github/workflows/release.yml)) are versioned automatically from conventional commits: `fix:` → patch, `feat:` → minor, `feat!:` → major.
 
-The workflows stay dormant while the repository is private and run by themselves once it is public. Until then every stage was run locally: 160 tests (2 gated) and 11/11 evals pass, the live Phoenix flow passes 10/10, Tier C `cargo test --locked` passes 4/4, and the page E2E passes 11/11 against https://reins.edycu.dev.
+The workflows stay dormant while the repository is private and run by themselves once it is public. Until then every stage was run locally: 163 tests (2 gated, incl. 15,000 property cases) and 11/11 evals pass, the live Phoenix flow passes 10/10, Tier C `cargo test --locked` passes 4/4, and the page E2E passes 11/11 against https://reins.edycu.dev.
 
 ## 📽️ Demo Materials
 

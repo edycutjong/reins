@@ -1,0 +1,20 @@
+name: Bug report
+description: A verdict, a surface or the page did something wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "An order cleared that breaks your policy? That is a security issue: please use **Security → Report a vulnerability** instead."
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "Command or tool call, the verdict you got, and what you expected." }
+    validations: { required: true }
+  - type: textarea
+    id: policy
+    attributes: { label: Policy (redact nothing secret, there should be nothing secret in it), render: json }
+  - type: input
+    id: version
+    attributes: { label: Reins version or commit, placeholder: "v0.3.0 / 961c526" }
+  - type: dropdown
+    id: surface
+    attributes: { label: Surface, options: [MCP server, CLI, Page (reins.edycu.dev), Tier C (LiteSVM)] }

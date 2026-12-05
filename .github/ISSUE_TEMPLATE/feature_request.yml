@@ -1,0 +1,11 @@
+name: Rule or feature request
+description: A new Phoenix-native rule, a surface, or a better "what fits"
+labels: [enhancement]
+body:
+  - type: textarea
+    id: rule
+    attributes: { label: What should Reins check or do, description: "Name the Phoenix field / endpoint if it is a rule." }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: The trade it would have stopped (or allowed) }

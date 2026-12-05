@@ -112,7 +112,7 @@ h2.sec small{font:400 15px/1.3 var(--font-body);letter-spacing:0;text-transform:
   <h2 class="sec">Receipts <small>every number names the file or command it comes from; the transactions open on Solscan</small></h2>
   <hr class="rule">
   <div class="rx">
-    <div class="r"><span class="n">160 <small>+2 gated</small></span><span class="l">tests pass (vitest)</span><span class="s">npm test · evidence/npm-test.txt</span></div>
+    <div class="r"><span class="n">15,000</span><span class="l">random orders × policies on real Phoenix states; none cleared over a limit. Part of 163 tests (+2 gated)</span><span class="s">test/property.test.mjs · evidence/property-mutation.md</span></div>
     <div class="r"><span class="n">11<small>/11</small></span><span class="l">decision evals on two frozen Phoenix states, no LLM</span><span class="s">npm run eval · evidence/evals.json</span></div>
     <div class="r"><span class="n">10<small>/10</small></span><span class="l">live core flow on Phoenix mainnet: plan → refuse with fits → re-plan → plan_id → re-check</span><span class="s">REINS_LIVE=1 · test/live.test.mjs</span></div>
     <div class="r"><span class="n">4<small>/4</small></span><span class="l">Tier C: cleared plans on Phoenix's real programs in LiteSVM (local simulation)</span><span class="s">cargo test --locked · evidence/tierc-test.txt</span></div>
@@ -142,7 +142,7 @@ h2.sec small{font:400 15px/1.3 var(--font-body);letter-spacing:0;text-transform:
     -- node "$PWD/src/cli.mjs" mcp</pre></div>
     <div class="term det"><h3>CI · deterministic replay</h3><pre><span class="c"># Frozen Phoenix responses, for repeatable checks only.
 # Not the product: the product is the live path on the left.</span>
-$ npm test             <span class="c"># 160 passed, 2 gated</span>
+$ npm test             <span class="c"># 163 passed, 2 gated</span>
 $ npm run eval         <span class="c"># 11/11 on captured states</span>
 $ REINS_LIVE=1 npm test  <span class="c"># adds the live flow</span></pre></div>
   </div>
