@@ -4,7 +4,7 @@
   <p><em>Limits no agent tool can change, for AI agents that trade Phoenix perps on Solana.</em></p>
   <img src="docs/readme-hero.png" alt="Reins refusing a TSLA long because Phoenix's own market calendar says the US stock market is shut" width="100%">
 
-  <p><sub>The live page on Sat 5 Dec 2026 02:49 UTC: a $250 TSLA long is refused because Phoenix says the market is closed until Mon 7 Dec 01:00 UTC. Plans only, no wallet, no account, no signature.</sub></p>
+  <p><sub>The live page on Sat 5 Dec 2026 03:23 UTC: a $250 TSLA long is refused because Phoenix says the market is closed until Mon 7 Dec 01:00 UTC. Right: a recorded agent session and the Phoenix field behind each rule. Plans only, no wallet, no account, no signature.</sub></p>
 
   <br/>
 
@@ -25,7 +25,7 @@
 
 **For whoever lets an AI agent trade a Phoenix perp on their behalf.** A $1,250 SOL long at 25× on $50 of margin liquidates 2.02 % from the fill ([`evidence/liquidation-demo.json`](evidence/liquidation-demo.json): hypothetical account, Phoenix's Rise margin calculator, live mark). Phoenix is where tokenized stocks like TSLA trade next to 24/7 crypto, and 52 of its 115 markets are equities that keep market hours. Reins sits between the agent and Phoenix. Your own limits decide, and the agent has no tool to loosen them.
 
-- **A refusal in 30 seconds, nothing to install:** open **<https://reins.edycu.dev>**. Press *Show a live refusal*. On weekends that is TSLA, because Phoenix's calendar says the US stock market is shut; on weekdays it is the next live refusal. Each Phoenix-sourced line links to its endpoint, and liquidation lines say they are local estimates.
+- **A refusal in 30 seconds, nothing to install:** open **<https://reins.edycu.dev>**: the ticket on the first screen is a live refusal, with the age of its Phoenix data on the ticket. On weekends that is TSLA, because Phoenix's calendar says the US stock market is shut; on weekdays it is the next live refusal. Each Phoenix-sourced line links to its endpoint, and liquidation lines say they are local estimates.
 - **What is new this week vs [`CARRIED.md`](CARRIED.md):** seven small modules (~605 lines) came from the author's earlier project (four edited since, three carried unchanged and not yet wired in); the Phoenix adapter, every Phoenix-native rule, the page, CLI, tests and receipts were written in the window. [Table below](#-whats-new-in-the-hackathon-week).
 - **No mainnet transaction exists yet.** Everything here is Tier A (live read-only Phoenix data, hypothetical account). `place_order` stops at `would-place (no funded account)`.
 - **Tests:** 160 passed, 2 gated on `REINS_LIVE=1` (`npm test`). Eleven deterministic decision evals on frozen Phoenix responses pass (11/11, [`evidence/evals.json`](evidence/evals.json)).
