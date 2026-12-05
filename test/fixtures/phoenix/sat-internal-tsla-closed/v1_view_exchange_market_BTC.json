@@ -1,0 +1,87 @@
+{
+ "path": "/v1/view/exchange/market/BTC",
+ "status": 200,
+ "fetchedAt": "2026-12-05T01:03:08.323Z",
+ "body": {
+  "symbol": "BTC",
+  "assetId": 1,
+  "marketStatus": "active",
+  "metadata": {
+   "earningsDates": [],
+   "earningsDatesV2": [],
+   "name": "Bitcoin",
+   "description": "Bitcoin is a decentralized digital currency that allows for peer-to-peer transactions without the need for a central authority or intermediary. It operates on a blockchain that launched in 2009 and was founded by the anonymous Satoshi Nakamoto. It was the first blockchain that gained popularity.",
+   "classifications": [
+    "l1",
+    "featured"
+   ],
+   "assetClass": "crypto",
+   "logoUri": "https://phoenixcdn.trade/logos/BTC/29e92755162f3146841609e71d09b81142196df38b3d7301c82d4cb51dd692dd.svg",
+   "coinGeckoId": "bitcoin",
+   "coinMarketCapId": 1,
+   "tokensXyzAssetId": null,
+   "displayColor": "#F7931A",
+   "circulatingSupply": 20086206
+  },
+  "marketPubkey": "AXFz1MuzMUBHi5UKJuK3FDCQ73o3rSzubGU2mPr4LLU7",
+  "splinePubkey": "Dh9NrYjzzdvcYgFSbrkATQ1rPkPjDovXWnFVhfWmD2ZF",
+  "tickSize": 100,
+  "baseLotsDecimals": 4,
+  "takerFee": 0.00035,
+  "makerFee": 0.00005,
+  "leverageTiers": [
+   {
+    "maxLeverage": 40,
+    "maxSizeBaseLots": 7350672,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 7350673,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 7350674,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 7350675,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   }
+  ],
+  "riskFactors": {
+   "maintenance": 50,
+   "maintenanceBps": 5000,
+   "backstop": 20,
+   "backstopBps": 2000,
+   "highRisk": 10,
+   "highRiskBps": 1000,
+   "upnl": 100,
+   "upnlBps": 10000,
+   "upnlForWithdrawals": 70,
+   "upnlForWithdrawalsBps": 7000,
+   "cancelOrder": 70,
+   "cancelOrderBps": 7000
+  },
+  "fundingIntervalSeconds": 3600,
+  "fundingPeriodSeconds": 28800,
+  "maxFundingRatePerInterval": 10239,
+  "maxFundingRatePerIntervalPercentage": 0.23324525035309127,
+  "openInterestCapBaseLots": "7350672",
+  "maxLiquidationSizeBaseLots": "73507",
+  "isolatedOnly": false,
+  "statsSnapshot": {
+   "slot": 477584826,
+   "slotIndex": 832,
+   "openInterestBaseLots": "1349355",
+   "fundingStartIntervalTimestamp": "1796432400",
+   "cumulativeFundingRate": "76349"
+  }
+ }
+}

@@ -1,21 +1,35 @@
 {
- "generatedAt": "2026-12-05T00:29:30.674Z",
+ "generatedAt": "2026-12-05T01:03:46.704Z",
  "fixtures": {
   "open": {
    "label": "fri-post-tsla-open",
    "capturedAt": "2026-12-04T23:56:16.903Z"
+  },
+  "closed": {
+   "label": "sat-internal-tsla-closed",
+   "capturedAt": "2026-12-05T01:03:06.691Z"
   }
  },
- "passed": 10,
- "ran": 10,
- "skipped": 1,
+ "passed": 11,
+ "ran": 11,
+ "skipped": 0,
  "results": [
   {
    "id": "E1",
    "what": "TSLA long $250 5× while Phoenix's calendar says closed (captured Sat 2026-12-05 after 01:00 UTC)",
    "expect": "refused marketClosed only; fits names ≥ 1 open market at $250 5× that re-plans to cleared",
-   "status": "skipped",
-   "why": "fixture set sat-internal-tsla-closed not captured yet"
+   "status": "pass",
+   "got": {
+    "rules": [
+     "marketClosed"
+    ],
+    "currentState": "afterHours",
+    "utcNextTransition": "2026-12-07T01:00:00Z",
+    "fits": [
+     "SOL $250 5x",
+     "BTC $250 5x"
+    ]
+   }
   },
   {
    "id": "E2",

@@ -1,0 +1,9 @@
+{
+ "path": "/v1/market/BTC/next-market-calendar-transition",
+ "status": 404,
+ "fetchedAt": "2026-12-05T01:03:08.418Z",
+ "body": {
+  "error": "market_calendar_not_configured",
+  "message": "market calendar is not configured for market BTC"
+ }
+}

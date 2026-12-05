@@ -1,0 +1,14 @@
+{
+ "path": "/v1/market/NVDA/mark-price",
+ "status": 200,
+ "fetchedAt": "2026-12-05T01:03:23.785Z",
+ "body": {
+  "slot": 477584902,
+  "slotIndex": 562,
+  "symbol": "NVDA",
+  "markPrice": {
+   "price": 133.55,
+   "slot": 477584902
+  }
+ }
+}

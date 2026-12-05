@@ -1,0 +1,14 @@
+{
+ "path": "/v1/market/AAPL/mark-price",
+ "status": 200,
+ "fetchedAt": "2026-12-05T01:03:28.784Z",
+ "body": {
+  "slot": 477584925,
+  "slotIndex": 688,
+  "symbol": "AAPL",
+  "markPrice": {
+   "price": 344.9,
+   "slot": 477584915
+  }
+ }
+}

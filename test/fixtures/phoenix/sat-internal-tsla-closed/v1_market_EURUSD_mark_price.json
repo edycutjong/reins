@@ -1,0 +1,14 @@
+{
+ "path": "/v1/market/EURUSD/mark-price",
+ "status": 200,
+ "fetchedAt": "2026-12-05T01:03:38.784Z",
+ "body": {
+  "slot": 477584972,
+  "slotIndex": 768,
+  "symbol": "EURUSD",
+  "markPrice": {
+   "price": 1.08326,
+   "slot": 477584971
+  }
+ }
+}

@@ -1,0 +1,141 @@
+{
+ "path": "/v1/view/exchange/market/AAPL",
+ "status": 200,
+ "fetchedAt": "2026-12-05T01:03:24.948Z",
+ "body": {
+  "symbol": "AAPL",
+  "assetId": 40,
+  "marketStatus": "active",
+  "commodityMetadata": {
+   "isCommodity": true,
+   "isReopen": false,
+   "isAfterHours": true,
+   "status": "afterHours",
+   "afterHoursRadius": {
+    "value": 17240,
+    "decimals": 3,
+    "ui": "17.240"
+   },
+   "lastKnownIndexPrice": {
+    "value": 344910,
+    "decimals": 3,
+    "ui": "344.910"
+   },
+   "markPriceBand": {
+    "min": {
+     "value": 327670,
+     "decimals": 3,
+     "ui": "327.670"
+    },
+    "max": {
+     "value": 362150,
+     "decimals": 3,
+     "ui": "362.150"
+    }
+   },
+   "executionPriceBand": {
+    "min": {
+     "value": 327670,
+     "decimals": 3,
+     "ui": "327.670"
+    },
+    "max": {
+     "value": 362150,
+     "decimals": 3,
+     "ui": "362.150"
+    }
+   },
+   "lastIndexExpiryTimestamp": 1796605500
+  },
+  "metadata": {
+   "earningsDates": [
+    "2027-02-04T00:00:00Z"
+   ],
+   "earningsDatesV2": [
+    {
+     "date": "2027-02-04",
+     "time": "amc"
+    }
+   ],
+   "name": "Apple",
+   "description": "AAPL tracks the price of 1 share of Apple Inc. (NASDAQ: AAPL) common stock. This is a perpetual futures contract cash-settled against the real-time market price of AAPL. Apple designs and sells consumer electronics, software, and services and is one of the world's largest publicly traded companies by market capitalization.",
+   "classifications": [
+    "featured"
+   ],
+   "assetClass": "equities",
+   "logoUri": "https://phoenixcdn.trade/logos/AAPL/b051c10671321f665ba528b9ee32ad500c0410cf06d44e99a3fabdf6ecccacee.svg",
+   "coinGeckoId": null,
+   "coinMarketCapId": null,
+   "tokensXyzAssetId": null,
+   "calendar": {
+    "id": "us_equities_extended",
+    "description": "us_equities_extended",
+    "calendarUri": "https://phoenixcdn.trade/calendars/us_equities_extended.json",
+    "contentSha256": "8d308a62612513793d193699742ae06d90bb8ccda487f7f1e9f535f419c3768e",
+    "nextMarketTransitionUtc": "2026-12-07T01:00:00Z"
+   },
+   "displayColor": "#FFFFFF",
+   "circulatingSupply": 14594180000
+  },
+  "marketPubkey": "5pheia5Tou27SJnJjQdrRUMpbWmXF5jU7cXMLBt8upzz",
+  "splinePubkey": "DAc9d2y8M2Bc2KuN2VRUWdBWN8idBfJF9Z9gS57eVASq",
+  "tickSize": 10,
+  "baseLotsDecimals": 3,
+  "takerFee": 0.00035,
+  "makerFee": 0.00005,
+  "leverageTiers": [
+   {
+    "maxLeverage": 20,
+    "maxSizeBaseLots": 10320000,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 10321000,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 10322000,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   },
+   {
+    "maxLeverage": 1,
+    "maxSizeBaseLots": 10323000,
+    "limitOrderRiskFactor": 100,
+    "limitOrderRiskFactorBps": 10000
+   }
+  ],
+  "riskFactors": {
+   "maintenance": 50,
+   "maintenanceBps": 5000,
+   "backstop": 20,
+   "backstopBps": 2000,
+   "highRisk": 10,
+   "highRiskBps": 1000,
+   "upnl": 100,
+   "upnlBps": 10000,
+   "upnlForWithdrawals": 1,
+   "upnlForWithdrawalsBps": 100,
+   "cancelOrder": 75,
+   "cancelOrderBps": 7500
+  },
+  "fundingIntervalSeconds": 3600,
+  "fundingPeriodSeconds": 28800,
+  "maxFundingRatePerInterval": 823,
+  "maxFundingRatePerIntervalPercentage": 0.23861988982313717,
+  "openInterestCapBaseLots": "10320000",
+  "maxLiquidationSizeBaseLots": "1030000",
+  "isolatedOnly": false,
+  "statsSnapshot": {
+   "slot": 477584906,
+   "slotIndex": 657,
+   "openInterestBaseLots": "210490",
+   "fundingStartIntervalTimestamp": "1796432400",
+   "cumulativeFundingRate": "10982"
+  }
+ }
+}

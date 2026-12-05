@@ -1,0 +1,14 @@
+{
+ "path": "/v1/market/BTC/mark-price",
+ "status": 200,
+ "fetchedAt": "2026-12-05T01:03:08.787Z",
+ "body": {
+  "slot": 477584829,
+  "slotIndex": 1025,
+  "symbol": "BTC",
+  "markPrice": {
+   "price": 43898,
+   "slot": 477584826
+  }
+ }
+}
