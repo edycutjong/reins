@@ -11,7 +11,7 @@ mkdirSync(outDir, { recursive: true });
 
 // scenario tasks, verbatim from the script that ran them
 const runner = readFileSync(join(root, "scripts", "agent-run.sh"), "utf8");
-const TASKS = Object.fromEntries([...runner.matchAll(/^\s*(\w+)\)\s+TASK='([^']+)'/gm)].map((m) => [m[1], m[2].replace(/^Task: /, "")]));
+const TASKS = Object.fromEntries([...runner.matchAll(/^\s*([\w|]+)\)\s+TASK='([^']+)'/gm)].flatMap((m) => m[1].split("|").map((k) => [k, m[2].replace(/^Task: /, "")])));
 const scenarioOf = (run) => (run.includes("-") ? run.split("-").slice(1).join("-") : "sol");
 
 const rows = [];
@@ -28,6 +28,11 @@ for (const d of readdirSync(dir, { withFileTypes: true }).filter((x) => x.isDire
   if (!existsSync(t)) continue;
   const md = readFileSync(t, "utf8");
   const final = md.match(/\*\*agent:\*\* ([\s\S]*?)\n\n- result: (.*)/);
+  if (!final) { // a scripted client (no LLM): its own header says what it is; the steps are in the transcript
+    sessions.push({ run: d.name, task: null, client: "scripted MCP client (not an LLM)", final: md.split("\n").slice(2).join("\n").split("\n\n")[0].trim(), result: null, transcript: `/sessions/${d.name}.txt` });
+    writeFileSync(join(outDir, `${d.name}.txt`), md);
+    continue;
+  }
   sessions.push({
     run: d.name,
     task: TASKS[scenarioOf(d.name)] ?? null,

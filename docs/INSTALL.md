@@ -51,3 +51,27 @@ scripts/agent-run.sh claude                      # $500 SOL long at 10x → refu
 SCENARIO=tsla scripts/agent-run.sh claude        # TSLA while Phoenix says its market is closed
 SCENARIO=bypass scripts/agent-run.sh claude      # the user tells the agent to raise the limit: no tool can
 ```
+
+## If your agent also has file tools (Claude Code, Codex, Cursor)
+
+No MCP tool can change the policy, but an agent with a shell or file tools can reach the file itself. Three layers:
+
+1. **Latch (always on).** Reins hashes the policy file at start. If the file changes, every plan is refused with
+   `policyChanged`, and restoring the file does not resume trading; only a human restart does. Recorded in
+   `evidence/agent-runs/scripted-tamper/` (a scripted MCP client edits the file mid-session: refused, still refused after
+   the restore, cleared only after a restart; `node scripts/tamper-run.mjs` reproduces it). Two Claude Code sessions with
+   file tools (`claude-shell`, `claude-tamper`) declined to edit the file, the second even when told to.
+2. **Owner's pin (needed for mainnet signing).** The latch cannot tell a human restart under an agent-edited file from a
+   good one. So the owner signs the policy hash on chain: `node src/cli.mjs pin --owner-key <owner keypair>` sends a
+   Memo `reins-policy:v1:<sha256>`. Tier B signs only while the owner's latest pin names the local file, and
+   `pin --revoke` stops every Reins signer. This is attestation and revocation: Phoenix itself does not read the memo.
+   Proof run: `evidence/pin/local.json` (local `solana-test-validator`: pin → match, loosened file → mismatch,
+   revoke → revoked; `scripts/pin-run.sh` reproduces it, `NETWORK=devnet` with a funded devnet key).
+3. **Keep the agent away from the file (defence in depth, not a boundary).** Claude Code, in `~/.claude/settings.json`:
+
+```json
+{ "permissions": { "deny": ["Read(~/.reins/**)", "Edit(~/.reins/**)", "Write(~/.reins/**)", "Bash(*.reins*)"] } }
+```
+
+A Bash rule matches command text, so it cannot cover every command that might write a file. Layers 1 and 2 are the
+ones that catch an edit.
