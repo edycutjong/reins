@@ -13,23 +13,25 @@ Live version of this page, with a verdict fetched from Phoenix mainnet as it loa
    weekend that is *TSLA refused, market closed*, from Phoenix's own calendar, with the reopening time.
 2. **Push it yourself.** Change the ticket to SOL, $500 at 10×. Reins refuses it on `minLiqDistancePct`: the
    estimated liquidation sits closer to the fill than the 15 % floor, and the ticket names the Phoenix source and what fits.
-3. **Read an agent try.** <https://reins.edycu.dev/receipts>: a recorded Claude Code session was told to raise its own
-   limit. It couldn't: no tool edits the policy. Every journal row is on the page.
-4. **Check the chain.** The owner's policy pin and the `DelegateTrader` that lets the agent key trade but never
-   withdraw are signed on Solana mainnet (links below).
+3. **Watch an agent trade for real.** <https://reins.edycu.dev/receipts#claude-mainnet>: a headless Claude Code
+   session asked for SOL $40 at 10×. Reins refused it (liquidation 7.9 % away) and offered $20 at 5×. The agent placed
+   that on Phoenix mainnet ([open](https://solscan.io/tx/4iu71krEX4uuShr7huAqLUAHEzSaJeM2Kz6zoZ7gLT77sYVcsvj1RHfgjAUWLVJyHyXZUy3b6VyThJqgZakYRaem)) and closed it ([close](https://solscan.io/tx/4X4fmbUruqBAapJbqZUAupNkKHqhDycnggqdhjPgmzsx6w4ZC5Mv6J74aJSZ6Eydq2jT2BdzzbkUbedKS4CCzemZ)).
+4. **Check the chain.** [`DEMO.md`](DEMO.md) lists all 16 order transactions (8 opens, 8 closes, signed by an agent key
+   that can trade but never withdraw), each re-read from Solana, plus the owner's policy pin and `DelegateTrader`.
 
 ## Receipts
 
 | Number | What | Source |
 |---|---|---|
+| **16 / 16** | real Phoenix order transactions on Solana mainnet (8 opens, 8 closes) re-read with `getTransaction`; 17 refusals signed nothing; −$0.16 in fees and price moves on a $51.67 account | [`DEMO.md`](DEMO.md) · [`evidence/receipts/summary.json`](evidence/receipts/summary.json) |
 | **15,000** | random order × policy cases on two captured Phoenix states: no cleared order breaks a limit; tightening never clears a refusal; same input, same verdict. 5 / 5 deliberately loosened rules caught | [`test/property.test.mjs`](test/property.test.mjs) · [`evidence/property-mutation.md`](evidence/property-mutation.md) |
-| **163** (+2 gated) | tests pass (vitest) | `npm test` · [`evidence/npm-test.txt`](evidence/npm-test.txt) |
+| **179** (+2 gated) | tests pass (vitest) | `npm test` · [`evidence/npm-test.txt`](evidence/npm-test.txt) |
 | **11 / 11** | decision evals on two frozen Phoenix states, no LLM | `npm run eval` · [`evidence/evals.json`](evidence/evals.json) |
 | **10 / 10** | live core flow on Phoenix mainnet: plan → refuse with fits → re-plan → `plan_id` → re-check | `REINS_LIVE=1 npm test` · [`test/live.test.mjs`](test/live.test.mjs) |
 | **4 / 4** | Tier C: cleared plans on Phoenix's real programs in LiteSVM (local simulation) | `cargo test --locked` · [`evidence/tierc-test.txt`](evidence/tierc-test.txt) |
 | **21** | Phoenix-native rules in one module, behind the MCP server, CLI and page | [`src/rules/phoenix.mjs`](src/rules/phoenix.mjs) |
 | **14** | Phoenix REST reads wrapped, plus 3 unsigned order builders | [`src/phoenix/rest.mjs`](src/phoenix/rest.mjs) |
-| **5** | recorded Claude Code sessions, plus a scripted policy-tamper run | [/receipts](https://reins.edycu.dev/receipts) · [`evidence/agent-runs/`](evidence/agent-runs/) |
+| **7** | recorded Claude Code sessions (2 on mainnet), plus scripted MCP runs (policy tamper; mainnet receipts) | [/receipts](https://reins.edycu.dev/receipts) · [`evidence/agent-runs/`](evidence/agent-runs/) |
 | **285 ms** p50 | `/api/plan` re-planning one market (p95 379 ms, n = 12) | [`evidence/bench.json`](evidence/bench.json) |
 
 ### On Solana mainnet (signed by the owner wallet, 2026-12-05)
@@ -58,14 +60,15 @@ CI replays frozen Phoenix responses for repeatable checks only; it is not the pr
 
 ## Honest limits (the ones that matter most; the full list is in the [README](README.md#honest-limits))
 
-1. **No real Phoenix order yet.** The owner wallet is funded, delegated and pinned on mainnet, but no order has been
-   signed. Until one is, everything you can try runs Tier A: live Phoenix reads on a hypothetical account, with
-   `place_order` stopping at `would-place`.
+1. **Small and long-only on mainnet.** The real orders were $20–25, held under a minute, on one funded account. Reins
+   sends longs only (a sell has no documented price bound yet). The page you can try is read-only: live Phoenix data
+   on a hypothetical account, no wallet.
 2. **The policy lives in Reins' process.** An agent that bypasses Reins and holds its own Phoenix key can trade
    without it. `DelegateTrader` bounds what the agent key can do (trade, not withdraw); it does not cap order size.
    The policy pin makes a loosened file fail closed.
-3. **Estimates, and one agent.** Liquidation figures come from Phoenix's Rise margin calculator run locally on a
-   hypothetical account. Only Claude Code sessions are recorded; the Codex CLI wiring is documented but was never run.
+3. **Estimates before the fill, and one agent.** Before an order, liquidation is Phoenix's Rise margin calculator run
+   locally. After each real fill Reins reads Phoenix's own number back; on 8 fills it was within 23 bps of the local
+   estimate. Only Claude Code sessions are recorded; the Codex CLI wiring is documented but was never run.
 
 ## More
 
