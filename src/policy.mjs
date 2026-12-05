@@ -69,6 +69,7 @@ export const loadPolicy = (path = policyPath()) => {
 export const createPolicyStore = (path = policyPath(), { read = (p) => readFileSync(p, "utf8") } = {}) => {
   let pinned = null;
   let startError = null;
+  let tampered = null; // first time the file differed from the pinned hash (latched until restart)
   try {
     const text = read(path);
     pinned = { policy: parsePolicy(text, path), hash: hashText(text), path };
@@ -85,6 +86,9 @@ export const createPolicyStore = (path = policyPath(), { read = (p) => readFileS
       return { ok: false, rule: "policyChanged", detail: `the policy file was removed or became unreadable after start (${e.code ?? e.message}); restart Reins after fixing it`, path, pinnedHash: pinned.hash };
     }
     const hash = hashText(text);
+    if (hash !== pinned.hash) tampered ??= { at: new Date().toISOString(), hash };
+    // Latched: once the file differed from the pinned hash, reverting it does not resume trading — only a restart does.
+    if (tampered && hash === pinned.hash) return { ok: false, rule: "policyChanged", detail: `the policy file was changed after start (seen ${tampered.at}) and later restored; every order stays refused until a human restarts Reins`, path, pinnedHash: pinned.hash, nowHash: hash };
     if (hash !== pinned.hash) return { ok: false, rule: "policyChanged", detail: `the policy file changed after start (pinned sha256 ${pinned.hash.slice(0, 12)}…, now ${hash.slice(0, 12)}…); every order is refused until a human restarts Reins`, path, pinnedHash: pinned.hash, nowHash: hash };
     return { ok: true, policy: pinned.policy, hash: pinned.hash, path };
   };

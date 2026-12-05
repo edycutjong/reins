@@ -9,7 +9,7 @@ import { z } from "zod";
 import { gatherFacts, assess, publicFacts, ReinsUnavailable, UnknownMarket } from "./phoenix/facts.mjs";
 import { evaluate } from "./rules/phoenix.mjs";
 import { findFits, rankCandidates } from "./fits.mjs";
-import { budgetViolation } from "./tierb.mjs";
+import { budgetViolation, totalBudgetViolation } from "./tierb.mjs";
 
 export const OrderSchema = z
   .object({
@@ -69,7 +69,7 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
     },
   }).catch((e) => ({ kind: "none", reason: `could not compute what fits (${e.message})` }));
   // Tier B only: Reins has no execution price bound for sells (the order request documents only maxPriceInTicks).
-  const tierBRules = (tb, policy, order) => [budgetViolation(tb, policy), tb.enabled && order.side === "short" ? { rule: "tierBShortUnbounded", field: "maxPriceInTicks", source: "/v1/ix/place-isolated-market-order-enhanced", value: "short", limit: "long", fix: "none", detail: "Reins can bound a buy's fill price (maxPriceInTicks) but has no documented bound for a sell, so it does not send shorts on mainnet yet" } : null].filter(Boolean);
+  const tierBRules = (tb, policy, order, facts) => [budgetViolation(tb, policy), totalBudgetViolation(tb, facts.exposure, order), tb.enabled && order.side === "short" ? { rule: "tierBShortUnbounded", field: "maxPriceInTicks", source: "/v1/ix/place-isolated-market-order-enhanced", value: "short", limit: "long", fix: "none", detail: "Reins can bound a buy's fill price (maxPriceInTicks) but has no documented bound for a sell, so it does not send shorts on mainnet yet" } : null].filter(Boolean);
 
   // Exposure already open in the order's direction, per market. Each facts object carries its own market's
   // exposure (`exposure`), so a "what fits" candidate is judged on ITS position, never on the original market's.
@@ -115,7 +115,7 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
     }
     const ordersToday = journal.ordersToday(now());
     const { violations, a } = ctxFor(policy, ordersToday)(facts, order);
-    violations.push(...tierBRules(tb, policy, order));
+    violations.push(...tierBRules(tb, policy, order, facts));
 
     if (violations.length) {
       const fits = await computeFits(facts, order, violations, policy, ordersToday, tb);
@@ -165,7 +165,7 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
     }
     const ordersToday = journal.ordersToday(now());
     const { violations, a } = ctxFor(pol.policy, ordersToday)(facts, p.order);
-    violations.push(...tierBRules(tb, pol.policy, p.order));
+    violations.push(...tierBRules(tb, pol.policy, p.order, facts));
     const nowAt = { currentState: facts.calendar.currentState, markPriceUsd: facts.markPriceUsd, liqDistancePct: r2(a.liq.distancePct), fundingAnnualisedPct: r2(facts.funding?.annualisedPct), slippageBps: r2(a.slippage.slippageBps) };
     const changed = Object.keys(nowAt).filter((k) => nowAt[k] !== p.at[k]).map((k) => ({ fact: k, atPlan: p.at[k], atPlace: nowAt[k] }));
     if (violations.length) {
@@ -182,6 +182,10 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
     let ex, built;
     try {
       ex = await executor(tb);
+    } catch (e) {
+      return reinsRefusal({ ...args, policyHash: pol.hash }, "signerUnavailable", `the Tier B key could not be loaded (${e.message}); nothing was built or sent`, "none", { source: "reins (key file)" });
+    }
+    try {
       built = await ex.build({ facts, order: p.order, a, policy: pol.policy });
     } catch (e) {
       return refusal({ ...args, refused_by: "exchange", violations: [{ rule: "builderRefused", field: null, source: "/v1/ix/place-isolated-market-order-enhanced", value: e.status ?? null, limit: "HTTP 200", fix: "none", detail: e.message }], facts, a, policyHash: pol.hash });

@@ -116,6 +116,14 @@ export const gatherFacts = async (px, symbol, { fresh = false, now = () => new D
   if (!(markPriceUsd > 0)) throw new ReinsUnavailable(`/v1/market/${sym}/mark-price`, 200, "no usable mark price");
 
   const tiers = [...(m.leverageTiers ?? [])].map((t) => ({ maxLeverage: Number(t.maxLeverage), maxSizeBaseLots: Number(t.maxSizeBaseLots) })).sort((a, b) => a.maxSizeBaseLots - b.maxSizeBaseLots);
+  // A garbled number must never reach a comparison (NaN > limit is false = a silent pass): refuse with no verdict.
+  if (tiers.some((t) => !(t.maxLeverage > 0) || !(t.maxSizeBaseLots > 0))) throw new ReinsUnavailable(`/v1/view/exchange/market/${sym}`, 200, "unreadable leverageTiers (non-numeric or non-positive bound)");
+  const lvl = (rows, side) => (rows ?? []).map((r) => {
+    const p = Number(r?.[0]), q = Number(r?.[1]);
+    if (!(p > 0) || !(q >= 0)) throw new ReinsUnavailable(`/v1/view/orderbook/${sym}`, 200, `unreadable ${side} level ${String(JSON.stringify(r)).slice(0, 40)}`);
+    return [p, q];
+  });
+  const finiteOrNull = (x) => (x == null || !Number.isFinite(Number(x)) ? null : Number(x));
   const fetchedAt = sources.map((s) => s.fetchedAt).sort()[0];
   const { description, logoUri, ...meta } = m.metadata ?? {};
   return Object.freeze({
@@ -128,12 +136,12 @@ export const gatherFacts = async (px, symbol, { fresh = false, now = () => new D
     maxLeverage: tiers[0]?.maxLeverage ?? 0,
     baseLotsDecimals: m.baseLotsDecimals,
     takerFee: m.takerFee ?? null,
-    openInterestCapBaseLots: m.openInterestCapBaseLots == null ? null : Number(m.openInterestCapBaseLots), // null → rule refuses
-    openInterestBaseLots: m.statsSnapshot?.openInterestBaseLots == null ? null : Number(m.statsSnapshot.openInterestBaseLots),
+    openInterestCapBaseLots: finiteOrNull(m.openInterestCapBaseLots), // null (missing or non-numeric) → openInterestUnknown
+    openInterestBaseLots: finiteOrNull(m.statsSnapshot?.openInterestBaseLots),
     earningsDates: (meta.earningsDatesV2 ?? []).map((e) => ({ date: e.date, time: e.time ?? null })),
     calendar,
     funding,
-    book: { bids: ob.bids ?? [], asks: ob.asks ?? [], mid: ob.mid, slot: ob.slot },
+    book: { bids: lvl(ob.bids, "bid"), asks: lvl(ob.asks, "ask"), mid: ob.mid, slot: ob.slot },
     markPriceUsd,
     markSlot: mk.markPrice?.slot ?? mk.slot,
     fetchedAt,
@@ -156,7 +164,7 @@ export const walkBook = (book, side, sizeUnits) => {
     if (left <= 1e-12) break;
   }
   const mid = Number(book.mid ?? (Number(book.bids[0]?.[0]) + Number(book.asks[0]?.[0])) / 2);
-  if (left > 1e-12 || !(mid > 0)) return { filled: false, levels: levels.length, avgPrice: null, slippageBps: null };
+  if (left > 1e-12 || !(mid > 0) || !Number.isFinite(cost)) return { filled: false, levels: levels.length, avgPrice: null, slippageBps: null };
   const avg = cost / sizeUnits;
   return { filled: true, levels: levels.length, avgPrice: avg, slippageBps: (Math.abs(avg - mid) / mid) * 1e4 };
 };

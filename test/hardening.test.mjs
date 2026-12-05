@@ -76,7 +76,7 @@ describe("H2 + M6 Tier B send guards", () => {
   it("a broken key file is journaled as a refusal, not an uncaught throw", async () => {
     const { reins } = makeReins({ policy: { maxNotionalUsd: 40 }, tierB: TB, executor: async () => { throw new Error("bad key file"); } });
     const r = await reins.place({ plan_id: (await reins.plan(SOL5)).plan_id });
-    expect(r).toMatchObject({ verdict: "refused", refused_by: "exchange" });
+    expect(r).toMatchObject({ verdict: "refused", refused_by: "reins", violations: [{ rule: "signerUnavailable" }] }); // round 3: local cause, not the exchange
   });
 });
 

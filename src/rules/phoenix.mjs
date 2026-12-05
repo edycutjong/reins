@@ -60,7 +60,7 @@ export const RULES = [
   ({ facts, order, policy }) => order.leverage > policy.maxLeverage &&
     v("maxLeverage", { field: "leverage", source: "policy", value: order.leverage, limit: policy.maxLeverage, phoenixTier1Max: facts.maxLeverage, fix: "size", detail: `${order.leverage}× is above your ${policy.maxLeverage}× cap (Phoenix allows up to ${facts.maxLeverage}× on ${facts.symbol}'s first tier)` }),
   // N8c Phoenix leverage tier for this size
-  ({ facts, order, a }) => (a.tier.index === -1 || order.leverage > a.tier.maxLeverage) &&
+  ({ facts, order, a }) => (a.tier.index === -1 || !(order.leverage <= a.tier.maxLeverage)) &&
     v("leverageTier", {
       field: "leverageTiers", source: EP.market(facts.symbol), value: order.leverage, limit: a.tier.index === -1 ? `size ≤ ${a.tier.maxSizeBaseLots} base lots` : a.tier.maxLeverage, sizeBaseLots: a.positionAfterLots, tier: a.tier.index, fix: "size",
       detail: a.tier.index === -1 ? `a ${a.positionAfterLots}-lot position is beyond Phoenix's last ${facts.symbol} leverage tier (${a.tier.maxSizeBaseLots} lots)` : `Phoenix's tier ${a.tier.index + 1} for a ${a.positionAfterLots}-lot ${facts.symbol} position allows ${a.tier.maxLeverage}×, not ${order.leverage}×`,
@@ -68,7 +68,7 @@ export const RULES = [
   // Phoenix open-interest cap (the exchange would reject it anyway; say so before a tx exists)
   ({ facts }) => (facts.openInterestCapBaseLots == null || facts.openInterestBaseLots == null) &&
     v("openInterestUnknown", { field: "openInterestCapBaseLots", source: EP.market(facts.symbol), value: null, limit: "a cap", fix: "wait", detail: `Phoenix returned no open-interest cap or current open interest for ${facts.symbol}; Reins does not assume either` }),
-  ({ facts, a }) => facts.openInterestCapBaseLots != null && facts.openInterestBaseLots != null && facts.openInterestBaseLots + a.sizeBaseLots > facts.openInterestCapBaseLots &&
+  ({ facts, a }) => facts.openInterestCapBaseLots != null && facts.openInterestBaseLots != null && !(facts.openInterestBaseLots + a.sizeBaseLots <= facts.openInterestCapBaseLots) &&
     v("openInterestCap", { field: "openInterestCapBaseLots", source: EP.market(facts.symbol), value: facts.openInterestBaseLots + a.sizeBaseLots, limit: facts.openInterestCapBaseLots, fix: "size", detail: `${facts.symbol} open interest would reach ${facts.openInterestBaseLots + a.sizeBaseLots} lots, over Phoenix's cap of ${facts.openInterestCapBaseLots}` }),
   // N8d funding against the side
   ({ facts, order, policy }) => {
@@ -95,7 +95,7 @@ export const RULES = [
   },
   ({ facts, a, policy }) => {
     if (!a.slippage.filled) return v("maxSlippageBps", { field: "orderbook", source: EP.book(facts.symbol), value: "beyond visible book", limit: policy.maxSlippageBps, fix: "size", detail: `${facts.symbol}'s visible Phoenix book (${a.slippage.levels} levels) cannot fill ${r2(a.sizeUnits)} units` });
-    return a.slippage.slippageBps > policy.maxSlippageBps &&
+    return !(a.slippage.slippageBps <= policy.maxSlippageBps) &&
       v("maxSlippageBps", { field: "orderbook", source: EP.book(facts.symbol), value: r2(a.slippage.slippageBps), limit: policy.maxSlippageBps, fix: "size", detail: `walking ${facts.symbol}'s live book fills at ${r2(a.slippage.slippageBps)} bps from mid, above your ${policy.maxSlippageBps} bps` });
   },
   ({ ordersToday, policy }) => ordersToday >= policy.dailyOrderCap &&

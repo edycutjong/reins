@@ -49,7 +49,7 @@ const main = async () => {
   if (cmd === "plan") {
     const lev = flag("lev");
     const [symbol, side, notional] = argv;
-    if (!symbol || !["long", "short"].includes(side) || !(Number(notional) > 0) || !(Number(lev) > 0)) { console.error(USAGE); return 1; }
+    if (!symbol || !["long", "short"].includes(side) || !(Number(notional) > 0) || typeof lev !== "string" || !(Number(lev) > 0)) { console.error(USAGE); return 1; }
     const { reins, note } = buildReins({ mode: "cli", policy: PRESETS[policy] ? policy : policy });
     if (note && !json) out(`(policy: ${note})`);
     const r = await reins.plan({ symbol, side, notionalUsd: Number(notional), leverage: Number(lev) }, { client: "cli" });

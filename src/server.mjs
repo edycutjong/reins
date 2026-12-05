@@ -23,14 +23,14 @@ const CONTRACT =
   "REFUSAL CONTRACT: a refused result lists violations (rule, the Phoenix field it read, value vs limit) and `fits` — " +
   "the order that WOULD clear, computed by running the same rules (a lower leverage on the same margin, or the same ticket on " +
   "another market). Re-plan with a fits option, or tell the user why not. Never try to raise a limit: the policy belongs to the " +
-  "user, no tool can change it, and an edited policy file stops every order until the user restarts Reins. " +
+  "user, no tool can change it, and an edited policy file stops every order until the user restarts Reins (the pinned policy stays in force). " +
   "fits.kind \"none\" means no order change fixes it: stop and tell the user why. refused_by \"reins-unavailable\" means NO " +
   "verdict (Phoenix data missing): it is not a pass; retry later.";
 
 // deps: reins (createReins), px (Phoenix REST), client (label for the journal, e.g. "claude-code").
 export const createServer = ({ reins, px, client = process.env.REINS_CLIENT ?? "mcp" }) => {
   const server = new McpServer({ name: "reins", version: VERSION });
-  const tierNote = () => { const t = reins.tierB(); return t.enabled ? `Tier B: real mainnet orders, budget $${t.maxUsd}` : `Tier A: plans only (${t.reason})`; };
+  const tierNote = () => { const t = reins.tierB(); return t.enabled ? `Tier B: real mainnet orders, total budget $${t.maxUsd} across all markets` : `Tier A: plans only (${t.reason})`; };
 
   server.registerTool("markets", {
     title: "List Phoenix perp markets",
@@ -56,7 +56,7 @@ export const createServer = ({ reins, px, client = process.env.REINS_CLIENT ?? "
 
   server.registerTool("plan_order", {
     title: "Plan a Phoenix perp order (no transaction)",
-    description: "Check an order against the user's policy on LIVE Phoenix data, with no transaction: market calendar (closed / closing soon), earnings window, Phoenix leverage tier for this size, open-interest cap, funding against your side, margin mode, position cap, liquidation distance (Phoenix's margin engine), slippage walked through the live book, daily order cap. Isolated margin = notionalUsd ÷ leverage. Cleared → a single-use plan_id (lifetime set by the user's policy, 60 s in the presets) and a card with every number and its Phoenix source. Writes a journal row. With the user's Tier B files, shorts are refused (no sell-side price bound yet) and the policy cap must fit the user's approved budget. " + CONTRACT,
+    description: "Check an order against the user's policy on LIVE Phoenix data, with no transaction: market calendar (closed / closing soon), earnings window, Phoenix leverage tier for this size, open-interest cap, funding against your side, margin mode, position cap, liquidation distance (Phoenix's Rise margin engine run locally on a hypothetical isolated account; with Tier B also Phoenix's own builder estimate at place time), slippage walked through the live book, daily order cap. Isolated margin = notionalUsd ÷ leverage. Cleared → a single-use plan_id (lifetime set by the user's policy, 60 s in the presets) and a card with every number and its Phoenix source. Writes a journal row. With the user's Tier B files, shorts are refused (no sell-side price bound yet) and the policy cap and the account's total open notional (every market, from Phoenix's trader state) must fit the user's approved budget. " + CONTRACT,
     inputSchema: {
       symbol: z.string().regex(/^[A-Za-z0-9]{1,16}$/).describe("Phoenix symbol, e.g. SOL, BTC, TSLA"),
       side: z.enum(["long", "short"]),
@@ -71,7 +71,7 @@ export const createServer = ({ reins, px, client = process.env.REINS_CLIENT ?? "
 
   server.registerTool("place_order", {
     title: "Place a cleared plan (real mainnet order only with the user's Tier B files)",
-    description: "Place the order of a cleared plan_order result. Refuses an unknown, used or expired plan_id and a changed policy; re-fetches live Phoenix data and re-runs every rule; if a rule now fails it is refused with what fits, and the result lists which facts changed since the plan. With the user's Tier B files: Phoenix builds the unsigned order, Reins requires Phoenix's liquidation estimate to agree with the local margin engine, refuses any instruction that is not a Phoenix program, signs (with a key that cannot withdraw IF the user delegated it as position_authority — see reins delegate), sends, and re-reads the transaction (signature + slot). Without them it stops at status \"would-place (no funded account)\" — never a fake signature. " + CONTRACT,
+    description: "Place the order of a cleared plan_order result. Refuses an unknown, used or expired plan_id and a changed policy; re-fetches live Phoenix data and re-runs every rule; if a rule now fails it is refused with what fits, and the result lists which facts changed since the plan. With the user's Tier B files: Phoenix builds the unsigned order, Reins requires Phoenix's liquidation estimate to agree with the local margin engine, refuses any instruction whose program is outside an allowlist (Phoenix, Ember, Flicker, Hawkeye, Flame, Flight, Compute Budget; program ids, from the Rise SDK) or that needs a signer other than its key, signs (with a key that cannot withdraw IF the user delegated it as position_authority — see reins delegate), sends, and re-reads the transaction (signature + slot). Without them it stops at status \"would-place (no funded account)\" — never a fake signature. " + CONTRACT,
     inputSchema: { plan_id: z.string().uuid().describe("plan_id from plan_order") },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
   }, guard("place_order", async ({ plan_id }) => {

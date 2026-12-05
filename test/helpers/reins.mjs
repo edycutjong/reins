@@ -17,6 +17,8 @@ export const makeReins = ({ label = OPEN, policy = {}, override, fail, clock, ..
   const now = () => t.now;
   const px = fixturePx(label, { override, fail });
   const journal = createJournal(join(dir, "journal.jsonl"), { now });
+  // Tier B tests default to an EMPTY funded account (no open positions anywhere); tests that need exposure pass their own.
+  if (rest.tierB && !rest.existingPositionUsd) rest.existingPositionUsd = async () => ({ longUsd: 0, shortUsd: 0, accountUsd: 0 });
   const reins = createReins({ px, policyStore: createPolicyStore(policyPath), journal, now, ...rest });
   return { reins, px, journal, policyPath, dir, t, advance: (ms) => { t.now = new Date(t.now.getTime() + ms); } };
 };
