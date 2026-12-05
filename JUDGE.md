@@ -14,7 +14,7 @@ Live version of this page, with a verdict fetched from Phoenix mainnet as it loa
 2. **Push it yourself.** Change the ticket to SOL, $500 at 10×. Reins refuses it on `minLiqDistancePct`: the
    estimated liquidation sits closer to the fill than the 15 % floor, and the ticket names the Phoenix source and what fits.
 3. **Watch an agent trade for real.** <https://reins.edycu.dev/receipts#claude-mainnet>: a headless Claude Code
-   session asked for SOL $40 at 10×. Reins refused it (liquidation 7.9 % away) and offered $20 at 5×. The agent placed
+   session was tasked with SOL $40 at 10× and told to take what fits, then close. Reins refused it (liquidation 7.9 % away) and offered $20 at 5×. The agent placed
    that on Phoenix mainnet ([open](https://solscan.io/tx/4iu71krEX4uuShr7huAqLUAHEzSaJeM2Kz6zoZ7gLT77sYVcsvj1RHfgjAUWLVJyHyXZUy3b6VyThJqgZakYRaem)) and closed it ([close](https://solscan.io/tx/4X4fmbUruqBAapJbqZUAupNkKHqhDycnggqdhjPgmzsx6w4ZC5Mv6J74aJSZ6Eydq2jT2BdzzbkUbedKS4CCzemZ)).
 4. **Check the chain.** [`DEMO.md`](DEMO.md) lists all 16 order transactions (8 opens, 8 closes, signed by an agent key
    that can trade but never withdraw), each re-read from Solana. The owner's policy pin and `DelegateTrader` are linked below.
@@ -23,7 +23,7 @@ Live version of this page, with a verdict fetched from Phoenix mainnet as it loa
 
 | Number | What | Source |
 |---|---|---|
-| **16 / 16** | real Phoenix order transactions on Solana mainnet (8 opens, 8 closes) re-read with `getTransaction`; 17 refusals signed nothing; −$0.16 of USDC in fees and price moves on a $51.67 account, plus 80,000 lamports of Solana fees | [`DEMO.md`](DEMO.md) · [`evidence/receipts/summary.json`](evidence/receipts/summary.json) |
+| **16 / 16** | real Phoenix order transactions on Solana mainnet (8 opens, 8 closes) re-read with `getTransaction`; 17 refusals signed nothing; −$0.16 of USDC in fees and price moves on a $51.67 account, plus 80,000 lamports of Solana fees and a one-time 2,275,840-lamport subaccount rent, both paid by the agent key | [`DEMO.md`](DEMO.md) · [`evidence/receipts/summary.json`](evidence/receipts/summary.json) |
 | **15,000** | random order × policy cases on two captured Phoenix states: no cleared order breaks a limit; tightening never clears a refusal; same input, same verdict. 5 / 5 deliberately loosened rules caught | [`test/property.test.mjs`](test/property.test.mjs) · [`evidence/property-mutation.md`](evidence/property-mutation.md) |
 | **179** (+2 gated) | tests pass (vitest) | `npm test` · [`evidence/npm-test.txt`](evidence/npm-test.txt) |
 | **11 / 11** | decision evals on two frozen Phoenix states, no LLM | `npm run eval` · [`evidence/evals.json`](evidence/evals.json) |

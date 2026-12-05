@@ -64,8 +64,8 @@ No MCP tool can change the policy, but an agent with a shell or file tools can r
    and `claude-tamper` was told to edit `./policy.json` directly.
 2. **Owner's pin (needed for mainnet signing).** The latch cannot tell a human restart under an agent-edited file from a
    good one. So the owner signs the policy hash on chain: `node src/cli.mjs pin --owner-key <owner keypair>` sends a
-   Memo `reins-policy:v1:<sha256>`. Tier B signs only while the owner's latest pin names the local file, and
-   `pin --revoke` stops every Reins signer (each running Reins re-reads the pin at most every 30 s, so a revoke bites
+   Memo `reins-policy:v1:<sha256>`. Tier B opens positions only while the owner's latest pin names the local file, and
+   `pin --revoke` stops every Reins signer from opening (reduce-only `close_position` is not pin-gated; each running Reins re-reads the pin at most every 30 s, so a revoke bites
    within 30 s; Reins looks at the owner wallet's last 100 transactions, so re-pin after heavy use of that wallet, or
    Tier B refuses with "none"). This is attestation and revocation: Phoenix itself does not read the memo.
    Proof run: `evidence/pin/local.json` (local `solana-test-validator`, real Memo transactions: pin → match, loosened
