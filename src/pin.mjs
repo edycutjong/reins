@@ -72,7 +72,10 @@ export const readLatestPin = async ({ rpc, owner, limit = 100 }) => {
     const m = parsePinMemo(s.memo);
     if (!m) continue;
     const tx = await rpc.getTransaction(s.signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0, encoding: "json" }).send();
-    const msg = tx?.transaction?.message;
+    // A memo we cannot read back must not be skipped: skipping it could fall through to an OLDER pin and miss a
+    // newer revoke. No transaction → throw → status "unreadable" → no mainnet signing.
+    if (!tx?.transaction?.message) throw new Error(`getTransaction returned nothing for ${s.signature}; the owner's latest pin cannot be verified`);
+    const msg = tx.transaction.message;
     const signers = (msg?.accountKeys ?? []).slice(0, msg?.header?.numRequiredSignatures ?? 0).map(String);
     if (!signers.includes(String(owner))) continue;
     return { ...m, signature: String(s.signature), slot: Number(s.slot), blockTime: s.blockTime == null ? null : Number(s.blockTime) };

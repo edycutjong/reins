@@ -44,6 +44,14 @@ describe("reading the owner's latest pin", () => {
     const p = await readLatestPin({ rpc, owner: OWNER });
     expect(p).toMatchObject({ hash: H("d"), signature: "s3", slot: 10, revoked: false });
   });
+  it("a newer memo whose transaction cannot be read is never skipped (no fall-through to an older match)", async () => {
+    const rpc = {
+      getSignaturesForAddress: () => call([{ signature: "new", slot: 9, memo: `[22] ${REVOKE}`, err: null }, { signature: "old", slot: 1, memo: `[81] reins-policy:v1:${H("a")}`, err: null }]),
+      getTransaction: (sig) => call(sig === "new" ? null : { transaction: { message: { header: { numRequiredSignatures: 1 }, accountKeys: [OWNER] } } }),
+    };
+    await expect(readLatestPin({ rpc, owner: OWNER })).rejects.toThrow(/cannot be verified/);
+    expect((await createPinCheck({ owner: OWNER, network: "mainnet", rpc })(H("a"))).status).toBe("unreadable");
+  });
   it("status: match / mismatch / revoked / none", () => {
     expect(pinStatus({ hash: H("a") }, H("a"))).toBe("match");
     expect(pinStatus({ hash: H("a") }, H("b"))).toBe("mismatch");

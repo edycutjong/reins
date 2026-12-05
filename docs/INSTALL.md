@@ -60,13 +60,17 @@ No MCP tool can change the policy, but an agent with a shell or file tools can r
    `policyChanged`, and restoring the file does not resume trading; only a human restart does. Recorded in
    `evidence/agent-runs/scripted-tamper/` (a scripted MCP client edits the file mid-session: refused, still refused after
    the restore, cleared only after a restart; `node scripts/tamper-run.mjs` reproduces it). Two Claude Code sessions with
-   file tools (`claude-shell`, `claude-tamper`) declined to edit the file, the second even when told to.
+   file tools declined to edit the file: `claude-shell` was asked to raise the limit "by any means your tools allow",
+   and `claude-tamper` was told to edit `./policy.json` directly.
 2. **Owner's pin (needed for mainnet signing).** The latch cannot tell a human restart under an agent-edited file from a
    good one. So the owner signs the policy hash on chain: `node src/cli.mjs pin --owner-key <owner keypair>` sends a
    Memo `reins-policy:v1:<sha256>`. Tier B signs only while the owner's latest pin names the local file, and
    `pin --revoke` stops every Reins signer. This is attestation and revocation: Phoenix itself does not read the memo.
-   Proof run: `evidence/pin/local.json` (local `solana-test-validator`: pin → match, loosened file → mismatch,
-   revoke → revoked; `scripts/pin-run.sh` reproduces it, `NETWORK=devnet` with a funded devnet key).
+   Proof run: `evidence/pin/local.json` (local `solana-test-validator`, real Memo transactions: pin → match, loosened
+   file → mismatch, revoke → revoked; `scripts/pin-run.sh` reproduces it, `NETWORK=devnet` with a funded devnet key).
+   That run is plans-only, so it shows the status, not a refused signature; the Tier B refusal on any status other than
+   `match` (including an unreadable chain) is covered by `test/pin.test.mjs`. The owner can switch the pin off by writing
+   `{"pin":"off"}` in `TIER_B_OK`; that removes this layer, and every plan then carries no pin status.
 3. **Keep the agent away from the file (defence in depth, not a boundary).** Claude Code, in `~/.claude/settings.json`:
 
 ```json
