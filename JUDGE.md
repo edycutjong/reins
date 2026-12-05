@@ -7,6 +7,10 @@ is signed.
 
 Live version of this page, with a verdict fetched from Phoenix mainnet as it loads: **<https://reins.edycu.dev/judge>**
 
+<a href="https://reins.edycu.dev"><img src="docs/broll/refusal.gif" alt="Live page: a TSLA $250 at 5x ticket is stamped REFUSED · MARKET CLOSED from Phoenix's calendar; What fits offers SOL; re-planned, the SOL ticket is CLEARED with a plan id" width="100%"></a>
+
+*The live page on Saturday 5 Dec 2026, 12:45 and 12:51 UTC (built from screenshots of the page's own elements; [sources](evidence/video/broll/README.md)). The same guard with real money, from the refusal to the transaction on Solscan: [the mainnet loop](docs/broll/mainnet.gif), and both signatures on the [receipts page](https://reins.edycu.dev/receipts#claude-mainnet).*
+
 ## The 30-second path (no wallet, no key, nothing to install)
 
 1. **See a live refusal.** <https://reins.edycu.dev>: the first ticket is checked against current Phoenix data. On a

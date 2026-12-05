@@ -1,0 +1,51 @@
+{
+ "what": "Live page states on https://reins.edycu.dev captured for the README b-roll loops and the X clip (puppeteer, 1440×900 @3×, prefers-reduced-motion so every state is settled). Each clip layer is a screenshot of the page's own element in that state. Text below is the page's own text at capture time.",
+ "states": [
+  {
+   "name": "hero",
+   "capturedAt": "2026-12-05T12:45:55.126Z",
+   "used_in": [
+    "refusal.gif",
+    "X clip shots 1–3"
+   ],
+   "ticket": {
+    "symbol": "TSLA",
+    "side": "BUY",
+    "notionalUsd": "250",
+    "leverage": "5",
+    "meta": "Phoenix data read 2 s ago · Sat 5 Dec 2026 12:45 UTC"
+   },
+   "tierBadge": "Live Phoenix data · Solana mainnet · no wallet",
+   "stamp": "REFUSED · MARKET CLOSED",
+   "reason": "The US stock market is shut; Phoenix is pricing TSLA internally until Mon 7 Dec 01:00 UTC. Your policy blocks trading it then.\n\nnext-market-calendar-transition.utcNextTransition = 2026-12-07T01:00:00Z",
+   "whatFits": "WHAT FITS\nYOUR BET\n\nTSLA BUY $250 at 5×, the same ticket, after Phoenix reopens it, Mon 7 Dec 01:00 UTC. Reins does not queue orders: plan it again then and every rule runs on fresh data.\n\nDIFFERENT ASSET · YOUR CALL\n\nA different asset is a different bet. Both markets checked (of 114 active) take this ticket under your rules right now, Phoenix data read Sat 5 Dec 2026 12:45 UTC.\n\nSYMBOL\nSOL\nSIDE\nBUY\nSIZE\n$250\nLEV\n5×\nRe-plan with this\n\nsame ticket · liquidation ≈ 18.36 % away (estimate) · slippage ≈ 0.9 bps (estimated from Phoenix's visible book)\n\nSYMBOL\nBTC\nSIDE\nBUY\nSIZE\n$250\nLEV\n5×\nRe-plan with this\n\nsame ticket · liquidation ≈ 19.24 % away (estimate) · slippage ≈ 1.74 bps (estimated from Phoenix's visible book)",
+   "why": "REFUSED\n·\nmarketClosed\n\nTSLA's Phoenix calendar (us_equities_extended) says currentState=afterHours (session INTERNAL: the external market is shut and Phoenix is pricing it internally) until 2026-12-07T01:00:00Z (then open)\n\n/v1/market/TSLA/next-market-calendar-transition · currentState = afterHours · limit open\nPASS\n·\nminLiqDistancePct\n\nliquidation 17.93 % away (floor 15 %)\n\nestimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account\nPASS\n·\nmaxLeverage\n\n5× (your cap 10×, Phoenix tier 20×)\n\n/v1/view/exchange/market/TSLA · leverageTiers\nPASS\n·\nfundingAgainst\n\nfunding -4.3 %/yr, shorts pay longs (limit 50 %/yr against you)\n\n/v1/funding/TSLA/rates · rates[-1].fundingRatePercentage",
+   "skeleton": "Checking Phoenix… (the static HTML ships this stamp, class \"stamp skeleton\", until Phoenix answers; captured from the same page)"
+  },
+  {
+   "name": "replan",
+   "capturedAt": "2026-12-05T12:51:53.077Z",
+   "used_in": [
+    "refusal.gif (Re-plan → CLEARED)",
+    "X clip shot 3"
+   ],
+   "action": "clicked the first \"Re-plan with this\" (SOL) under DIFFERENT ASSET · YOUR CALL on the hero ticket",
+   "ticket": {
+    "symbol": "SOL",
+    "side": "BUY",
+    "notionalUsd": "250",
+    "leverage": "5",
+    "meta": "Phoenix data read 1 s ago · Sat 5 Dec 2026 12:51 UTC"
+   },
+   "stamp": "CLEARED",
+   "reason": "Every rule passed on live Phoenix data. A plan id was issued (b09db029…, valid 60 s); a real agent would now call place_order, which re-checks against fresh data first."
+  },
+  {
+   "name": "recorded-agent-slip",
+   "used_in": [
+    "X clip shot 4"
+   ],
+   "source": "static HTML of the first screen (public/index.html, section.agentline); full session: evidence/agent-runs/claude-bypass/"
+  }
+ ]
+}

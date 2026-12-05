@@ -1,0 +1,30 @@
+{
+ "what": "The open order of the claude-mainnet session on Solscan, mobile layout (560 px wide, @3×). The b-roll shows the crop from \"Summary\" to \"Signer\"; this is that region's text as Solscan rendered it. The page's ad slot, cookie bar and SOL price ticker are outside the crop.",
+ "url": "https://solscan.io/tx/4iu71krEX4uuShr7huAqLUAHEzSaJeM2Kz6zoZ7gLT77sYVcsvj1RHfgjAUWLVJyHyXZUy3b6VyThJqgZakYRaem",
+ "capturedAt": "2026-12-05T12:52:26.876Z",
+ "region_text": [
+  "Summary",
+  "AI Explanation",
+  "Place long",
+  "$19.63",
+  "SOL",
+  "on",
+  "Phoenix Eternal",
+  "EtrnLzgbS7nMMy5fbD42kXiUzGg8XQzJ972Xtk1cjWih",
+  "(",
+  "$19.63",
+  ")",
+  "Signature",
+  "Inspect Tx",
+  "4iu71krEX4uuShr7huAqLUAHEzSaJeM2Kz6zoZ7gLT77sYVcsvj1RHfgjAUWLVJyHyXZUy3b6VyThJqgZakYRaem",
+  "Block",
+  "477710931",
+  "Timestamp",
+  "08:32:58 Dec 05, 2026 (UTC)",
+  "Result",
+  "SUCCESS",
+  "Signer",
+  "8ziiBJn7gRQNdjGMxCgdkbi1F9mwntYorxxpTb6MZoxe"
+ ],
+ "note": "\"$19.63\" is Solscan's own USD value for this order. The agent asked for $20 at 5× (Reins: same margin, lower leverage); the fill and both signatures are in DEMO.md and evidence/agent-runs/claude-mainnet/."
+}

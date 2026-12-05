@@ -1,0 +1,50 @@
+{
+ "what": "Exact on-screen text of the mainnet card in docs/broll/mainnet.gif and the X clip. It is not a screenshot: the claude-mainnet session's own calls and answers, abridged, re-set in a card styled with the live page's recorded-session CSS (.agentline in public/style.css). Each line names its source.",
+ "heading": "Recorded session: a real order on Solana mainnet",
+ "rows": [
+  {
+   "who": "agent",
+   "call": "plan_order",
+   "text": "SOL long $40 at 10×",
+   "source": "public/sessions/claude-mainnet.txt: the agent's first plan_order (SOL long, $40 notional, 10× leverage)"
+  },
+  {
+   "who": "Reins",
+   "stamp": "Refused · liquidation too close",
+   "text": "7.9 % from the fill, your floor is 15 % · fits: $20 at 5×",
+   "source": "public/sessions/claude-mainnet.txt: violation minLiqDistancePct, value 7.9, limit 15; fits notionalUsd 20, leverage 5"
+  },
+  {
+   "who": "agent",
+   "call": "plan_order",
+   "text": "SOL long $20 at 5×",
+   "source": "public/sessions/claude-mainnet.txt: the agent's second plan_order"
+  },
+  {
+   "who": "Reins",
+   "stamp": "Cleared",
+   "text": "plan cc713843…",
+   "source": "public/sessions/claude-mainnet.txt: plan_id cc713843-f886-4952-ace9-9b47754aa26f"
+  },
+  {
+   "who": "agent",
+   "call": "place_order",
+   "text": "cc713843…",
+   "source": "public/sessions/claude-mainnet.txt: place_order with that plan_id"
+  },
+  {
+   "who": "Reins",
+   "stamp": "Placed",
+   "text": "4iu71krE…Raem · slot 477710931",
+   "source": "DEMO.md row 8 (agent): signature 4iu71krEX4uuShr7huAqLUAHEzSaJeM2Kz6zoZ7gLT77sYVcsvj1RHfgjAUWLVJyHyXZUy3b6VyThJqgZakYRaem, slot 477710931"
+  }
+ ],
+ "caption": "Claude Code (claude-opus-5-5), headless, only Reins MCP tools allowed · real USDC · Sat 5 Dec 2026 08:32 UTC · a 34.1 s session, abridged, sped up",
+ "caption_sources": {
+  "claude-opus-5-5, headless": "evidence/agent-runs/claude-mainnet/transcript.md (model; claude -p)",
+  "only Reins MCP tools allowed": "scripts/agent-run.sh (--allowedTools \"mcp__reins__*\")",
+  "Sat 5 Dec 2026 08:32 UTC": "evidence/agent-runs/claude-mainnet/journal.jsonl, first entry 2026-12-05T08:32:46.125Z (5 Dec 2026 is a Saturday)",
+  "34.1 s": "evidence/agent-runs/claude-mainnet/transcript.md (6 turns, 34.1 s)"
+ },
+ "abridged": "The card shows the session's two plan_order calls, its place_order and Reins' answers. It leaves out the rest of the session, including the close_position that closed the position (DEMO.md row 8, close 4X4fmbUr…). In the loop the session runs sped up."
+}
