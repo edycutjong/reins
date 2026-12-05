@@ -81,32 +81,32 @@ export const createServer = ({ reins, px, client = process.env.REINS_CLIENT ?? "
     return r.verdict === "refused" || r.verdict === "send_failed" ? fail(r) : text(r);
   }));
 
-  const tierBOnly = (name) => guard(name, async () => {
-    const t = reins.tierB();
-    if (!t.enabled) return fail({ verdict: "refused", refused_by: "reins", violations: [{ rule: "tierBNotEnabled", detail: `${name} acts on a funded Phoenix account; ${t.reason}` }] });
-    return fail({ verdict: "refused", refused_by: "reins", violations: [{ rule: "notVerifiedYet", detail: `${name} is not enabled until its Phoenix builder path is verified on the funded account; close or cancel on phoenix.trade meanwhile` }] });
-  });
-
   server.registerTool("close_position", {
-    title: "Close one market's isolated position (Tier B)",
-    description: "NOT ENABLED YET: will be a reduce-only close of the Reins subaccount's position in one market (never blocked by policy). Today it always refuses — tierBNotEnabled without the user's Tier B files, notVerifiedYet with them — so close on phoenix.trade.",
+    title: "Close one market's isolated position (Tier B, reduce-only)",
+    description: "Reduce-only market close of the account's position in one market, from its isolated subaccount. Never blocked by the policy (it only reduces risk). Needs the user's Tier B files (tierBNotEnabled without them). Reads the position from Phoenix's trader state, has Phoenix build a reduce-only order (the close of a long refuses to sell more than 1 % under the mark), checks every instruction's program and signer, signs, sends, re-reads the transaction, then re-reads the account. No position → nothing-to-close (nothing sent).",
     inputSchema: { symbol: z.string().regex(/^[A-Za-z0-9]{1,16}$/) },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
-  }, tierBOnly("close_position"));
+  }, guard("close_position", async ({ symbol }) => {
+    const r = await reins.close({ symbol }, { client });
+    return r.verdict === "refused" || r.verdict === "send_failed" ? fail(r) : text(r);
+  }));
 
   server.registerTool("cancel_all", {
-    title: "Cancel open orders and conditionals (Tier B)",
-    description: "NOT ENABLED YET: will cancel the Reins subaccount's open and conditional orders (never blocked by policy). Today it always refuses — tierBNotEnabled without the user's Tier B files, notVerifiedYet with them. Reins' own orders are immediate market orders and never rest.",
+    title: "Check for resting orders (Tier B)",
+    description: "Reins' own orders are immediate market orders and never rest, so there is nothing of Reins' to cancel. This reads the account (Phoenix trader state): nothing resting → nothing-to-cancel; anything resting was placed outside Reins → refused with the count (cancel it on phoenix.trade). Sends no transaction. Needs the user's Tier B files.",
     inputSchema: { symbol: z.string().regex(/^[A-Za-z0-9]{1,16}$/).optional() },
-    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
-  }, tierBOnly("cancel_all"));
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  }, guard("cancel_all", async () => {
+    const r = await reins.cancelAll({ client });
+    return r.verdict === "refused" ? fail(r) : text(r);
+  }));
 
   server.registerTool("journal", {
     title: "Read the journal",
     description: "The append-only journal of every plan, refusal (by the policy, by Reins, by the exchange) and placement, newest last, with the Phoenix sources each verdict used.",
     inputSchema: {
       limit: z.number().int().min(1).max(200).optional().describe("how many recent rows (default 20)"),
-      kind: z.enum(["plan", "refusal", "place", "receipt", "exchange_error"]).optional(),
+      kind: z.enum(["plan", "refusal", "place", "close", "receipt", "exchange_error"]).optional(),
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, guard("journal", async ({ limit = 20, kind }) => {

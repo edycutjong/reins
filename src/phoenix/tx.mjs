@@ -34,7 +34,9 @@ const toKit = (ix, signer) => ({
 
 // Request body for POST /v1/ix/place-isolated-market-order-enhanced. The slippage bound rides in maxPriceInTicks
 // for buys (the request schema has no min-price field; documented in docs/PHOENIX_FEEDBACK.md).
-export const buildOrderRequest = ({ facts, order, a, policy, authority, positionAuthority = null, pdaIndex = 0 }) => {
+// feePayer = the key Reins signs with: without it Phoenix makes the OWNER the payer of the isolated subaccount's
+// registration (measured 2026-12-05: the builder then asks for the owner's signature, which Reins never holds).
+export const buildOrderRequest = ({ facts, order, a, policy, authority, positionAuthority = null, pdaIndex = 0, feePayer = null }) => {
   const body = {
     authority,
     symbol: facts.symbol,
@@ -45,10 +47,24 @@ export const buildOrderRequest = ({ facts, order, a, policy, authority, position
     pdaIndex,
   };
   if (positionAuthority) body.positionAuthority = positionAuthority;
+  if (feePayer) body.feePayer = feePayer;
   if (order.side === "long") {
     const limit = facts.markPriceUsd * (1 + policy.maxSlippageBps / 1e4);
     body.maxPriceInTicks = Number(priceUsdToTicksWithMarketParams(limit, { tickSize: facts.restMarket.tickSize, baseLotsDecimals: facts.baseLotsDecimals }));
   }
+  return body;
+};
+
+// Reduce-only market close of one isolated position (same Phoenix route, isReduceOnly). The price bound for the close
+// of a long rides in minQuoteLotsToFill (proceeds floor, USDC quote lots); for a short, in maxPriceInTicks.
+export const buildCloseRequest = ({ facts, lots, boundBps, authority, positionAuthority = null, pdaIndex = 0, feePayer = null }) => {
+  const size = Math.abs(lots);
+  const body = { authority, symbol: facts.symbol, side: lots > 0 ? "ask" : "bid", numBaseLots: size, isReduceOnly: true, allowCrossAndIsolatedForAsset: !facts.isolatedOnly, pdaIndex };
+  if (positionAuthority) body.positionAuthority = positionAuthority;
+  if (feePayer) body.feePayer = feePayer;
+  const units = size / 10 ** facts.baseLotsDecimals;
+  if (lots > 0) body.minQuoteLotsToFill = Math.floor(units * facts.markPriceUsd * (1 - boundBps / 1e4) * QUOTE_LOTS_PER_USD);
+  else body.maxPriceInTicks = Number(priceUsdToTicksWithMarketParams(facts.markPriceUsd * (1 + boundBps / 1e4), { tickSize: facts.restMarket.tickSize, baseLotsDecimals: facts.baseLotsDecimals }));
   return body;
 };
 
@@ -63,12 +79,22 @@ export const createExecutor = ({ px, rpc, signer, owner = null, pdaIndex = 0, sl
     address: signer.address,
     // Phoenix's own estimate for the exact order (Tier B liquidation source) + the unsigned instructions.
     build: async ({ facts, order, a, policy }) => {
-      const req = buildOrderRequest({ facts, order, a, policy, authority, positionAuthority, pdaIndex });
+      const req = buildOrderRequest({ facts, order, a, policy, authority, positionAuthority, pdaIndex, feePayer: signer.address });
       const r = await px.buildIsolatedMarketOrderEnhanced(req);
       const instructions = r.body.instructions ?? [];
       for (const ix of instructions) toKitInstruction(ix, signer); // validate programs + signers BEFORE anything is journaled as sendable
       return { request: req, instructions, programs: [...new Set(instructions.map((i) => i.programId))], estimatedLiquidationPriceUsd: r.body.estimatedLiquidationPriceUsd ?? null, fetchedAt: r.fetchedAt };
     },
+    // Reduce-only close of the position this account holds in facts.symbol (lots signed: > 0 long).
+    buildClose: async ({ facts, lots, boundBps }) => {
+      const req = buildCloseRequest({ facts, lots, boundBps, authority, positionAuthority, pdaIndex, feePayer: signer.address });
+      const r = await px.buildIsolatedMarketOrderEnhanced(req);
+      const instructions = r.body.instructions ?? [];
+      for (const ix of instructions) toKitInstruction(ix, signer);
+      return { request: req, instructions, programs: [...new Set(instructions.map((i) => i.programId))], fetchedAt: r.fetchedAt };
+    },
+    authority,
+    pdaIndex,
     send: async (instructions) => {
       const { value: blockhash } = await rpc.getLatestBlockhash({ commitment: "confirmed" }).send();
       const msg = pipe(

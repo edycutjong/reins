@@ -36,7 +36,9 @@ export const sizeFits = (order, evalOrder, rules = []) => {
   const clears = (o) => evalOrder(o).violations.length === 0;
   const margin = order.notionalUsd / order.leverage;
   // A: keep the margin, lower the leverage (notional = margin × L).
-  const lMax = maxPassing(0.1, order.leverage, (l) => clears({ ...order, leverage: l, notionalUsd: margin * l }));
+  // Search from 1x when the order is above it: at 0.1x a small ticket is under one lot and "fails" for that reason
+  // alone (measured on Tier B: SOL $40 @10x -> $0.40 at 0.1x, under SOL's lot), which hid the real fit ($20 @5x).
+  const lMax = maxPassing(order.leverage > 1 ? 1 : 0.1, order.leverage, (l) => clears({ ...order, leverage: l, notionalUsd: margin * l }));
   if (lMax != null) {
     let l = humanLev(lMax + 1e-9);
     while (l > 0 && !clears({ ...order, leverage: l, notionalUsd: round2(margin * l) })) l = humanLev(l - (l >= 2 ? 1 : 0.1));

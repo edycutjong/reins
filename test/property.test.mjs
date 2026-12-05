@@ -47,7 +47,7 @@ const check = (o, p) => {
   return { f, pol, ord, a, vs: evaluate({ facts: f, order: ord, a, policy: pol, now, ordersToday: o.ordersToday }) };
 };
 
-describe(`property-based (${RUNS} runs per property, seed ${SEED})`, () => {
+describe(`property-based (${RUNS} runs per property, seed ${SEED})`, { timeout: 60_000 }, () => { // 5,000 runs each: slow CI runners need more than the 5 s default
   it("a cleared order never breaks a numeric limit", () => {
     let cleared = 0;
     fc.assert(fc.property(order, policy, (o, p) => {

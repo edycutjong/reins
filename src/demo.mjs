@@ -15,6 +15,13 @@ const fitsText = (f) => {
   return [same, alt].filter(Boolean).join("; ") || (f.reason ? `none: ${f.reason}` : "–");
 };
 
+// Post-fill liquidation line for an open's receipt: Phoenix's trader state, Hawkeye, the builder, the local engine.
+const liqText = (r) => {
+  const pf = r.postFill;
+  if (!pf || pf.status !== "verified") return pf ? ` · post-fill check: ${pf.status}` : "";
+  return ` · liq: Phoenix ${money(pf.phoenixStateLiqUsd)} (${pf.phoenixStateDistancePct} %), Hawkeye ${money(pf.hawkeye?.liquidationPriceUsd)}, builder ${r.builderLiqUsd == null ? "none" : money(r.builderLiqUsd)}, local ${money(pf.localLiqUsd)}${pf.breach ? " · BELOW FLOOR" : ""}`;
+};
+
 export const renderDemo = (rows, { title = "Reins — journal excerpt" } = {}) => {
   const tiers = [...new Set(rows.map((r) => r.tier).filter(Boolean))];
   const lines = [
@@ -27,13 +34,15 @@ export const renderDemo = (rows, { title = "Reins — journal excerpt" } = {}) =
     "|---|---|---|---|---|---|---|---|",
   ];
   for (const r of rows) {
-    const order = r.symbol ? `${r.symbol} ${r.side ?? ""} ${money(r.notionalUsd)} @${r.leverage ?? "–"}×` : "–";
+    const isClose = r.kind === "close" || r.action === "close";
+    const order = !r.symbol ? "–" : isClose ? `${r.symbol} close (reduce-only)` : `${r.symbol} ${r.side ?? ""} ${money(r.notionalUsd)} @${r.leverage ?? "–"}×`;
     const rules = (r.violations ?? []).map((v) => v.rule).join(", ") || "–";
     let last = "–";
     if (r.kind === "refusal") last = fitsText(r.fits);
     else if (r.kind === "plan") last = `plan_id ${String(r.plan_id).slice(0, 8)}…, liquidation ${r.liq?.distancePct ?? "–"} % away (${r.liq?.hypothetical ? "hypothetical account" : r.liq?.source ?? "–"})`;
     else if (r.kind === "place") last = r.status ?? (r.sent === "unknown" ? "sending…" : "–");
-    else if (linkable(r)) last = `[\`${r.signature.slice(0, 10)}…\`](${solscan(r.signature)}) slot ${r.slot ?? "–"} · ${r.txStatus}`;
+    else if (r.kind === "close") last = r.verdict === "nothing-to-close" ? "nothing to close (no position)" : r.sent === "unknown" ? "sending…" : "–";
+    else if (linkable(r)) last = `[\`${r.signature.slice(0, 10)}…\`](${solscan(r.signature)}) slot ${r.slot ?? "–"} · ${r.txStatus}${liqText(r)}`;
     else if (SIG.test(r.signature ?? "")) last = `\`${r.signature.slice(0, 10)}…\` ${r.txStatus ?? "submitted"}, not confirmed (no link until verify-receipts finds it)`;
     else if (r.kind === "exchange_error") last = r.error ?? "–";
     lines.push(`| ${r.n} | ${cell(r.ts?.replace("T", " ").slice(0, 19))} | ${cell(r.kind)} | ${cell(r.client)} | ${cell(order)} | ${cell(r.verdict ?? r.txStatus)} | ${cell(rules)} | ${cell(last)} |`);

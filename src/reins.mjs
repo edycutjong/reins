@@ -64,6 +64,12 @@ export const buildReins = ({ mode = "mcp", policy, journal, px = createPhoenixRe
     const owner = process.env.REINS_PIN_OWNER;
     return owner ? checker(owner, ["mainnet", "local"].includes(process.env.REINS_PIN_NETWORK) ? process.env.REINS_PIN_NETWORK : "devnet") : null;
   };
-  const reins = createReins({ px, policyStore: store, journal: journal ?? (mode === "page" ? memoryJournal() : createJournal()), tierB, executor: mode === "page" ? null : tierBExecutor(px), existingPositionUsd, pinFor });
+  // Tier B account reads for close_position, cancel_all and the post-fill liquidation check (I6). Page: none.
+  const rpcUrl = process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com";
+  const tierBReads = mode === "page" ? null : {
+    state: async (authority) => (await import("./phoenix/postfill.mjs")).readState(px, authority),
+    hawkeye: async (o) => (await import("./phoenix/postfill.mjs")).hawkeyeLiquidation({ rpcUrl, ...o }),
+  };
+  const reins = createReins({ px, tierBReads, policyStore: store, journal: journal ?? (mode === "page" ? memoryJournal() : createJournal()), tierB, executor: mode === "page" ? null : tierBExecutor(px), existingPositionUsd, pinFor });
   return { reins, px, note };
 };
