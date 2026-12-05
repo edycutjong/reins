@@ -98,11 +98,20 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: tierc }
+      # Phoenix's mainnet program binaries, fetched once by the Rise test SDK and reused across runs
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/phoenix-bpf
+          key: phoenix-mainnet-bpf-${{ hashFiles('tierc/Cargo.lock') }}
       - name: cargo test (downloads Phoenix's mainnet program binaries over RPC; local simulation, nothing touches mainnet)
         run: cargo test --locked -- --nocapture --test-threads=1
         env:
           PHOENIX_MAINNET_BPF_PROGRAMS: "1"
           RISE_SDK_LOCALNET_REQUIRE_PROGRAMS: "1"
+          PHOENIX_MAINNET_BPF_PROGRAM_CACHE_DIR: ${{ runner.temp }}/phoenix-bpf
+          # phoenix-rise-litesvm-test 0.17 skips the mainnet BPF fetch whenever CI=true (programs.rs,
+          # mainnet_bpf_programs_enabled); the fetch is the point of this stage, so CI is unset for this step only
+          CI: "false"
 
   # ── STAGE 4 · End-to-end on real data ───────────────────────────────────────────
   e2e:

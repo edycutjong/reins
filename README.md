@@ -133,7 +133,7 @@ What the live probes found (read-only, mainnet, [`evidence/phoenix-probes/`](evi
 
 - Phoenix lists 115 active markets: 56 crypto, 52 equities, 4 commodities, 3 untagged ([`evidence/markets-census.json`](evidence/markets-census.json)).
 - In the 7 days to 2026-12-04, 55 of 115 markets had at least one hour of funding at or above 100 %/yr ([`evidence/funding-7d.json`](evidence/funding-7d.json)).
-- Nine friction points (vocabulary, units, error shapes, rate limits) are logged in [`docs/PHOENIX_FEEDBACK.md`](docs/PHOENIX_FEEDBACK.md), each with an evidence file or fixture.
+- Ten friction points (vocabulary, units, error shapes, rate limits, the Rise test SDK in CI) are logged in [`docs/PHOENIX_FEEDBACK.md`](docs/PHOENIX_FEEDBACK.md), each with an evidence file or fixture.
 
 ## ⛓️ Live Deployment
 
