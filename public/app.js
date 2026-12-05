@@ -112,7 +112,7 @@ function fitOption(o) {
     <div class="f${chg("notionalUsd")}"><small>Size</small><span class="mono">${usd(o.notionalUsd)}</span></div>
     <div class="f${chg("leverage")}"><small>Lev</small><span class="mono">${num(o.leverage, 2)}×</span></div>
     <button type="button" class="replan">Re-plan with this</button>
-    <p class="meta mono">${esc(o.strategy)} · liquidation ≈ ${num(o.check?.liqDistancePct)} % away (estimate) · slippage ≈ ${num(o.check?.slippageBps)} bps (estimated from Phoenix's visible book)</p></div>`;
+    <p class="meta mono">${esc(o.differentAsset ? o.strategy.replace(/^different asset, /, "") : o.strategy)} · liquidation ≈ ${num(o.check?.liqDistancePct)} % away (estimate) · slippage ≈ ${num(o.check?.slippageBps)} bps (estimated from Phoenix's visible book)</p></div>`;
 }
 function sameBetHtml(b) {
   const what = `${esc(b.symbol)} ${b.side === "long" ? "BUY" : "SELL"} ${usd(b.notionalUsd)} at ${num(b.leverage, 2)}×`;
