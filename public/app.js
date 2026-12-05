@@ -21,7 +21,16 @@ let override = {};
 let presetPolicy = null;
 let seq = 0, timer = 0, lastResult = null;
 
-const setBusy = (b) => { $("hero-btn").disabled = b; $("ticket").setAttribute("aria-busy", String(b)); };
+let busy = false;
+const setBusy = (b) => { busy = b; $("hero-btn").setAttribute("aria-disabled", String(b)); $("ticket").setAttribute("aria-busy", String(b)); };
+
+// Nothing from a previous verdict may stay on screen while a new one is pending or has failed ("never a cached verdict").
+function clearVerdict() {
+  $("reason").innerHTML = ""; $("why").innerHTML = ""; $("sources").innerHTML = ""; $("counter").hidden = true; $("counter-body").innerHTML = "";
+  $("tierline").textContent = ""; delete $("tierline").dataset.at; $("age").textContent = ""; $("announce").textContent = "";
+  setBadge("Reading Phoenix…", false);
+}
+function setBadge(text, warn) { const b = $("tier-badge"); b.textContent = text; b.classList.toggle("warn", warn); }
 
 function readOrder() {
   order = { symbol: $("symbol").value, side: $("side-short").classList.contains("on") ? "short" : "long", notionalUsd: Number($("notional").value), leverage: Number($("leverage").value) };
@@ -43,7 +52,8 @@ function renderMargin() {
 }
 
 async function api(path, init) {
-  const r = await fetch(path, init);
+  let r;
+  try { r = await fetch(path, init); } catch { return { ok: false, status: 0, body: null }; } // offline / DNS: surfaces as no-verdict, never a stuck spinner
   let body = null;
   try { body = await r.json(); } catch { /* non-JSON error page */ }
   return { ok: r.ok, status: r.status, body };
@@ -94,14 +104,16 @@ function fitOption(o) {
     <div class="f${chg("notionalUsd")}"><small>Size</small><span class="mono">${usd(o.notionalUsd)}</span></div>
     <div class="f${chg("leverage")}"><small>Lev</small><span class="mono">${num(o.leverage, 2)}×</span></div>
     <button type="button" class="replan">Re-plan with this</button>
-    <p class="meta mono">${esc(o.strategy)} · liquidation ≈ ${num(o.check?.liqDistancePct)} % away · slippage ${num(o.check?.slippageBps)} bps · live</p></div>`;
+    <p class="meta mono">${esc(o.strategy)} · liquidation ≈ ${num(o.check?.liqDistancePct)} % away · slippage ${num(o.check?.slippageBps)} bps</p></div>`;
 }
 function renderCounter(res) {
   const box = $("counter");
   const fits = res.fits, opts = fits?.options ?? [];
   if (res.verdict !== "refused" || !fits) { box.hidden = true; return; }
   let html = "";
-  if (opts.length) html += `<span class="mini">Cleared</span><p class="why-fit">${esc(fits.note ?? "")}</p>` + opts.map(fitOption).join("");
+  const at = opts[0]?.factsFetchedAt ? ` (Phoenix data read ${utc(opts[0].factsFetchedAt)})` : "";
+  const note = fits.kind === "markets" && fits.checked ? `${fits.checked.filter((x) => x.verdict === "cleared").length} of ${fits.checked.length} other markets checked clear this ticket${at}` : (fits.note ?? "");
+  if (opts.length) html += `<span class="mini">Cleared</span><p class="why-fit">${esc(note)}</p>` + opts.map(fitOption).join("");
   else html += `<p class="why-fit">${esc(fits.note ?? "Nothing in range clears this ticket right now.")}</p>`;
   if (fits.sameMarketAt) html += `<p class="meta mono muted">${esc(fits.sameMarketAt.symbol)} itself: ${esc(fits.sameMarketAt.state)} from ${esc(when(fits.sameMarketAt.utc))}</p>`;
   $("counter-body").innerHTML = html;
@@ -113,22 +125,25 @@ function renderPolicy(pol) {
   if (!pol) return;
   presetPolicy ??= pol;
   const p = pol;
-  $("policy-text").innerHTML = `Policy${Object.keys(override).length ? " (your edits, this session)" : " (bundled preset)"}: <b class="mono">max ${p.maxLeverage}×</b> · <b class="mono">liquidation ≥ ${p.minLiqDistancePct} %</b> · <b class="mono">funding against ≤ ${p.maxAnnualisedFundingAgainstPct} %/yr</b> · <b class="mono">position ≤ ${usd(p.maxNotionalUsd)}</b> · <b class="mono">earnings window ${p.earningsWindowDays} d</b> · closed markets ${p.blockWhenMarketClosed ? "blocked" : "allowed"}`;
+  const pair = (k, v) => `<span class="pair">${k} <b class="mono">${esc(v)}</b></span>`;
+  $("policy-text").innerHTML = `<span class="pol-h">Policy (${Object.keys(override).length ? "your edits, this page view" : "bundled preset"})</span> ${pair("max leverage", p.maxLeverage + "×")}${pair("liquidation at least", p.minLiqDistancePct + " %")}${pair("funding against, at most", p.maxAnnualisedFundingAgainstPct + " %/yr")}${pair("position at most", usd(p.maxNotionalUsd))}${pair("earnings window", p.earningsWindowDays + " d")}${pair("closed markets", p.blockWhenMarketClosed ? "blocked" : "allowed")}<span class="pol-note">Edits here change this demo only. The policy your agent is held to is a file no agent tool can write.</span>`;
   const f = $("policy-drawer");
   for (const k of ["maxLeverage", "maxNotionalUsd", "minLiqDistancePct", "maxAnnualisedFundingAgainstPct", "earningsWindowDays"]) f.elements[k].value = p[k];
   f.elements.blockWhenMarketClosed.checked = p.blockWhenMarketClosed;
 }
 
+// One plain line on the ticket; the full Phoenix wording (session names, calendar ids) lives in the Why panel.
+const plain = (v, res) => (v.rule === "marketClosed" && v.utcNextTransition ? `${res.card?.symbol ?? "This market"} is closed. Phoenix says it ${v.nextMarketState === "open" ? "opens" : "changes state"} ${when(v.utcNextTransition)}.` : v.detail ?? v.rule);
 function render(res, o) {
   lastResult = res;
   const [text, cls] = stampHtml(res);
   showStamp(text, cls);
   const c = res.card;
-  $("t-meta").textContent = `${res.journalRow ? `№ ${String(res.journalRow).padStart(4, "0")} · ` : ""}${utc(c?.fetchedAt ?? new Date().toISOString())}`;
+  $("t-meta").textContent = `${res.journalRow ? `journal row ${String(res.journalRow).padStart(4, "0")} · ` : ""}${utc(c?.fetchedAt ?? new Date().toISOString())}`;
   let reason = "";
   if (res.verdict === "cleared") reason = `<p>Every rule passed on live Phoenix data. A plan id was issued (<span class="mono">${esc((res.plan_id ?? "").slice(0, 8))}…</span>, valid ${esc(res.ttlSec)} s); a real agent would now call <span class="mono">place_order</span>, which re-checks against fresh data first.</p>`;
   else if (res.verdict === "no_verdict") reason = `<p>${esc(res.note ?? "")}</p><p class="mono">${esc(res.detail ?? "")}</p>`;
-  else reason = (res.violations ?? []).map((v) => `<p>${esc(v.detail ?? v.rule)}</p>`).join("") + (res.violations?.[0]?.utcNextTransition ? `<p class="mono">next-market-calendar-transition.utcNextTransition = ${esc(res.violations[0].utcNextTransition)} (${esc(when(res.violations[0].utcNextTransition))})</p>` : "");
+  else reason = (res.violations ?? []).map((v) => `<p>${esc(plain(v, res))}</p>`).join("") + (res.violations?.[0]?.utcNextTransition ? `<p class="mono">next-market-calendar-transition.utcNextTransition = ${esc(res.violations[0].utcNextTransition)}</p>` : "");
   $("reason").innerHTML = reason;
   renderWhy(res);
   renderCounter(res);
@@ -137,17 +152,19 @@ function render(res, o) {
     const l = c.liquidation;
     $("tierline").textContent = `Tier A · live Phoenix data · hypothetical ${usd(c.marginUsd)} margin (= ${usd(c.notionalUsd)} ÷ ${num(c.leverage, 2)}×) · liquidation ${num(l.distancePct)} % away = ${l.source}`;
     $("tierline").dataset.at = c.fetchedAt;
-  } else { $("tierline").textContent = "Tier A · live Phoenix data · hypothetical account"; delete $("tierline").dataset.at; }
+  } else { $("tierline").textContent = "No Phoenix data was read for this ticket, so no verdict was issued."; delete $("tierline").dataset.at; }
   tickAge();
-  $("tier-badge").classList.toggle("warn", res.verdict === "no_verdict");
-  $("tier-badge").textContent = res.verdict === "no_verdict" ? "Phoenix unreachable" : "Live · mainnet data";
+  const unavailable = res.verdict === "no_verdict" || res.refused_by === "reins-unavailable";
+  setBadge(unavailable ? "No Phoenix data · no verdict" : "Live · mainnet data", unavailable);
+  $("announce").textContent = `${stampHtml(res)[0]}.${res.fits?.options?.length ? ` Fits: ${res.fits.options.map((o) => `${o.symbol}, ${o.notionalUsd} dollars at ${o.leverage}x`).join("; ")}.` : ""}`;
 }
 
 async function plan() {
   const mine = ++seq;
   const o = readOrder();
   renderMargin();
-  if (!(o.notionalUsd > 0) || !(o.leverage > 0)) { showStamp("Enter a size and leverage", "none"); return; }
+  if (!(o.notionalUsd > 0) || !(o.leverage > 0)) { clearVerdict(); showStamp("Enter a size and leverage", "none"); return; }
+  clearVerdict();
   showStamp("Checking Phoenix…", "skeleton");
   const r = await api("/api/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...o, ...(Object.keys(override).length ? { policy: override } : {}) }) });
   if (mine !== seq) return; // a newer edit superseded this one
@@ -175,26 +192,30 @@ function fillMarkets(list) {
 }
 
 async function hero() {
+  if (busy) return;
   setBusy(true);
+  clearVerdict();
   showStamp("Checking Phoenix…", "skeleton");
-  const r = await api("/api/hero");
-  setBusy(false);
+  let r;
+  try { r = await api("/api/hero"); } finally { setBusy(false); }
   if (!r.body?.result) { render({ verdict: "no_verdict", note: "The hero case needs live Phoenix data and Phoenix did not answer.", detail: r.body?.detail ?? `HTTP ${r.status}` }, order); return; }
   const h = r.body;
   seq++;
   writeOrder(h.order);
   render({ ...h.result, policyApplied: h.policyApplied }, h.order);
+  const at = h.result?.card?.fetchedAt ? ` Read from Phoenix at ${utc(h.result.card.fetchedAt)}.` : "";
   $("hero-hint").textContent = h.rung === 1
-    ? `Live right now: ${h.why}.`
-    : `No Phoenix market is closed right now, so this is the next refusal on the ladder (rung ${h.rung}): ${h.why}.${h.rung1Returns ? ` The market-closed case returns ${when(h.rung1Returns)}.` : ""}`;
+    ? `A real refusal, from Phoenix's own market calendar.${at}`
+    : `No Phoenix market is closed right now, so this is the next refusal on the ladder (rung ${h.rung}): ${h.why}.${h.rung1Returns ? ` The market-closed case returns ${when(h.rung1Returns)}.` : ""}${at}`;
 }
 
-// "data read N s ago": the shared hero verdict can be up to ~20 s old (CDN), a typed order is read fresh; the age is always shown
+// "data read N s ago": the shared first-screen verdict is CDN-cached (30 s + up to 120 s stale-while-revalidate); a typed order is read fresh (≤ 10 s Phoenix cache). The age is always shown, in the badge and under the ticket.
 function tickAge() {
   const el = $("age"), at = $("tierline").dataset.at;
   if (!at) { el.textContent = ""; return; }
   const s = Math.max(0, Math.round((Date.now() - new Date(at)) / 1000));
   el.textContent = `Phoenix data read ${s} s ago (${utc(at)})`;
+  if (!$("tier-badge").classList.contains("warn") && $("tier-badge").textContent.startsWith("Live")) $("tier-badge").textContent = `Live · mainnet data · read ${s} s ago${s > 90 ? " (press the button to re-read)" : ""}`;
 }
 setInterval(tickAge, 1000);
 
@@ -206,7 +227,7 @@ for (const [id, other] of [["side-long", "side-short"], ["side-short", "side-lon
   $(id).setAttribute("aria-pressed", "true"); $(other).setAttribute("aria-pressed", "false"); schedule();
 });
 $("ticket").addEventListener("submit", (e) => { e.preventDefault(); plan(); });
-$("hero-btn").addEventListener("click", hero);
+$("hero-btn").addEventListener("click", hero); // aria-disabled (not disabled) while busy keeps keyboard focus on the button
 $("counter").addEventListener("click", (e) => {
   const b = e.target.closest(".replan"); if (!b) return;
   writeOrder(JSON.parse(b.closest(".opt").dataset.o)); plan();
@@ -224,7 +245,6 @@ $("policy-reset").addEventListener("click", () => { override = {}; plan(); });
 
 // cold load: the verdict on the first screen comes from /api/hero (one call), the picker from /api/markets in parallel
 (async () => {
-  setBusy(true);
   const [m] = await Promise.all([api("/api/markets"), hero()]);
   if (m.body?.markets) fillMarkets(m.body.markets);
   if (order.symbol) writeOrder(order);

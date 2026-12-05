@@ -97,3 +97,24 @@ footer{max-width:1440px;margin:0 auto;padding:0 40px 32px;color:var(--muted);fon
  .counter.slide{animation:slide .24s ease-out}
  @keyframes slide{from{transform:translateY(24px);opacity:0}}
 }
+
+.lede{max-width:1440px;margin:0 auto;padding:18px 40px 0;font-size:18px;color:var(--ink)}
+.lede{max-width:min(1440px,100%)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.badge{font-family:var(--font-body);font-weight:600}
+.badge.warn{border-color:var(--muted);color:var(--muted)}
+.ticket h2 .meta,aside h3 .mono{font:400 13px var(--font-body);letter-spacing:0;text-transform:none;color:var(--muted)}
+button.hero{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button.hero:hover{background:var(--before);border-color:var(--before)}
+button[aria-disabled=true]{opacity:.6;cursor:progress}
+button,.seg button{min-height:44px}
+button.ghost{min-height:44px}
+summary{padding:12px 0}
+.f:focus-within{outline:2px solid var(--before);outline-offset:1px;border-color:var(--before)}
+.stamp.skeleton{opacity:1}
+.policy{flex-wrap:wrap}
+#policy-text{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;flex:1 1 320px}
+.pol-h{font-weight:600;color:var(--ink);flex-basis:100%}
+.pair b{color:var(--ink)}
+.pol-note{flex-basis:100%;font-size:14px}
+@media(max-width:639px){.lede{padding:14px 16px 0;font-size:16px}.fields .f:first-child{grid-column:1/-1}}
