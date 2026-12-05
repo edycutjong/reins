@@ -4,7 +4,7 @@
   <p><em>Limits no agent tool can change, for AI agents that trade Phoenix perps on Solana.</em></p>
   <img src="docs/readme-hero.png" alt="Reins refusing a TSLA long because Phoenix's own market calendar says the US stock market is shut" width="100%">
 
-  <p><sub>The live page on Sat 5 Dec 2026 03:23 UTC: a $250 TSLA long is refused because Phoenix says the market is closed until Mon 7 Dec 01:00 UTC. Right: a recorded agent session and the Phoenix field behind each rule. Plans only, no wallet, no account, no signature.</sub></p>
+  <p><sub>The live page on Sat 5 Dec 2026 03:23 UTC: a $250 TSLA long is refused because Phoenix says the market is closed until Mon 7 Dec 01:00 UTC. Right: a recorded agent session and the Phoenix source behind each rule (liquidation is a local estimate). Plans only, no wallet, no account, no signature.</sub></p>
 
   <br/>
 
@@ -25,7 +25,7 @@
 
 **For whoever lets an AI agent trade a Phoenix perp on their behalf.** A $1,250 SOL long at 25× on $50 of margin liquidates 2.02 % from the fill ([`evidence/liquidation-demo.json`](evidence/liquidation-demo.json): hypothetical account, Phoenix's Rise margin calculator, live mark). Phoenix is where tokenized stocks like TSLA trade next to 24/7 crypto, and 52 of its 115 markets are equities that keep market hours. Reins sits between the agent and Phoenix. Your own limits decide, and the agent has no tool to loosen them.
 
-- **A refusal in 30 seconds, nothing to install:** open **<https://reins.edycu.dev>**: the ticket on the first screen is a live refusal, with the age of its Phoenix data on the ticket. On weekends that is TSLA, because Phoenix's calendar says the US stock market is shut; on weekdays it is the next live refusal. Each Phoenix-sourced line links to its endpoint, and liquidation lines say they are local estimates.
+- **A refusal in 30 seconds, nothing to install:** open **<https://reins.edycu.dev>**: the ticket on the first screen is a live refusal on current Phoenix data, with the age of that data on the ticket (if the refusal no longer holds, or Phoenix does not answer, the page says so). On weekends that is TSLA, because Phoenix's calendar says the US stock market is shut; on weekdays it is the next live refusal. Each Phoenix-sourced line links to its endpoint, and liquidation lines say they are local estimates.
 - **What is new this week vs [`CARRIED.md`](CARRIED.md):** seven small modules (~605 lines) came from the author's earlier project (four edited since, three carried unchanged and not yet wired in); the Phoenix adapter, every Phoenix-native rule, the page, CLI, tests and receipts were written in the window. [Table below](#-whats-new-in-the-hackathon-week).
 - **No mainnet transaction exists yet.** Everything here is Tier A (live read-only Phoenix data, hypothetical account). `place_order` stops at `would-place (no funded account)`.
 - **Tests:** 160 passed, 2 gated on `REINS_LIVE=1` (`npm test`). Eleven deterministic decision evals on frozen Phoenix responses pass (11/11, [`evidence/evals.json`](evidence/evals.json)).
@@ -76,7 +76,7 @@ Reins is a two-step order guard. The agent calls `plan_order`; Reins reads live 
 
 Hackathon window: 2026-12-01 → 2026-12-08. This repository's first commit is 2026-12-05 06:03 +0700 (2026-12-04 23:03 UTC), and every commit so far is dated 2026-12-05 in +0700 (`git log`). The rules ask what was added during the hackathon, so here it is. [`CARRIED.md`](CARRIED.md) is the file-level statement, with the scrub that was applied.
 
-| Carried from [`edycutjong/dreamdex-pilot`](https://github.com/edycutjong/dreamdex-pilot/tree/9393f18) @ `9393f18` (MIT, same author) | Lines | What changed this week |
+| Carried from the author's earlier project @ `9393f18` (MIT, same author; provenance in [`CARRIED.md`](CARRIED.md)) | Lines | What changed this week |
 |---|---:|---|
 | `policy.mjs` (zod schema, fail-closed load, `evaluate()`: facts → violations) | 65 | Phoenix rules and units; market list from Phoenix |
 | `journal.mjs`, `signer-lock.mjs`, `shutdown.mjs` | 156 | `journal`: row numbering, daily-cap counting, an in-memory journal for the page. `signer-lock` and `shutdown`: carried unchanged, not yet wired in (the lock is still keyed by EVM chain id + account) |
@@ -87,7 +87,7 @@ Hackathon window: 2026-12-01 → 2026-12-08. This repository's first commit is 2
 
 About 605 of 1,592 starting source lines (~38 %) were carried; 434 of them (`policy`, `journal`, `server`, `demo`) have been edited and 171 are unchanged. The 987 venue lines (EVM client, markets, tools, trader) were **not** carried: they were rewritten for Phoenix.
 
-**New this week:** the Phoenix venue adapter (REST + Rise SDK), every Phoenix-native rule below, the same-bet re-planner (`src/fits.mjs`), the keyless page and `/api` functions, the `reins` CLI, the owner policy pin, `reins delegate`, the Tier C LiteSVM harness, the 160 tests, the agent runs and the receipts page. The dreamDEX project this pattern came from is not claimed as a result of any kind.
+**New this week:** the Phoenix venue adapter (REST + Rise SDK), every Phoenix-native rule below, the same-bet re-planner (`src/fits.mjs`), the keyless page and `/api` functions, the `reins` CLI, the owner policy pin, `reins delegate`, the Tier C LiteSVM harness, the 160 tests, the agent runs and the receipts page. The earlier project this pattern came from is not claimed as a result of any kind.
 
 ## 🏗️ Architecture & Tech Stack
 

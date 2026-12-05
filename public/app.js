@@ -74,7 +74,8 @@ function stampHtml(res) {
 function showStamp(text, cls) {
   const el = $("stamp");
   el.className = `stamp ${cls}`;
-  el.textContent = text;
+  el.innerHTML = String(text).split(" · ").map((p) => `<span class="sp">${esc(p)}</span>`).join('<span class="sep"> · </span>');
+  fitStamp();
   if (cls === "skeleton") return;
   void el.offsetWidth;
   el.classList.add("land");
@@ -83,6 +84,14 @@ function showStamp(text, cls) {
 
 // an ISO time never breaks across lines ("2026-12-" / "07T01:00:00Z"); input is already escaped
 const nowrapIso = (h) => h.replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g, (m) => `<span class="nw">${m}</span>`);
+// a stamp too wide for one line stacks its parts instead of stranding a "REFUSED ·" at a line end
+function fitStamp() {
+  const el = $("stamp"), sp = el.querySelectorAll(".sp");
+  el.classList.remove("stacked");
+  if (sp.length > 1 && sp[sp.length - 1].offsetTop > sp[0].offsetTop + 2) el.classList.add("stacked");
+}
+let fitTimer = 0;
+addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitStamp, 120); });
 function renderWhy(res) {
   const v = res.violations ?? [];
   const bad = new Set(v.map((x) => x.rule));
@@ -180,7 +189,7 @@ function render(res, o) {
   renderPolicy(res.policyApplied);
   if (c) {
     const l = c.liquidation;
-    $("tierline").textContent = `Hypothetical ${usd(c.marginUsd)} margin (= ${usd(c.notionalUsd)} ÷ ${num(c.leverage, 2)}×) · liquidation ${num(l.distancePct)} % away, ${l.source}`;
+    $("tierline").textContent = `Liquidation ${num(l.distancePct)} % from the fill: ${l.source}`;
     $("tierline").dataset.at = c.fetchedAt;
   } else { $("tierline").textContent = "No Phoenix data was read for this ticket, so no verdict was issued."; delete $("tierline").dataset.at; }
   tickAge();
@@ -241,14 +250,13 @@ async function hero() {
   writeOrder(h.order);
   render({ ...h.result, policyApplied: h.policyApplied }, h.order);
   heroButton(null);
-  const at = h.result?.card?.fetchedAt ? ` Read from Phoenix at ${utc(h.result.card.fetchedAt)}.` : "";
   const refused = h.result?.verdict === "refused";
   $("replay-btn").hidden = refused && h.rung === 1; // live market-closed refusal on screen → no need for the recording
   $("hero-hint").textContent = !refused
-    ? `This ticket cleared on the data read just now; the refusal it was chosen for no longer holds.${at}`
+    ? `This ticket cleared on the data read just now; the refusal it was chosen for no longer holds.`
     : h.rung === 1
-      ? `A real refusal, from Phoenix's own market calendar.${at}`
-      : `No Phoenix market was closed at the time of the read, so this is the next live refusal (${h.why}).${h.rung1Returns ? ` The market-closed case returns ${when(h.rung1Returns)}.` : ""}${at}`;
+      ? `A real refusal, from Phoenix's own market calendar.`
+      : `No Phoenix market was closed at the time of the read, so this is the next live refusal (${h.why}).${h.rung1Returns ? ` The market-closed case returns ${when(h.rung1Returns)}.` : ""}`;
 }
 
 // The Saturday capture, replayed through the same core (scripts/build-replay.mjs): shown only on request, always
@@ -267,7 +275,7 @@ async function replay() {
   showStamp(`Replay · ${h.result.stamp}`, "replay");
   setBadge("Replay · recorded Phoenix data", true);
   $("t-meta").textContent = `Recorded Phoenix data · ${utc(h.recordedAt)}`;
-  $("hero-hint").textContent = `Recorded ${utc(h.recordedAt)} from ${h.responses} captured Phoenix responses and run through the same rules. Not live: edit any field, or press "Show a live refusal", for a live verdict.`;
+  $("hero-hint").textContent = `Recorded ${utc(h.recordedAt)} from ${h.responses} captured Phoenix responses and run through the same rules. Not live: edit any field, or press "Show the live refusal", for a live verdict.`;
   $("replay-btn").hidden = false;
   heroButton("Show the live refusal");
   $("announce").textContent = `Replay, recorded ${utc(h.recordedAt)}: ${h.result.stamp}.`;

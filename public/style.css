@@ -50,6 +50,7 @@ nav a{color:var(--ink);text-decoration:none;padding:8px 0;border-bottom:1px soli
 nav a:hover{border-bottom-color:var(--ink)}
 .top .badge{display:inline-flex;align-items:center;gap:8px;border:0;padding:6px 0;font:500 13px/1.3 var(--font-body);color:var(--ink)}
 .top .badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink);flex:none}
+@media(min-width:640px){.top .badge{padding-left:22px;border-left:1px solid var(--rule)}}
 .top .badge.warn{color:var(--muted)}.top .badge.warn::before{background:transparent;border:1.5px solid var(--muted)}
 
 /* the desk: pitch and ticket on the left, the recorded agent and Phoenix's numbers on the right */
@@ -57,9 +58,10 @@ nav a:hover{border-bottom-color:var(--ink)}
 .pitch{grid-area:pitch;padding-bottom:22px}
 main.desk{grid-area:desk;min-width:0;padding:0;margin:0;max-width:none}
 .side{grid-area:side;min-width:0;display:flex;flex-direction:column;gap:30px}
+.side .policy{margin-top:-6px}
 h1{font:400 clamp(44px,4.5vw,66px)/.93 var(--font-display);text-transform:uppercase;letter-spacing:.008em;margin:0 0 16px;text-wrap:balance}
 h1 span{display:block}
-.lede{max-width:58ch;margin:0;font-size:clamp(16px,1.28vw,19px);line-height:1.5;text-wrap:pretty}
+.lede{max-width:31em;margin:0;font-size:clamp(16px,1.28vw,19px);line-height:1.5;text-wrap:pretty}
 
 /* the order ticket: paper on the desk, printed field boxes, the ask in carbon blue */
 .ticket{position:relative;z-index:1;background:var(--paper);padding:18px 24px 20px;box-shadow:var(--lift)}
@@ -84,11 +86,14 @@ h1 span{display:block}
 
 /* the signature: the risk clerk's stamp lands across the ticket face at −4°, double rule, uneven ink */
 /* the −4° tilt lifts the stamp's right end ~32 px at 1440: it crosses only the bottom edge of the field boxes, never a value */
-.stampwrap{position:relative;z-index:2;min-height:98px;margin:9px 0 8px;display:flex;align-items:center;pointer-events:none}
+.stampwrap{position:relative;z-index:2;min-height:96px;margin:8px 0 6px;display:flex;align-items:center;pointer-events:none}
 .stamp{display:inline-block;max-width:100%;transform:rotate(-4deg);transform-origin:30% 50%;color:var(--after);border:5px solid currentColor;border-radius:5px;
   box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 5.5px currentColor;padding:10px 24px 9px;
   font:400 clamp(28px,3.3vw,50px)/1.02 var(--font-display);letter-spacing:.055em;text-transform:uppercase;text-align:center;text-wrap:balance;
   mix-blend-mode:multiply;-webkit-mask-image:var(--ink-wear);mask-image:var(--ink-wear);-webkit-mask-size:260px 130px;mask-size:260px 130px}
+.stamp .sp{white-space:nowrap}
+.stamp.stacked .sep{display:none}
+.stamp.stacked .sp{display:block}
 .stamp.cleared{color:var(--cleared)}
 .stamp.none{color:var(--muted);-webkit-mask-image:none;mask-image:none}
 .stamp.skeleton{color:var(--muted);border-style:dashed;box-shadow:none;-webkit-mask-image:none;mask-image:none;font-size:clamp(24px,2.4vw,34px);opacity:.75}
@@ -98,7 +103,7 @@ h1 span{display:block}
 .reason p{margin:0 0 6px;max-width:62ch;text-wrap:pretty}
 .reason .mono{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .reason p.mono{max-width:none}
-.margin{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.margin{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
 .actions:has(.hint:empty):not(:has(button:not([hidden]))){display:none}
 .hint{font-size:14px;line-height:1.45;color:var(--muted);flex:1 1 260px}
@@ -113,7 +118,7 @@ button[aria-disabled=true]{opacity:.6;cursor:progress}
 button[aria-disabled=true]:hover{background:var(--ink);border-color:var(--ink)}
 
 /* the counter-ticket: a perforated carbon copy beneath the ticket, never a modal */
-.counter{z-index:0;margin:-1px 0 0 26px;padding-top:24px;background-image:radial-gradient(circle at 8px 0,var(--bg) 3.4px,transparent 3.9px);background-size:16px 9px;background-repeat:repeat-x}
+.counter{z-index:0;margin:-1px 0 0 26px;padding-top:20px;background-color:#F6F3EB;background-image:radial-gradient(circle at 9px 0,#E2DBCB 4.2px,transparent 4.8px);background-size:18px 10px;background-repeat:repeat-x}
 .counter .mini{display:inline-block;transform:rotate(-3deg);color:var(--cleared);border:3px solid currentColor;border-radius:3px;padding:6px 12px 5px;margin:2px 0 10px;
   font:400 19px/1 var(--font-display);letter-spacing:.07em;text-transform:uppercase;mix-blend-mode:multiply;-webkit-mask-image:var(--ink-wear);mask-image:var(--ink-wear);-webkit-mask-size:200px 100px;mask-size:200px 100px}
 .counter .mini.plain{transform:none;color:var(--ink);border-width:2px;-webkit-mask-image:none;mask-image:none}
@@ -125,12 +130,13 @@ button[aria-disabled=true]:hover{background:var(--ink);border-color:var(--ink)}
 .counter .opt .f .mono{display:block;color:var(--cleared);font-size:clamp(17px,1.4vw,19px);overflow-wrap:anywhere}
 .counter .opt .f.chg .mono{color:var(--before);text-decoration:underline;text-decoration-color:var(--cleared);text-underline-offset:4px}
 .counter .otherasset .opt .f .mono,.counter .otherasset .opt .f.chg .mono{color:var(--ink);text-decoration-color:var(--ink)}
+.counter .opt .f{background:#F6F3EB}
 .counter .opt .f:hover{background:var(--paper)}
 .counter .opt button{align-self:center;margin-left:12px}
 .counter .meta{grid-column:1/-1;font-size:12.5px;color:var(--muted);margin:8px 0 0}
 
 /* under the ticket: the tier line, the policy */
-.tierline{font-size:12.5px;color:var(--muted);margin:14px 0 4px}
+.tierline{font-size:12.5px;color:var(--muted);margin:4px 0 4px}
 .policy{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;font-size:15px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px;margin-top:8px}
 #policy-text{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;flex:1 1 320px}
 .pol-h{font-weight:600;color:var(--ink);flex-basis:100%}
@@ -150,7 +156,7 @@ button[aria-disabled=true]:hover{background:var(--ink);border-color:var(--ink)}
 .agentline{background:var(--paper);padding:16px 20px 14px;box-shadow:var(--lift)}
 .agentline .slip-h{font:400 17px/1.2 var(--font-display);letter-spacing:.05em;text-transform:uppercase;text-wrap:balance;margin:0 0 12px;padding-bottom:9px;border-bottom:1px dashed var(--rule)}
 .agentline .who{margin:0 0 12px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:baseline}
-.agentline .k{font:500 12px var(--font-data);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.agentline .k{font:600 12px var(--font-body);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
 .agentline q{quotes:"\201C" "\201D"}
 .agentline .you q{color:var(--before);font-size:15.5px;line-height:1.45}
 .agentline .said{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
@@ -213,7 +219,8 @@ footer{max-width:1440px;margin:0 auto;padding:0 40px 36px;color:var(--muted);fon
   header,header.top,.page,.agents,footer{padding-left:16px;padding-right:16px}
   header.top{gap:2px 16px;padding-top:12px;padding-bottom:10px}
   .brand{font-size:24px}.brand .mark{width:26px;height:26px}
-  nav{gap:4px 14px;font-size:14px}
+  nav{gap:0 16px;font-size:14px}
+  nav a{padding:12px 0}
   .top .badge{flex-basis:100%;padding:2px 0 0}
   .page{padding-top:20px}
   h1{font-size:clamp(40px,11.6vw,52px);margin-bottom:12px}
