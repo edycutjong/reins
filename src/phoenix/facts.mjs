@@ -98,9 +98,9 @@ export const gatherFacts = async (px, symbol, { fresh = false, now = () => new D
   const fr = cite(await need(`/v1/funding/${sym}/rates`, px.fundingRates(sym, o)), ["rates[-1].fundingRatePercentage"]);
   const rates = [...(fr.rates ?? [])].sort((a, b) => a.timestamp - b.timestamp);
   const latest = rates.at(-1);
-  const intervalSeconds = m.fundingIntervalSeconds ?? 3600;
+  const intervalSeconds = m.fundingIntervalSeconds; // no silent default: a missing interval → fundingUnknown
   const ratePct = latest ? Number(latest.fundingRatePercentage) : null;
-  const funding = latest
+  const funding = latest && Number.isFinite(ratePct) && intervalSeconds > 0
     ? { ratePctPerInterval: ratePct, intervalSeconds, at: new Date(latest.timestamp * 1000).toISOString(), annualisedPct: ratePct * ((365 * 24 * 3600) / intervalSeconds), payer: ratePct > 0 ? "longs pay shorts" : ratePct < 0 ? "shorts pay longs" : "none" }
     : null;
 
@@ -129,7 +129,7 @@ export const gatherFacts = async (px, symbol, { fresh = false, now = () => new D
     baseLotsDecimals: m.baseLotsDecimals,
     takerFee: m.takerFee ?? null,
     openInterestCapBaseLots: m.openInterestCapBaseLots == null ? null : Number(m.openInterestCapBaseLots), // null → rule refuses
-    openInterestBaseLots: Number(m.statsSnapshot?.openInterestBaseLots ?? 0),
+    openInterestBaseLots: m.statsSnapshot?.openInterestBaseLots == null ? null : Number(m.statsSnapshot.openInterestBaseLots),
     earningsDates: (meta.earningsDatesV2 ?? []).map((e) => ({ date: e.date, time: e.time ?? null })),
     calendar,
     funding,
@@ -168,13 +168,14 @@ export const tierFor = (tiers, sizeBaseLots) => {
 };
 
 // Order-dependent numbers. order = { symbol, side: long|short, notionalUsd, leverage }. Pure given facts.
-// existingPositionUsd is SIGNED (+ long, − short): the position cap and Phoenix's leverage tier apply to the
-// position the order leaves, not to the order alone (Tier B reads it from Phoenix; Tier A has no account → 0).
+// existingPositionUsd = exposure ALREADY open in the order's direction (USD, ≥ 0; isolated subaccounts do not net):
+// the position cap and Phoenix's leverage tier apply to the exposure the order leaves, not to the order alone
+// (Tier B reads it from Phoenix; Tier A has no account → 0).
 export const assess = (facts, order, { existingPositionUsd = 0, liquidation = tierALiquidation } = {}) => {
   const marginUsd = order.notionalUsd / order.leverage;
   const sizeUnits = order.notionalUsd / facts.markPriceUsd;
   const sizeBaseLots = Math.floor(sizeUnits * 10 ** facts.baseLotsDecimals);
-  const positionAfterUsd = Math.abs(existingPositionUsd + (order.side === "long" ? 1 : -1) * order.notionalUsd);
+  const positionAfterUsd = Math.max(0, existingPositionUsd) + order.notionalUsd;
   const positionAfterLots = Math.floor((positionAfterUsd / facts.markPriceUsd) * 10 ** facts.baseLotsDecimals);
   const tier = tierFor(facts.leverageTiers, positionAfterLots);
   const book = walkBook(facts.book, order.side, sizeUnits);

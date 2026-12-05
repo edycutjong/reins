@@ -49,18 +49,20 @@ export const planCard = (facts, order, a) => ({
 
 const slimV = ({ rule, field, source, value, limit }) => ({ rule, field, source, value, limit });
 
-// deps: px (Phoenix REST), policyStore, journal, tierB() status, executor(status) -> executor (Tier B only),
-// now(), existingPositionUsd(symbol) (Tier B reads the account; Tier A has no account -> 0).
-export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled: false, tier: "A", reason: "Tier A (keyless)" }), executor = null, now = () => new Date(), existingPositionUsd = async () => 0, maxCandidates = 4 }) => {
+// deps: px (Phoenix REST), policyStore, journal, tierB() status, executor(status) -> executor (Tier B only), now(),
+// existingPositionUsd(symbol, facts, tierBStatus) -> { longUsd, shortUsd } open exposure (Tier B reads the account;
+// Tier A has no account -> zeros; a bare number is read as same-direction USD).
+export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled: false, tier: "A", reason: "Tier A (keyless)" }), executor = null, now = () => new Date(), existingPositionUsd = async () => ({ longUsd: 0, shortUsd: 0 }), maxCandidates = 4 }) => {
   const plans = new Map();
   const planTimes = [];
   const policyRef = () => { const p = policyStore.pinned?.(); return { source: policyStore.path, sha256: p?.hash ?? null }; };
   // Plans are kept until 10 min after expiry (so a late place still hears "planExpired"/"planUsed"), then dropped.
   const prune = () => { const cut = now().getTime() - 600_000; for (const [id, p] of plans) if (p.expiresAt.getTime() < cut) plans.delete(id); };
   // Shared "what fits" search (plan time and place-time re-check refusals).
-  const computeFits = (facts, order, violations, policy, ordersToday, existing) => findFits({
-    facts, order, violations, evalOn: ctxFor(policy, ordersToday, existing), maxCandidates,
-    factsFor: (s) => gatherFacts(px, s, { now, withSession: false, lite: true }),
+  const withExposure = async (facts, tb) => ({ ...facts, exposure: await existingPositionUsd(facts.symbol, facts, tb) });
+  const computeFits = (facts, order, violations, policy, ordersToday, tb) => findFits({
+    facts, order, violations, evalOn: ctxFor(policy, ordersToday), maxCandidates,
+    factsFor: async (s) => withExposure(await gatherFacts(px, s, { now, withSession: false, lite: true }), tb),
     candidates: async ({ calendarRefusal }) => {
       const [m, s] = await Promise.all([px.markets(), px.statsLatest().catch(() => ({ body: null }))]);
       return rankCandidates({ markets: m.body, stats: s.body, policy, exclude: facts.symbol, calendarRefusal });
@@ -69,8 +71,11 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
   // Tier B only: Reins has no execution price bound for sells (the order request documents only maxPriceInTicks).
   const tierBRules = (tb, policy, order) => [budgetViolation(tb, policy), tb.enabled && order.side === "short" ? { rule: "tierBShortUnbounded", field: "maxPriceInTicks", source: "/v1/ix/place-isolated-market-order-enhanced", value: "short", limit: "long", fix: "none", detail: "Reins can bound a buy's fill price (maxPriceInTicks) but has no documented bound for a sell, so it does not send shorts on mainnet yet" } : null].filter(Boolean);
 
-  const ctxFor = (policy, ordersToday, existing = 0) => (facts, order) => {
-    const a = assess(facts, order, { existingPositionUsd: order.symbol.toUpperCase() === facts.symbol && existing ? existing : 0 });
+  // Exposure already open in the order's direction, per market. Each facts object carries its own market's
+  // exposure (`exposure`), so a "what fits" candidate is judged on ITS position, never on the original market's.
+  const sameSide = (e, side) => (typeof e === "number" ? e : side === "long" ? e?.longUsd ?? 0 : e?.shortUsd ?? 0);
+  const ctxFor = (policy, ordersToday) => (facts, order) => {
+    const a = assess(facts, order, { existingPositionUsd: sameSide(facts.exposure, order.side) });
     return { violations: evaluate({ facts, order, a, policy, now: now(), ordersToday }), a };
   };
 
@@ -99,22 +104,21 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
     planTimes.push(t);
 
     prune();
-    let facts, existing;
+    const tb = tierB(); // read once per plan
+    let facts;
     try {
-      facts = await gatherFacts(px, order.symbol, { now });
-      existing = await existingPositionUsd(order.symbol, facts); // Tier B: Phoenix trader state; failure refuses
+      facts = await withExposure(await gatherFacts(px, order.symbol, { now }), tb); // Tier B: Phoenix trader state; failure refuses
     } catch (e) {
       if (e instanceof UnknownMarket) return reinsRefusal({ client, order, policyHash: pol.hash }, "unknownMarket", `${e.message}; the markets tool lists all of them`, "market", { value: order.symbol });
       if (e instanceof ReinsUnavailable) return unavailable({ client, order, policyHash: pol.hash }, e);
       throw e;
     }
     const ordersToday = journal.ordersToday(now());
-    const { violations, a } = ctxFor(policy, ordersToday, existing)(facts, order);
-    const tb = tierB();
+    const { violations, a } = ctxFor(policy, ordersToday)(facts, order);
     violations.push(...tierBRules(tb, policy, order));
 
     if (violations.length) {
-      const fits = await computeFits(facts, order, violations, policy, ordersToday, existing);
+      const fits = await computeFits(facts, order, violations, policy, ordersToday, tb);
       return refusal({ client, order, violations, fits, facts, a, policyHash: pol.hash });
     }
 
@@ -127,7 +131,15 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
     return { verdict: "cleared", plan_id, expiresAt: expiresAt.toISOString(), ttlSec: policy.planTtlSec, tier: tb.tier, tierLabel: TIER_LABEL[tb.tier], card, policy: policyRef(), journalRow: row.n, next: tb.enabled ? "place_order with this plan_id within the TTL" : "place_order re-checks it live; without the human's Tier B files it stops at would-place (no funded account)" };
   };
 
-  const place = async ({ plan_id } = {}, { client = "unknown" } = {}) => {
+  // place() is serialized inside this process: two places racing could both pass the daily cap and the position
+  // cap before either journals its send. (Across processes, the carried signer lock is the P5a item.)
+  let lane = Promise.resolve();
+  const place = (args, opts) => {
+    const run = lane.then(() => placeOne(args, opts));
+    lane = run.catch(() => {});
+    return run;
+  };
+  const placeOne = async ({ plan_id } = {}, { client = "unknown" } = {}) => {
     const p = plans.get(plan_id);
     const args = { client, order: p?.order ?? null, plan_id: plan_id ?? null, stage: "place" };
     if (!p) return reinsRefusal(args, "planUnknown", `no plan ${plan_id} in this Reins process; plan_order first`);
@@ -143,22 +155,21 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
     p.used = true; // one-shot from here on, whatever happens next
     if (orderHash(p.order) !== p.orderHash) return reinsRefusal(args, "planTampered", "the stored order no longer matches its hash");
 
-    let facts, existing;
+    const tb = tierB(); // read once per place: the exposure read and the send use the same tier
+    let facts;
     try {
-      facts = await gatherFacts(px, p.order.symbol, { now, fresh: true });
-      existing = await existingPositionUsd(p.order.symbol, facts);
+      facts = await withExposure(await gatherFacts(px, p.order.symbol, { now, fresh: true }), tb);
     } catch (e) {
       if (e instanceof ReinsUnavailable || e instanceof UnknownMarket) return unavailable({ ...args, policyHash: pol.hash }, e instanceof UnknownMarket ? new ReinsUnavailable(`/v1/view/exchange/market/${p.order.symbol}`, 404, e.message) : e);
       throw e;
     }
     const ordersToday = journal.ordersToday(now());
-    const { violations, a } = ctxFor(pol.policy, ordersToday, existing)(facts, p.order);
-    const tb = tierB();
+    const { violations, a } = ctxFor(pol.policy, ordersToday)(facts, p.order);
     violations.push(...tierBRules(tb, pol.policy, p.order));
     const nowAt = { currentState: facts.calendar.currentState, markPriceUsd: facts.markPriceUsd, liqDistancePct: r2(a.liq.distancePct), fundingAnnualisedPct: r2(facts.funding?.annualisedPct), slippageBps: r2(a.slippage.slippageBps) };
     const changed = Object.keys(nowAt).filter((k) => nowAt[k] !== p.at[k]).map((k) => ({ fact: k, atPlan: p.at[k], atPlace: nowAt[k] }));
     if (violations.length) {
-      const fits = await computeFits(facts, p.order, violations, pol.policy, ordersToday, existing);
+      const fits = await computeFits(facts, p.order, violations, pol.policy, ordersToday, tb);
       return refusal({ ...args, violations, fits, facts, a, policyHash: pol.hash, extra: { recheck: "failed", changed } });
     }
 
@@ -176,8 +187,9 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
       return refusal({ ...args, refused_by: "exchange", violations: [{ rule: "builderRefused", field: null, source: "/v1/ix/place-isolated-market-order-enhanced", value: e.status ?? null, limit: "HTTP 200", fix: "none", detail: e.message }], facts, a, policyHash: pol.hash });
     }
     const enh = built.estimatedLiquidationPriceUsd;
-    if (enh == null || a.liq.priceUsd == null) {
-      return refusal({ ...args, violations: [{ rule: "liqSourcesUnavailable", field: "estimatedLiquidationPriceUsd", source: "/v1/ix/place-isolated-market-order-enhanced", value: enh, limit: "two liquidation estimates", fix: "none", detail: `a mainnet order needs Phoenix's own liquidation estimate AND the local margin engine's to agree; got builder=${enh ?? "none"}, local=${a.liq.priceUsd ?? "none"}` }], facts, a, policyHash: pol.hash });
+    const wrongSide = Number.isFinite(enh) && (p.order.side === "long" ? enh >= facts.markPriceUsd : enh <= facts.markPriceUsd);
+    if (!Number.isFinite(enh) || !(enh > 0) || wrongSide || a.liq.priceUsd == null) {
+      return refusal({ ...args, violations: [{ rule: "liqSourcesUnavailable", field: "estimatedLiquidationPriceUsd", source: "/v1/ix/place-isolated-market-order-enhanced", value: enh, limit: "two liquidation estimates", fix: "none", detail: `a mainnet order needs Phoenix's own liquidation estimate AND the local margin engine's to agree; got builder=${enh ?? "none"}${wrongSide ? " (on the wrong side of the mark)" : ""}, local=${a.liq.priceUsd ?? "none"}` }], facts, a, policyHash: pol.hash });
     }
     {
       const diffBps = (Math.abs(enh - a.liq.priceUsd) / a.liq.priceUsd) * 1e4;
@@ -188,15 +200,18 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
       if (v.length) return refusal({ ...args, violations: v, facts, a, policyHash: pol.hash });
     }
     const intent = journal.append({ kind: "place", client, ...p.order, plan_id, verdict: "cleared", sent: "unknown", tier: "B", policyHash: pol.hash, builderLiqUsd: enh, request: { ...built.request, authority: undefined, positionAuthority: undefined } });
+    let r;
     try {
-      const r = await ex.send(built.instructions);
-      const row = journal.append({ kind: "receipt", client, ...p.order, plan_id, placeRow: intent.n, signature: r.signature, slot: r.slot, txStatus: r.txStatus, err: r.err, tier: "B" });
-      return { verdict: r.txStatus === "confirmed" ? "placed" : "sent", signature: r.signature, slot: r.slot, txStatus: r.txStatus, err: r.err, solscan: `https://solscan.io/tx/${r.signature}`, plan_id, tier: "B", tierLabel: TIER_LABEL.B, card: planCard(facts, p.order, a), journalRow: row.n };
+      r = await ex.send(built.instructions);
     } catch (e) {
       // If the tx was already submitted, keep its signature: it may have landed (verify-receipts / Solscan will tell).
-      journal.append({ kind: "exchange_error", client, ...p.order, plan_id, placeRow: intent.n, stage: e.submitted ? "confirm" : "send", signature: e.signature ?? null, error: e.message, tier: "B" });
+      try { journal.append({ kind: "exchange_error", client, ...p.order, plan_id, placeRow: intent.n, stage: e.submitted ? "confirm" : "send", signature: e.signature ?? null, error: e.message, tier: "B" }); } catch { /* the result below still carries the signature */ }
       return { verdict: "send_failed", refused_by: "exchange", plan_id, signature: e.signature ?? null, submitted: Boolean(e.submitted), detail: e.message, next: e.submitted ? "the tx was submitted but not confirmed; check the signature before planning again" : "the plan is consumed (no blind retry); plan again", tier: "B" };
     }
+    // The tx is out: whatever happens to the journal now, the caller gets the signature.
+    let row = null;
+    try { row = journal.append({ kind: "receipt", client, ...p.order, plan_id, placeRow: intent.n, signature: r.signature, slot: r.slot, txStatus: r.txStatus, err: r.err, programs: built.programs ?? null, tier: "B" }); } catch { /* journal unwritable */ }
+    return { verdict: r.txStatus === "confirmed" ? "placed" : "sent", signature: r.signature, slot: r.slot, txStatus: r.txStatus, err: r.err, solscan: `https://solscan.io/tx/${r.signature}`, plan_id, tier: "B", tierLabel: TIER_LABEL.B, card: planCard(facts, p.order, a), journalRow: row?.n ?? null, ...(row ? {} : { journal: "the receipt row could not be written; keep this signature" }) };
   };
 
   return { plan, place, plans, policyStore, journal, tierB };

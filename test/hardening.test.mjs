@@ -20,14 +20,16 @@ const TB = () => ({ enabled: true, tier: "B", maxUsd: 40 });
 const exWith = (enh, send = async () => ({ signature: "5".repeat(87), slot: 1, txStatus: "confirmed", err: null })) => async () => ({ build: async ({ a }) => ({ request: {}, instructions: [], estimatedLiquidationPriceUsd: typeof enh === "function" ? enh(a) : enh }), send });
 
 describe("H1 position cap uses the real open position (Tier B)", () => {
-  it("trader state → signed USD position summed over subaccounts", async () => {
+  it("trader state → gross exposure per direction (isolated subaccounts do not net)", async () => {
     const f = await factsOf("SOL");
     const body = { snapshot: { subaccounts: [{ positions: [{ symbol: "SOL", basePositionLots: "100" }, { symbol: "BTC", basePositionLots: "5" }] }, { positions: [{ symbol: "SOL", basePositionLots: "-40" }] }] } };
-    expect(positionUsdFromState(body, "SOL", f)).toBeCloseTo((60 / 100) * f.markPriceUsd, 9);
+    const e = positionUsdFromState(body, "SOL", f);
+    expect(e.longUsd).toBeCloseTo(1 * f.markPriceUsd, 9);
+    expect(e.shortUsd).toBeCloseTo(0.4 * f.markPriceUsd, 9);
     expect(() => positionUsdFromState({}, "SOL", f)).toThrow(/subaccounts/);
   });
-  it("$30 open + $30 order breaches a $40 cap; the fit accounts for the open position and re-plans to cleared", async () => {
-    const { reins } = makeReins({ policy: { maxNotionalUsd: 40 }, existingPositionUsd: async () => 30 });
+  it("$30 long open + $30 long order breaches a $40 cap; the fit accounts for it and re-plans to cleared", async () => {
+    const { reins } = makeReins({ policy: { maxNotionalUsd: 40 }, existingPositionUsd: async () => ({ longUsd: 30, shortUsd: 0 }) });
     const r = await reins.plan(SOL5);
     expect(r.violations.map((v) => v.rule)).toEqual(["maxNotionalUsd"]);
     expect(r.violations[0].detail).toMatch(/\$30 long already open/);
@@ -35,9 +37,20 @@ describe("H1 position cap uses the real open position (Tier B)", () => {
     expect(o.notionalUsd).toBeLessThanOrEqual(10);
     expect((await reins.plan({ ...SOL5, notionalUsd: o.notionalUsd })).verdict).toBe("cleared");
   });
-  it("an opposite open position reduces the position the order leaves", async () => {
-    const { reins } = makeReins({ policy: { maxNotionalUsd: 40 }, existingPositionUsd: async () => -30 });
-    expect((await reins.plan({ ...SOL5, notionalUsd: 60 })).verdict).toBe("cleared"); // |−30 + 60| = 30
+  it("an opposite position (another isolated subaccount) neither adds to nor shrinks the cap", async () => {
+    const { reins } = makeReins({ policy: { maxNotionalUsd: 40 }, existingPositionUsd: async () => ({ longUsd: 0, shortUsd: 30 }) });
+    expect((await reins.plan(SOL5)).verdict).toBe("cleared");
+    expect((await reins.plan({ ...SOL5, notionalUsd: 45, leverage: 5 })).violations.map((v) => v.rule)).toEqual(["maxNotionalUsd"]);
+  });
+  it("what-fits candidates are judged on THEIR open exposure, not the refused market's", async () => {
+    const byMarket = { GOLD: 0, SOL: 990, BTC: 0 };
+    const { reins } = makeReins({ existingPositionUsd: async (s) => ({ longUsd: byMarket[s] ?? 0, shortUsd: 0 }) });
+    const r = await reins.plan({ symbol: "GOLD", side: "long", notionalUsd: 250, leverage: 5 });
+    expect(r.violations.map((v) => v.rule)).toEqual(["marketClosed"]);
+    // SOL holds $990 of a $1000 cap: it may only appear resized to ≤ $10, never at the same $250 ticket
+    for (const o of r.fits.options.filter((x) => x.symbol === "SOL")) expect(o.notionalUsd).toBeLessThanOrEqual(10);
+    expect(r.fits.options.some((o) => o.symbol === "BTC" && o.notionalUsd === 250)).toBe(true);
+    for (const o of r.fits.options) expect((await reins.plan({ symbol: o.symbol, side: o.side, notionalUsd: o.notionalUsd, leverage: o.leverage })).verdict).toBe("cleared");
   });
   it("an unreadable account refuses (reins-unavailable), never treated as flat", async () => {
     const { ReinsUnavailable } = await import("../src/phoenix/facts.mjs");
@@ -64,6 +77,35 @@ describe("H2 + M6 Tier B send guards", () => {
     const { reins } = makeReins({ policy: { maxNotionalUsd: 40 }, tierB: TB, executor: async () => { throw new Error("bad key file"); } });
     const r = await reins.place({ plan_id: (await reins.plan(SOL5)).plan_id });
     expect(r).toMatchObject({ verdict: "refused", refused_by: "exchange" });
+  });
+});
+
+describe("round 2: estimate sanity, program allowlist, serialized place", () => {
+  it("a non-numeric or wrong-side builder estimate refuses liqSourcesUnavailable", async () => {
+    for (const enh of ["n/a", NaN, (a) => a.liq.priceUsd * 3]) {
+      let sent = false;
+      const { reins } = makeReins({ policy: { maxNotionalUsd: 40 }, tierB: TB, executor: exWith(enh, async () => { sent = true; }) });
+      const r = await reins.place({ plan_id: (await reins.plan(SOL5)).plan_id });
+      expect(r.violations[0].rule).toBe("liqSourcesUnavailable");
+      expect(sent).toBe(false);
+    }
+  });
+  it("two places racing with a daily cap of 1: exactly one sends", async () => {
+    let sends = 0;
+    const { reins } = makeReins({ policy: { maxNotionalUsd: 40, dailyOrderCap: 1 }, tierB: TB, executor: exWith((a) => a.liq.priceUsd, async () => { sends++; return { signature: "5".repeat(87), slot: 1, txStatus: "confirmed", err: null }; }) });
+    const [p1, p2] = [await reins.plan(SOL5), await reins.plan(SOL5)];
+    const rs = await Promise.all([reins.place({ plan_id: p1.plan_id }), reins.place({ plan_id: p2.plan_id })]);
+    expect(sends).toBe(1);
+    expect(rs.map((r) => r.verdict).sort()).toEqual(["placed", "refused"]);
+    expect(rs.find((r) => r.verdict === "refused").violations.map((v) => v.rule)).toContain("dailyOrderCap");
+  });
+  it("a receipt that cannot be journaled still returns the signature", async () => {
+    const { reins, journal } = makeReins({ policy: { maxNotionalUsd: 40 }, tierB: TB, executor: exWith((a) => a.liq.priceUsd) });
+    const p = await reins.plan(SOL5);
+    const orig = journal.append;
+    journal.append = (e) => { if (e.kind === "receipt") throw new Error("disk full"); return orig(e); };
+    const r = await reins.place({ plan_id: p.plan_id });
+    expect(r).toMatchObject({ verdict: "placed", signature: "5".repeat(87), journalRow: null });
   });
 });
 
@@ -99,6 +141,11 @@ describe("M8 fail closed on missing Phoenix data", () => {
     expect(ev({ ...SOL, openInterestCapBaseLots: null })).toContain("openInterestUnknown");
     expect(ev({ ...TSLA, calendar: { ...TSLA.calendar, utcNextTransition: null } }, { ...o, symbol: "TSLA" })).toContain("calendarUnknown");
     expect(assess({ ...SOL, takerFee: null }, o).feeUsd).toBeNull();
+    expect(ev({ ...SOL, openInterestBaseLots: null })).toContain("openInterestUnknown");
+    expect(ev({ ...SOL, funding: null })).toContain("fundingUnknown");
+    const past = new Date(new Date(capturedAt(OPEN)).getTime() - 3600_000).toISOString();
+    expect(ev({ ...TSLA, calendar: { ...TSLA.calendar, utcNextTransition: past } }, { ...o, symbol: "TSLA" })).toContain("calendarUnknown");
+    expect(ev({ ...TSLA, earningsDates: [{ date: "TBD", time: null }] }, { ...o, symbol: "TSLA" })).toContain("earningsUnknown");
   });
 });
 

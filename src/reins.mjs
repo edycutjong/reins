@@ -33,12 +33,17 @@ export const buildReins = ({ mode = "mcp", policy, journal, px = createPhoenixRe
   const tierB = mode === "page" ? () => ({ enabled: false, tier: "A", reason: "keyless page: Tier A only" }) : () => tierBStatus();
   // Tier B: the position cap and leverage tier use the account's real open position (owner from TIER_B_OK, else the
   // key's own address — the key file is opened for its public address only). Tier A has no account → 0.
-  const existingPositionUsd = mode === "page" ? async () => 0 : async (symbol, facts) => {
-    const t = tierB();
-    if (!t.enabled) return 0;
+  const ZERO = { longUsd: 0, shortUsd: 0 };
+  const existingPositionUsd = mode === "page" ? async () => ZERO : async (symbol, facts, t = tierB()) => {
+    if (!t.enabled) return ZERO;
     const { readPositionUsd } = await import("./phoenix/position.mjs");
-    const authority = t.owner ?? (await (await import("./phoenix/tx.mjs")).loadSigner(t.keyPath)).address;
-    return readPositionUsd(px, authority, symbol, facts);
+    const { ReinsUnavailable } = await import("./phoenix/facts.mjs");
+    try {
+      const authority = t.owner ?? (await (await import("./phoenix/tx.mjs")).loadSigner(t.keyPath)).address;
+      return await readPositionUsd(px, authority, symbol, facts);
+    } catch (e) {
+      throw e instanceof ReinsUnavailable ? e : new ReinsUnavailable("tier-b account", null, e.message); // journaled, fail closed
+    }
   };
   const reins = createReins({ px, policyStore: store, journal: journal ?? (mode === "page" ? memoryJournal() : createJournal()), tierB, executor: mode === "page" ? null : tierBExecutor(px), existingPositionUsd });
   return { reins, px, note };

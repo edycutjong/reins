@@ -18,6 +18,9 @@ describe("Phoenix instruction → kit", () => {
     expect(ix.accounts[1].role).toBe(0);
     expect([...ix.data]).toEqual([1, 2, 3]);
   });
+  it("refuses an instruction for a program that is not Phoenix's (e.g. a System transfer)", () => {
+    expect(() => toKitInstruction({ programId: "11111111111111111111111111111111", keys: [{ pubkey: signer.address, isSigner: true, isWritable: true }], data: [2, 0, 0, 0] }, signer)).toThrow(/not a Phoenix program/);
+  });
   it("refuses an instruction that wants a signer Reins does not hold", () => {
     expect(() => toKitInstruction({ programId: PROGRAM, keys: [{ pubkey: PROGRAM, isSigner: true, isWritable: false }], data: [] }, signer)).toThrow(/wants signer/);
   });

@@ -41,13 +41,14 @@ const CASES = [
     },
   },
   {
-    id: "E3", what: "TSLA with its captured earnings date (metadata.earningsDatesV2) 1 day away (derived clock), long $250 5×, earningsWindowDays 2",
+    id: "E3", what: "TSLA with its captured earnings date (metadata.earningsDatesV2) 1 day away (derived clock + calendar answer moved with it), long $250 5×, earningsWindowDays 2",
     expect: "refused earningsWindow only",
     run: async () => {
       const e = fixtureBody(OPEN, "/v1/view/exchange/market/TSLA").metadata.earningsDatesV2[0];
-      const { reins } = makeReins({ clock: new Date(earningsInstant(e).getTime() - 86_400_000), policy: { minMinutesToCloseTransition: 0 } });
+      const clock = new Date(earningsInstant(e).getTime() - 86_400_000);
+      // derived: the calendar answer is moved with the clock (next transition 6 h after it), so only the earnings rule is in play
+      const { reins } = makeReins({ clock, override: { "/v1/market/TSLA/next-market-calendar-transition": { body: (b) => ({ ...b, currentState: "open", utcNextTransition: new Date(clock.getTime() + 6 * 3600_000).toISOString() }) } } });
       const r = await reins.plan({ symbol: "TSLA", side: "long", notionalUsd: 250, leverage: 5 });
-      // the derived clock may land on a weekend; Phoenix's captured calendar answer is still "open" (it is frozen)
       return { pass: rules(r).join() === "earningsWindow", got: { rules: rules(r), earnings: r.violations?.[0]?.value } };
     },
   },

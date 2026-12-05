@@ -7,13 +7,22 @@ import {
   setTransactionMessageFeePayerSigner, setTransactionMessageLifetimeUsingBlockhash, signTransactionMessageWithSigners,
 } from "@solana/kit";
 import { readFileSync } from "node:fs";
-import { priceUsdToTicksWithMarketParams } from "@ellipsis-labs/rise";
+import { priceUsdToTicksWithMarketParams, PHOENIX_PROGRAM_ADDRESS, EMBER_PROGRAM_ADDRESS, FLICKER_PROGRAM_ADDRESS, HAWKEYE_PROGRAM_ADDRESS, FLAME_PROGRAM_ADDRESS } from "@ellipsis-labs/rise";
+
+// Top-level programs a Phoenix order transaction may call (Rise SDK constants + Compute Budget). Anything else —
+// System transfers, SPL Token moves, an unknown program — is refused before signing: the builder is trusted for
+// Phoenix instructions only. Widen this list only with a captured builder response showing the need.
+export const ALLOWED_PROGRAMS = new Set([PHOENIX_PROGRAM_ADDRESS, EMBER_PROGRAM_ADDRESS, FLICKER_PROGRAM_ADDRESS, HAWKEYE_PROGRAM_ADDRESS, FLAME_PROGRAM_ADDRESS, "F1ightu9cujFYo34k9CabifLrJT8qzfDVM2Q7BqhJn2W", "ComputeBudget111111111111111111111111111111"].map(String));
 
 export const QUOTE_LOTS_PER_USD = 1_000_000; // USDC, 6 decimals (docs: transferAmount 100_000_000 = $100)
 
 // Phoenix REST instruction JSON -> @solana/kit instruction. Accounts that must sign get our signer attached;
 // an instruction that wants any OTHER signer is refused (Reins never signs for an authority it does not hold).
-export const toKitInstruction = (ix, signer) => ({
+export const toKitInstruction = (ix, signer, allowed = ALLOWED_PROGRAMS) => {
+  if (allowed && !allowed.has(ix.programId)) throw Object.assign(new Error(`builder returned an instruction for program ${ix.programId}, which is not a Phoenix program; Reins does not sign it`), { reinsUser: true, rule: "foreignProgram" });
+  return toKit(ix, signer);
+};
+const toKit = (ix, signer) => ({
   programAddress: address(ix.programId),
   accounts: ix.keys.map((k) => {
     if (k.isSigner && k.pubkey !== signer.address) throw Object.assign(new Error(`Phoenix instruction wants signer ${k.pubkey}, Reins holds ${signer.address}`), { reinsUser: true, rule: "foreignSigner" });
@@ -56,7 +65,9 @@ export const createExecutor = ({ px, rpc, signer, owner = null, pdaIndex = 0, sl
     build: async ({ facts, order, a, policy }) => {
       const req = buildOrderRequest({ facts, order, a, policy, authority, positionAuthority, pdaIndex });
       const r = await px.buildIsolatedMarketOrderEnhanced(req);
-      return { request: req, instructions: r.body.instructions, estimatedLiquidationPriceUsd: r.body.estimatedLiquidationPriceUsd ?? null, fetchedAt: r.fetchedAt };
+      const instructions = r.body.instructions ?? [];
+      for (const ix of instructions) toKitInstruction(ix, signer); // validate programs + signers BEFORE anything is journaled as sendable
+      return { request: req, instructions, programs: [...new Set(instructions.map((i) => i.programId))], estimatedLiquidationPriceUsd: r.body.estimatedLiquidationPriceUsd ?? null, fetchedAt: r.fetchedAt };
     },
     send: async (instructions) => {
       const { value: blockhash } = await rpc.getLatestBlockhash({ commitment: "confirmed" }).send();

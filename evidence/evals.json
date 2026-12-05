@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-05T00:14:55.118Z",
+ "generatedAt": "2026-12-05T00:22:30.863Z",
  "fixtures": {
   "open": {
    "label": "fri-post-tsla-open",
@@ -31,7 +31,7 @@
   },
   {
    "id": "E3",
-   "what": "TSLA with its captured earnings date (metadata.earningsDatesV2) 1 day away (derived clock), long $250 5×, earningsWindowDays 2",
+   "what": "TSLA with its captured earnings date (metadata.earningsDatesV2) 1 day away (derived clock + calendar answer moved with it), long $250 5×, earningsWindowDays 2",
    "expect": "refused earningsWindow only",
    "status": "pass",
    "got": {
