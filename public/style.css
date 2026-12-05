@@ -124,3 +124,13 @@ button[aria-disabled=true]:hover{background:var(--ink);border-color:var(--ink)}
 .counter .otherasset{border-top:1px dashed var(--rule,#9a9384);padding-top:12px}
 .counter .otherasset .opt .f .mono{color:var(--ink)}
 .counter .otherasset .opt .f.chg .mono{color:var(--ink);text-decoration-color:var(--ink)}
+/* F4: the agent, the product, on screen one: three verbatim lines from a recorded session */
+.agentline{margin:14px 40px 0;padding:12px 16px;border:1px solid var(--rule);background:var(--paper);display:grid;gap:4px}
+.agentline .who{margin:0;display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:baseline;font-size:15px}
+.agentline .k{font:600 12px var(--font-data);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.agentline .reins .mono{color:var(--after);font-size:13px}
+.agentline .agent q{font-weight:600}
+.agentline q{quotes:"\201C" "\201D"}
+.agentline .cap{margin:4px 0 0;font-size:12px;color:var(--muted)}
+@media (max-width:640px){.agentline{margin:0 10px 14px}.agentline .who{grid-template-columns:52px 1fr}}
+@media (min-width:1440px){.agentline{margin:14px auto 0;max-width:1360px}}
