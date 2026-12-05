@@ -1,0 +1,9 @@
+node_modules
+tierc
+test
+scripts
+evidence
+docs
+.git
+*.md
+!README.md

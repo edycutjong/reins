@@ -9,7 +9,7 @@ export const listMarkets = async (px, { symbol, closed = false, now = () => new 
   const stats = new Map((s.body?.markets ?? []).map((x) => [x.symbol, x]));
   const calIds = [...new Set(m.body.map((x) => x.metadata?.calendar?.id).filter(Boolean))];
   const transitions = {};
-  for (const id of calIds) {
+  await Promise.all(calIds.map(async (id) => {
     const on = m.body.filter((x) => x.metadata?.calendar?.id === id);
     const sample = on.find((x) => x.symbol === "TSLA" || x.symbol === "GOLD") ?? on[0];
     try {
@@ -18,7 +18,7 @@ export const listMarkets = async (px, { symbol, closed = false, now = () => new 
     } catch (e) {
       transitions[id] = { error: e.message, sampleSymbol: sample.symbol };
     }
-  }
+  }));
   let rows = m.body.map((x) => {
     const calId = x.metadata?.calendar?.id ?? null;
     const t = calId ? transitions[calId] : null;

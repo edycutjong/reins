@@ -1,0 +1,5 @@
+Fonts on this page, self-hosted latin subsets, all under the SIL Open Font License 1.1 (https://openfontlicense.org):
+- Francois One — Copyright 2011 The Francois One Project Authors (contact@sansoxygen.com)
+- Instrument Sans — Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
+- IBM Plex Mono — Copyright © 2017 IBM Corp., with Reserved Font Name "Plex"
+Packaged via @fontsource (https://fontsource.org).
