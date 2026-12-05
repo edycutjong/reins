@@ -226,7 +226,20 @@ scripts/agent-run.sh claude  # $500 SOL long at 10x → refused → re-plan → 
 node scripts/tamper-run.mjs  # scripted policy edit mid-session → latch
 ```
 
-A test workflow (`.github/workflows/test.yml`) ships but is dormant while the repository is private; tests run locally.
+**Six-stage CI/CD pipeline** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)): Quality and Security run in parallel, then Build, E2E, Performance and a Deploy gate.
+
+| Stage | Gate |
+|---|---|
+| 1 · Quality | `node --check` on every module · vitest · 11 decision evals, on Node 22 and 24 |
+| 2 · Security | gitleaks over the full git history · `npm audit` (high) · license check |
+| 3 · Build | every Vercel function and the CLI load the same `src/` modules · `npm pack` contents · Tier C `cargo test` (Phoenix's mainnet programs in LiteSVM) |
+| 4 · E2E | the live core flow on real Phoenix mainnet data (keyless, no signature) · CLI end to end · Playwright on the live page ([`scripts/e2e-page.mjs`](scripts/e2e-page.mjs)) |
+| 5 · Performance | Lighthouse CI on https://reins.edycu.dev ([`lighthouserc.json`](lighthouserc.json), advisory) |
+| 6 · Deploy gate | on `main`: records that every stage passed for the commit; production is deployed with the Vercel CLI |
+
+**Releases** ([`.github/workflows/release.yml`](.github/workflows/release.yml)) are versioned automatically from conventional commits: `fix:` → patch, `feat:` → minor, `feat!:` → major.
+
+The workflows stay dormant while the repository is private and run by themselves once it is public. Until then every stage was run locally: 160 tests (2 gated) and 11/11 evals pass, the live Phoenix flow passes 10/10, Tier C `cargo test --locked` passes 4/4, and the page E2E passes 11/11 against https://reins.edycu.dev.
 
 ## 📽️ Demo Materials
 

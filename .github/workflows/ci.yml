@@ -1,0 +1,165 @@
+name: CI/CD Pipeline
+# Six stages. Every job is dormant while the repository is private (shared Actions quota) and runs by itself once public.
+#   Stage 1 Quality ─┐
+#                    ├─→ Stage 3 Build ─→ Stage 4 E2E (live Phoenix mainnet, keyless) ─→ Stage 5 Performance ─→ Stage 6 Deploy gate
+#   Stage 2 Security ┘
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  LIVE_URL: https://reins.edycu.dev
+
+jobs:
+  # ── STAGE 1 · Quality (parallel with Stage 2) ───────────────────────────────────
+  quality:
+    name: "Stage 1 · Quality (Node ${{ matrix.node }})"
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ${{ github.event_name == 'push' && fromJSON('[22, 24]') || fromJSON('[22]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ matrix.node }}", cache: npm }
+      - run: npm ci
+      - name: Syntax check (every module)
+        run: git ls-files 'src/*.mjs' 'api/*.js' 'scripts/*.mjs' 'public/*.js' | xargs -n1 node --check
+      - name: Unit + rule tests (vitest)
+        run: npm test
+      - name: Decision evals on captured Phoenix states
+        run: npm run eval
+
+  # ── STAGE 2 · Security (parallel with Stage 1) ──────────────────────────────────
+  secrets:
+    name: "Stage 2 · Secret scan (gitleaks, full history)"
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+
+  dependencies:
+    name: "Stage 2 · Dependency audit"
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: npm audit (high + critical)
+        run: npm audit --audit-level=high
+      - name: License compliance (no GPL-3.0 / AGPL-3.0 in production deps)
+        run: npx --yes license-checker --production --failOn "GPL-3.0;AGPL-3.0" --summary
+        continue-on-error: true
+
+  # ── STAGE 3 · Build ─────────────────────────────────────────────────────────────
+  build:
+    name: "Stage 3 · Build (serverless bundle + npm package)"
+    needs: [quality, secrets, dependencies]
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Every Vercel function and the CLI load (same src/ modules, one rules implementation)
+        run: |
+          for f in api/*.js; do node -e "import('./$f').then(m => { if (typeof m.default !== 'function') process.exit(1); console.log('ok', '$f') })"; done
+          node src/cli.mjs policy --policy policies/demo.json > /dev/null && echo "ok src/cli.mjs"
+      - name: Package contents and size
+        run: npm pack --dry-run 2>&1 | tail -n 8
+
+  tierc:
+    name: "Stage 3 · Tier C harness (Rust, Phoenix programs in LiteSVM)"
+    needs: [quality]
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: tierc }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: tierc }
+      - name: cargo test (downloads Phoenix's mainnet program binaries over RPC; local simulation, nothing touches mainnet)
+        run: cargo test --locked -- --nocapture --test-threads=1
+        env:
+          PHOENIX_MAINNET_BPF_PROGRAMS: "1"
+          RISE_SDK_LOCALNET_REQUIRE_PROGRAMS: "1"
+
+  # ── STAGE 4 · End-to-end on real data ───────────────────────────────────────────
+  e2e:
+    name: "Stage 4 · E2E (live Phoenix mainnet, keyless, no signature)"
+    needs: [build]
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Core flow on live Phoenix data (plan → refuse with fits → re-plan → plan_id → place re-check)
+        run: npx vitest run test/live.test.mjs test/rest.test.mjs
+        env: { REINS_LIVE: "1" }
+      - name: CLI end to end (exit 0 = cleared, 2 = refused as designed)
+        run: |
+          node src/cli.mjs markets --json > /dev/null && echo "ok markets"
+          set +e; node src/cli.mjs demo-order --json > demo-order.json; code=$?; set -e
+          echo "demo-order exit $code"; [ "$code" = 0 ] || [ "$code" = 2 ]
+      - name: Live page as a judge opens it (Playwright)
+        run: |
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+          node scripts/e2e-page.mjs "$LIVE_URL"
+
+  # ── STAGE 5 · Performance ───────────────────────────────────────────────────────
+  performance:
+    name: "Stage 5 · Performance (Lighthouse CI on the live page)"
+    needs: [e2e]
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Lighthouse CI (performance, accessibility, best practices, SEO)
+        run: npx --yes @lhci/cli@0.14.x autorun --config=lighthouserc.json
+        continue-on-error: true
+
+  # ── STAGE 6 · Deploy gate (main only) ───────────────────────────────────────────
+  deploy-gate:
+    name: "Stage 6 · Deploy gate"
+    needs: [build, tierc, e2e, performance]
+    if: ${{ !github.event.repository.private && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: All gates passed
+        run: |
+          {
+            echo "## Reins: all gates passed"
+            echo "| Stage | Gate |"
+            echo "|---|---|"
+            echo "| 1 Quality | syntax check · vitest · decision evals (Node 22 + 24) |"
+            echo "| 2 Security | gitleaks over full history · npm audit · license check |"
+            echo "| 3 Build | Vercel functions + CLI load · npm package · Tier C cargo test |"
+            echo "| 4 E2E | live Phoenix core flow · CLI · Playwright on $LIVE_URL |"
+            echo "| 5 Performance | Lighthouse CI (advisory) |"
+            echo "| 6 Deploy | production is deployed with the Vercel CLI; this gate records that every stage passed for this commit |"
+          } >> "$GITHUB_STEP_SUMMARY"
