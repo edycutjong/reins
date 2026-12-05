@@ -41,6 +41,8 @@ main{display:block;max-width:1440px;margin:0 auto;padding:28px 40px}
 
 /* header (the live page): wordmark · nav · live status, no button-looking chrome */
 header.top{align-items:center;gap:10px 28px;padding:14px 40px;max-width:none}
+/* nav edges line up with the .page content column (max 1440px incl. its 40px gutters) at every width */
+@media(min-width:640px){header.top{padding-left:max(40px,calc((100% - 1440px)/2 + 40px));padding-right:max(40px,calc((100% - 1440px)/2 + 40px))}}
 .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:400 28px/1 var(--font-display);letter-spacing:.05em;text-transform:uppercase}
 .brand:hover{color:var(--ink)}
 .brand .mark{width:30px;height:30px;flex:none;transition:transform .25s var(--ease)}
