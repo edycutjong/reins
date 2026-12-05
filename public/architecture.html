@@ -117,7 +117,7 @@ svg.w text{font-family:var(--font-data);font-size:15px}
   <div class="cap">Seven tools</div>
   <p><code class="blue">plan_order</code><br><code class="blue">place_order</code></p>
   <p><code>markets</code> · <code>policy</code> · <code>journal</code><br><span class="mu">read-only</span></p>
-  <p><code class="mu">close_position</code> · <code class="mu">cancel_all</code><br><span class="mu">registered, always refuse</span></p>
+  <p><code class="mu">close_position</code> · <code class="mu">cancel_all</code><br><span class="mu">Tier B: reduce-only close · read resting orders</span></p>
   <div class="mid"><div class="hr" style="margin-top:0"></div>
   <p style="font-weight:600;margin:0">No tool edits the policy.<br>No tool returns a key.</p></div>
   <div class="foot"><div class="hr" style="margin-top:0"></div>
@@ -191,7 +191,7 @@ svg.w text{font-family:var(--font-data);font-size:15px}
 
 <div class="n" style="left:790px;top:1092px;width:330px;height:140px">
   <h3>Sign &amp; send <span class="chip">Tier B</span></h3>
-  <p>Both liquidation estimates must agree; only allow-listed programs. The agent key signs; <code>getTransaction</code> re-reads it.</p>
+  <p>Phoenix's and the local liquidation agree (or Phoenix's is read back after the fill); allow-listed programs only. The agent key signs; <code>getTransaction</code> re-reads it.</p>
 </div>
 
 <!-- RIGHT: Phoenix on Solana -->
@@ -225,7 +225,7 @@ svg.w text{font-family:var(--font-data);font-size:15px}
 
 <div class="x" style="left:1200px;top:1092px;width:360px;height:140px">
   <div class="hd">Signed by the agent key <i>Tier B</i></div>
-  <div class="bd"><code style="display:block">Phoenix isolated market order</code><span class="mu" style="display:block">built unsigned by <code>POST /v1/ix/</code></span><code class="mu" style="display:block">place-isolated-market-order-enhanced</code><span class="mu" style="display:block;margin-top:2px">mainnet · none placed yet</span></div>
+  <div class="bd"><code style="display:block">Phoenix isolated market order</code><span class="mu" style="display:block">built unsigned by <code>POST /v1/ix/</code></span><code class="mu" style="display:block">place-isolated-market-order-enhanced</code><span class="mu" style="display:block;margin-top:2px">mainnet · 8 opens + 8 closes, re-read</span></div>
 </div>
 
 <!-- wires: drawn above the tickets; every path stops at a ticket edge -->
