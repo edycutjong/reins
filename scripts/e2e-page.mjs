@@ -37,6 +37,9 @@ try {
   const r = await ctx.request.get(`${base}/receipts`);
   check("GET /receipts → 200", r.status() === 200, `status ${r.status()}`);
 
+  const ar = await ctx.request.get(`${base}/architecture`);
+  check("GET /architecture → 200 (the README diagram opens it)", ar.status() === 200 && /THE AGENT ASKS/i.test(await ar.text()), `status ${ar.status()}`);
+
   // 3b. The judge page: no credentials, no session, the claim sentence present, and its live verdict resolves.
   const jctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const jp = await jctx.newPage();

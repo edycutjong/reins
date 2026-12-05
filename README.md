@@ -8,8 +8,8 @@
 
   <br/>
 
-  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://reins.edycu.dev)
   [![For Judges](https://img.shields.io/badge/⚖️_For-Judges-1D1C19?style=for-the-badge)](https://reins.edycu.dev/judge)
+  [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://reins.edycu.dev)
   [![Built for Solana Perps & Prediction Markets](https://img.shields.io/badge/Solana-Perps_%26_Prediction_Markets-8b5cf6?style=for-the-badge)](https://hackathons.solana.com/hackathons/perps-and-prediction-markets)
 
   <br/>
@@ -94,8 +94,9 @@ About 605 of 1,592 starting source lines (~38 %) were carried; 434 of them (`pol
 ## 🏗️ Architecture & Tech Stack
 
 <div align="center">
-  <a href="docs/architecture.png"><img src="docs/architecture.png" alt="Reins architecture: the agent asks through plan_order; one rules module checks the owner's policy against live Phoenix facts; refused orders come back with what fits, cleared ones get a single-use plan_id; place_order re-checks, then the Tier B gate (agent key, TIER_B_OK budget, owner's on-chain policy pin) decides whether the agent key signs a Phoenix order." width="100%"></a>
+  <a href="https://reins.edycu.dev/architecture"><img src="docs/architecture.png" alt="Reins architecture: the agent asks through plan_order; one rules module checks the owner's policy against live Phoenix facts; refused orders come back with what fits, cleared ones get a single-use plan_id; place_order re-checks, then the Tier B gate (agent key, TIER_B_OK budget, owner's on-chain policy pin) decides whether the agent key signs a Phoenix order." width="100%"></a>
 </div>
+<p align="center"><sub>Tap the diagram to open it as a live page: <a href="https://reins.edycu.dev/architecture">reins.edycu.dev/architecture</a>.</sub></p>
 
 The page's serverless functions (`api/plan.js`, `api/hero.js`, `api/markets.js`) import the same `src/` modules as the CLI and MCP server, so there is no second rules implementation.
 
