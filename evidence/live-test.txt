@@ -1,0 +1,14 @@
+$ REINS_LIVE=1 npm test   # 2026-12-05 21:48 WIB, live Phoenix mainnet reads
+
+> reins@0.2.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>
+
+
+ Test Files  21 passed (21)
+      Tests  181 passed (181)
+   Start at  21:48:14
+   Duration  3.33s (tests 71%, import 26%, transform 2%)
+
