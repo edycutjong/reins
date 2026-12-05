@@ -1,10 +1,10 @@
 // Phoenix public REST (https://perp-api.phoenix.trade). Reads need no key and no wallet; the ix builders
 // return UNSIGNED transactions. Every call keeps what an evidence file needs: url, status, fetchedAt, raw body.
 //
-// Rate limit (measured 2026-12-05, see docs/PHOENIX_FEEDBACK.md): a burst of ~7 requests, then HTTP 429
-// with `retry-after: 2`; ~3 requests/s sustained pass. So every client paces its requests (minIntervalMs),
-// honours Retry-After on a 429, and can cache GETs for a few seconds (cacheMs) so one plan and its
-// "what fits" search never ask Phoenix the same question twice.
+// Rate limit (measured 2026-12-05, evidence/phoenix-rate-limit.json): ~19 back-to-back requests pass, then HTTP 429
+// with `retry-after: 2`, recovering at about one request per second. So every client spends from a token bucket
+// sized under that (burst 15, refill 1/s), honours Retry-After on a 429, and can cache GETs for a few seconds
+// (cacheMs) so one plan and its "what fits" search never ask Phoenix the same question twice.
 export const PHOENIX_API = process.env.PHOENIX_API ?? "https://perp-api.phoenix.trade";
 
 export class PhoenixHttpError extends Error {
@@ -20,14 +20,19 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Phoenix's Retry-After says (capped at 3 s). Any other 4xx is Phoenix's answer and is thrown as-is.
 export const createPhoenixRest = ({
   base = PHOENIX_API, fetchImpl = globalThis.fetch, timeoutMs = 8000, retries = 1, retries429 = 2,
-  minIntervalMs = 340, cacheMs = 0, now = () => new Date(), wait = sleep,
+  limit = { burst: 15, perSec: 1 }, cacheMs = 0, now = () => new Date(), wait = sleep,
 } = {}) => {
-  let nextSlot = 0; // pacing: the earliest time the next request may start
+  // Token bucket (limit: null disables it — tests on captured fixtures). Reservations are taken synchronously,
+  // so concurrent callers queue in order instead of all waking at once.
+  let tokens = limit?.burst ?? 0;
+  let last = Date.now();
   const pace = async () => {
+    if (!limit) return;
     const t = Date.now();
-    const at = Math.max(t, nextSlot);
-    nextSlot = at + minIntervalMs;
-    if (at > t) await wait(at - t);
+    tokens = Math.min(limit.burst, tokens + ((t - last) / 1000) * limit.perSec);
+    last = t;
+    tokens -= 1;
+    if (tokens < 0) await wait((-tokens / limit.perSec) * 1000);
   };
   const cache = new Map(); // path -> { until, promise }
   const call = async (method, path, body) => {

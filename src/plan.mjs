@@ -103,7 +103,7 @@ export const createReins = ({ px, policyStore, journal, tierB = () => ({ enabled
     if (violations.length) {
       const fits = await findFits({
         facts, order, violations, evalOn: ctxFor(policy, ordersToday, 0), maxCandidates,
-        factsFor: (s) => gatherFacts(px, s, { now, withSession: false }),
+        factsFor: (s) => gatherFacts(px, s, { now, withSession: false, lite: true }),
         candidates: async ({ calendarRefusal }) => {
           const [m, s] = await Promise.all([px.markets(), px.statsLatest().catch(() => ({ body: null }))]);
           return rankCandidates({ markets: m.body, stats: s.body, policy, exclude: facts.symbol, calendarRefusal });

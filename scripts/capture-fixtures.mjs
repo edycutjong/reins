@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { PHOENIX_API, createPhoenixRest } from "../src/phoenix/rest.mjs";
 
-const px = createPhoenixRest({ minIntervalMs: 400 }); // paced: Phoenix 429s a burst of more than ~7
+const px = createPhoenixRest(); // token bucket under the measured limit (evidence/phoenix-rate-limit.json)
 
 const label = process.argv[2];
 if (!label || !/^[a-z0-9-]+$/.test(label)) {

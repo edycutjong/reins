@@ -1,0 +1,769 @@
+{
+ "note": "every run is kept; read them together",
+ "runs": [
+  {
+   "measuredAt": "2026-12-05T00:04:33.896Z",
+   "endpoint": "https://perp-api.phoenix.trade/v1/market/SOL/mark-price",
+   "burst": {
+    "requests": 45,
+    "ok": 23,
+    "tooMany": 22,
+    "firstTooManyAt": 20,
+    "retryAfter": [
+     "2"
+    ],
+    "rows": [
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 350,
+      "at": "2026-12-05T00:04:15.631Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 274,
+      "at": "2026-12-05T00:04:15.982Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 92,
+      "at": "2026-12-05T00:04:16.256Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 92,
+      "at": "2026-12-05T00:04:16.348Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 271,
+      "at": "2026-12-05T00:04:16.440Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 96,
+      "at": "2026-12-05T00:04:16.711Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 97,
+      "at": "2026-12-05T00:04:16.807Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 96,
+      "at": "2026-12-05T00:04:16.904Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 265,
+      "at": "2026-12-05T00:04:17.000Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 91,
+      "at": "2026-12-05T00:04:17.266Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 95,
+      "at": "2026-12-05T00:04:17.357Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 92,
+      "at": "2026-12-05T00:04:17.452Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 94,
+      "at": "2026-12-05T00:04:17.544Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 265,
+      "at": "2026-12-05T00:04:17.638Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 265,
+      "at": "2026-12-05T00:04:17.903Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 100,
+      "at": "2026-12-05T00:04:18.168Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 94,
+      "at": "2026-12-05T00:04:18.269Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 94,
+      "at": "2026-12-05T00:04:18.363Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 94,
+      "at": "2026-12-05T00:04:18.457Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 99,
+      "at": "2026-12-05T00:04:18.551Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 98,
+      "at": "2026-12-05T00:04:18.650Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 96,
+      "at": "2026-12-05T00:04:18.748Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 98,
+      "at": "2026-12-05T00:04:18.844Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 94,
+      "at": "2026-12-05T00:04:18.942Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 267,
+      "at": "2026-12-05T00:04:19.036Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 95,
+      "at": "2026-12-05T00:04:19.303Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 95,
+      "at": "2026-12-05T00:04:19.398Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 263,
+      "at": "2026-12-05T00:04:19.493Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 95,
+      "at": "2026-12-05T00:04:19.756Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 93,
+      "at": "2026-12-05T00:04:19.851Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 96,
+      "at": "2026-12-05T00:04:19.944Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 268,
+      "at": "2026-12-05T00:04:20.040Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 97,
+      "at": "2026-12-05T00:04:20.308Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 282,
+      "at": "2026-12-05T00:04:20.405Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 99,
+      "at": "2026-12-05T00:04:20.687Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 100,
+      "at": "2026-12-05T00:04:20.786Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 99,
+      "at": "2026-12-05T00:04:20.886Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 99,
+      "at": "2026-12-05T00:04:20.985Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 292,
+      "at": "2026-12-05T00:04:21.084Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 102,
+      "at": "2026-12-05T00:04:21.376Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 102,
+      "at": "2026-12-05T00:04:21.478Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 267,
+      "at": "2026-12-05T00:04:21.580Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 95,
+      "at": "2026-12-05T00:04:21.847Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 94,
+      "at": "2026-12-05T00:04:21.942Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 93,
+      "at": "2026-12-05T00:04:22.036Z"
+     }
+    ]
+   },
+   "pacedEvery340ms": {
+    "requests": 15,
+    "ok": 11,
+    "tooMany": 4,
+    "rows": [
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 292,
+      "at": "2026-12-05T00:04:26.130Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 272,
+      "at": "2026-12-05T00:04:26.764Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 103,
+      "at": "2026-12-05T00:04:27.377Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 261,
+      "at": "2026-12-05T00:04:27.821Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 92,
+      "at": "2026-12-05T00:04:28.424Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 92,
+      "at": "2026-12-05T00:04:28.856Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 93,
+      "at": "2026-12-05T00:04:29.290Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 264,
+      "at": "2026-12-05T00:04:29.724Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 96,
+      "at": "2026-12-05T00:04:30.329Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 285,
+      "at": "2026-12-05T00:04:30.766Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 257,
+      "at": "2026-12-05T00:04:31.392Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 92,
+      "at": "2026-12-05T00:04:31.989Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 91,
+      "at": "2026-12-05T00:04:32.422Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 93,
+      "at": "2026-12-05T00:04:32.855Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 266,
+      "at": "2026-12-05T00:04:33.289Z"
+     }
+    ]
+   }
+  },
+  {
+   "measuredAt": "2026-12-05T00:06:30.176Z",
+   "endpoint": "https://perp-api.phoenix.trade/v1/market/SOL/mark-price",
+   "burst": {
+    "requests": 45,
+    "ok": 26,
+    "tooMany": 19,
+    "firstTooManyAt": 23,
+    "retryAfter": [
+     "2"
+    ],
+    "rows": [
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 402,
+      "at": "2026-12-05T00:06:11.743Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 114,
+      "at": "2026-12-05T00:06:12.148Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 264,
+      "at": "2026-12-05T00:06:12.262Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 94,
+      "at": "2026-12-05T00:06:12.526Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 97,
+      "at": "2026-12-05T00:06:12.620Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 261,
+      "at": "2026-12-05T00:06:12.717Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 93,
+      "at": "2026-12-05T00:06:12.978Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 95,
+      "at": "2026-12-05T00:06:13.071Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 104,
+      "at": "2026-12-05T00:06:13.166Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 97,
+      "at": "2026-12-05T00:06:13.270Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 96,
+      "at": "2026-12-05T00:06:13.367Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 267,
+      "at": "2026-12-05T00:06:13.463Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 264,
+      "at": "2026-12-05T00:06:13.730Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 97,
+      "at": "2026-12-05T00:06:13.994Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 102,
+      "at": "2026-12-05T00:06:14.091Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 262,
+      "at": "2026-12-05T00:06:14.193Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 95,
+      "at": "2026-12-05T00:06:14.455Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 95,
+      "at": "2026-12-05T00:06:14.550Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 96,
+      "at": "2026-12-05T00:06:14.645Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 96,
+      "at": "2026-12-05T00:06:14.741Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 95,
+      "at": "2026-12-05T00:06:14.838Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 98,
+      "at": "2026-12-05T00:06:14.933Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 94,
+      "at": "2026-12-05T00:06:15.031Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 262,
+      "at": "2026-12-05T00:06:15.125Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 96,
+      "at": "2026-12-05T00:06:15.387Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 312,
+      "at": "2026-12-05T00:06:15.483Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 95,
+      "at": "2026-12-05T00:06:15.795Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 291,
+      "at": "2026-12-05T00:06:15.890Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 289,
+      "at": "2026-12-05T00:06:16.181Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 105,
+      "at": "2026-12-05T00:06:16.470Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 271,
+      "at": "2026-12-05T00:06:16.575Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 97,
+      "at": "2026-12-05T00:06:16.846Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 96,
+      "at": "2026-12-05T00:06:16.943Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 269,
+      "at": "2026-12-05T00:06:17.039Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 97,
+      "at": "2026-12-05T00:06:17.308Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 97,
+      "at": "2026-12-05T00:06:17.405Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 265,
+      "at": "2026-12-05T00:06:17.502Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 96,
+      "at": "2026-12-05T00:06:17.767Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 95,
+      "at": "2026-12-05T00:06:17.863Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 94,
+      "at": "2026-12-05T00:06:17.958Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 263,
+      "at": "2026-12-05T00:06:18.052Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 96,
+      "at": "2026-12-05T00:06:18.315Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 93,
+      "at": "2026-12-05T00:06:18.411Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 94,
+      "at": "2026-12-05T00:06:18.504Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 95,
+      "at": "2026-12-05T00:06:18.598Z"
+     }
+    ]
+   },
+   "pacedEvery340ms": {
+    "requests": 15,
+    "ok": 11,
+    "tooMany": 4,
+    "rows": [
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 284,
+      "at": "2026-12-05T00:06:22.695Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 95,
+      "at": "2026-12-05T00:06:23.321Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 99,
+      "at": "2026-12-05T00:06:23.759Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 262,
+      "at": "2026-12-05T00:06:24.200Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 94,
+      "at": "2026-12-05T00:06:24.803Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 108,
+      "at": "2026-12-05T00:06:25.242Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 296,
+      "at": "2026-12-05T00:06:25.692Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 97,
+      "at": "2026-12-05T00:06:26.331Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 105,
+      "at": "2026-12-05T00:06:26.771Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 265,
+      "at": "2026-12-05T00:06:27.218Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 95,
+      "at": "2026-12-05T00:06:27.824Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 260,
+      "at": "2026-12-05T00:06:28.262Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 93,
+      "at": "2026-12-05T00:06:28.865Z"
+     },
+     {
+      "status": 200,
+      "retryAfter": null,
+      "ms": 96,
+      "at": "2026-12-05T00:06:29.299Z"
+     },
+     {
+      "status": 429,
+      "retryAfter": "2",
+      "ms": 96,
+      "at": "2026-12-05T00:06:29.737Z"
+     }
+    ]
+   }
+  }
+ ]
+}

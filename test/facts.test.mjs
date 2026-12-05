@@ -86,3 +86,14 @@ describe("calendar session (Phoenix calendar JSON, US Eastern)", () => {
     expect(sessionAt(old, new Date("2026-12-12T15:00:00Z")).mode).toBe("INTERNAL");
   });
 });
+
+describe("lite facts (what-fits candidates)", () => {
+  it("market params from the markets list, mark from the stats feed, each cited", async () => {
+    const px = fixturePx(OPEN);
+    const f = await gatherFacts(px, "BTC", { now: () => capturedAt(OPEN), lite: true, withSession: false });
+    expect(f.sources.map((s) => s.endpoint)).toEqual(["/v1/view/exchange/status", "/v1/view/exchange/markets", "/v1/market/BTC/next-market-calendar-transition", "/v1/funding/BTC/rates", "/v1/view/orderbook/BTC", "/v1/markets/stats/latest"]);
+    const full = await gatherFacts(fixturePx(OPEN), "BTC", { now: () => capturedAt(OPEN) });
+    expect(f.leverageTiers).toEqual(full.leverageTiers);
+    expect(Math.abs(f.markPriceUsd - full.markPriceUsd) / full.markPriceUsd).toBeLessThan(0.01);
+  });
+});

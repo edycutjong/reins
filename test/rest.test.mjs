@@ -34,19 +34,19 @@ describe("phoenix rest client", () => {
     const waits = [];
     const r429 = { ...reply(429, "slow down"), headers: { get: (h) => (h === "retry-after" ? "2" : null) } };
     const f = fake(r429, reply(200, { ok: 1 }));
-    const r = await createPhoenixRest({ base: "https://x", fetchImpl: f, minIntervalMs: 0, wait: async (ms) => { waits.push(ms); } }).markets();
+    const r = await createPhoenixRest({ base: "https://x", fetchImpl: f, limit: null, wait: async (ms) => { waits.push(ms); } }).markets();
     expect(r.body).toEqual({ ok: 1 });
     expect(waits).toContain(2000);
   });
   it("gives up after retries429 and surfaces the 429", async () => {
     const r429 = () => ({ ...reply(429, "slow down"), headers: { get: () => "1" } });
     const f = fake(r429(), r429(), r429());
-    await expect(createPhoenixRest({ base: "https://x", fetchImpl: f, minIntervalMs: 0, wait: async () => {} }).markets()).rejects.toMatchObject({ status: 429 });
+    await expect(createPhoenixRest({ base: "https://x", fetchImpl: f, limit: null, wait: async () => {} }).markets()).rejects.toMatchObject({ status: 429 });
     expect(f.calls.length).toBe(3);
   });
   it("caches a GET for cacheMs (one call), never caches a failure, and fresh bypasses it", async () => {
     const f = fake(reply(200, { a: 1 }), reply(200, { a: 2 }));
-    const px = createPhoenixRest({ base: "https://x", fetchImpl: f, minIntervalMs: 0, cacheMs: 10_000 });
+    const px = createPhoenixRest({ base: "https://x", fetchImpl: f, limit: null, cacheMs: 10_000 });
     expect((await px.markets()).body).toEqual({ a: 1 });
     expect((await px.markets()).body).toEqual({ a: 1 });
     expect((await px.markets({ fresh: true })).body).toEqual({ a: 2 });

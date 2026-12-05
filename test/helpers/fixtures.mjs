@@ -29,7 +29,7 @@ export const fixtureFetch = (label, { override = {}, fail = {} } = {}) => {
 
 export const fixturePx = (label, opts) => {
   const fetchImpl = fixtureFetch(label, opts);
-  const px = createPhoenixRest({ base: "https://perp-api.phoenix.trade", fetchImpl, minIntervalMs: 0, retries: 0, retries429: 0 });
+  const px = createPhoenixRest({ base: "https://perp-api.phoenix.trade", fetchImpl, limit: null, retries: 0, retries429: 0 });
   px.calls = fetchImpl.calls;
   return px;
 };

@@ -25,8 +25,8 @@ const ET = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", week
 const etParts = (d) => Object.fromEntries(ET.formatToParts(d).map((p) => [p.type, p.value]));
 
 // The calendar session in force at `at` (mode e.g. CASH_SESSION, OVERNIGHT, INTERNAL), from the calendar JSON.
-// Accepts both shapes Phoenix has served: weeklySchedule.{Day}.sessions[{start,end,mode}] (2026-12-05 00:00Z)
-// and weekly_schedule.{Day}.{MODE:[{start,end}]} (2026-12-04 23:05Z probe).
+// The market-calendar endpoint returns the calendar twice, in two shapes: `calendar` (weeklySchedule.{Day}.sessions
+// [{start,end,mode}]) and `rawJson` (a string: weekly_schedule.{Day}.{MODE:[{start,end}]}). Both are accepted.
 export const sessionAt = (calendar, at) => {
   if (!calendar) return null;
   const p = etParts(at);
@@ -45,7 +45,9 @@ export const sessionAt = (calendar, at) => {
   return { mode: hit?.mode ?? "NONE", etDate: date, etWeekday: day, etTime: hms.slice(0, 5), override: Boolean(overrides[date]) };
 };
 
-export const gatherFacts = async (px, symbol, { fresh = false, now = () => new Date(), withSession = true } = {}) => {
+// lite: for "what fits" candidates — market params come from the (cached) markets list and the mark from the
+// (cached) stats feed, both cited as such, so checking an alternative market costs 3 new Phoenix calls, not 6.
+export const gatherFacts = async (px, symbol, { fresh = false, now = () => new Date(), withSession = true, lite = false } = {}) => {
   const sym = String(symbol).toUpperCase();
   const o = { fresh };
   const sources = [];
@@ -63,7 +65,14 @@ export const gatherFacts = async (px, symbol, { fresh = false, now = () => new D
   };
 
   const status = cite(await need("/v1/view/exchange/status", px.exchangeStatus(o)), ["runningState", "active", "gated"]);
-  const m = cite(await need(`/v1/view/exchange/market/${sym}`, px.market(sym, o)), ["marketStatus", "leverageTiers", "isolatedOnly", "takerFee", "riskFactors", "openInterestCapBaseLots", "statsSnapshot.openInterestBaseLots", "metadata.earningsDatesV2", "metadata.assetClass"]);
+  const MARKET_FIELDS = ["marketStatus", "leverageTiers", "isolatedOnly", "takerFee", "riskFactors", "openInterestCapBaseLots", "statsSnapshot.openInterestBaseLots", "metadata.earningsDatesV2", "metadata.assetClass"];
+  let m;
+  if (lite) {
+    const list = await need("/v1/view/exchange/markets", px.markets(o));
+    const entry = (list.body ?? []).find((x) => x.symbol === sym);
+    if (!entry) throw new UnknownMarket(sym);
+    m = cite({ ...list, body: entry }, MARKET_FIELDS.map((f) => `[${sym}].${f}`));
+  } else m = cite(await need(`/v1/view/exchange/market/${sym}`, px.market(sym, o)), MARKET_FIELDS);
 
   // Calendar: Phoenix answers 404 market_calendar_not_configured for 24/7 markets (crypto, FX). That is a fact.
   let calendar;
@@ -95,7 +104,13 @@ export const gatherFacts = async (px, symbol, { fresh = false, now = () => new D
     : null;
 
   const ob = cite(await need(`/v1/view/orderbook/${sym}`, px.orderbook(sym, o)), ["bids", "asks", "mid", "slot"]);
-  const mk = cite(await need(`/v1/market/${sym}/mark-price`, px.markPrice(sym, o)), ["markPrice.price", "markPrice.slot"]);
+  let mk = null;
+  if (lite) {
+    const st = await px.statsLatest(o).catch(() => null);
+    const row = st?.body?.markets?.find((x) => x.symbol === sym);
+    if (row?.mark_price > 0) mk = cite({ ...st, body: { markPrice: { price: row.mark_price, slot: null } } }, [`[${sym}].mark_price`]);
+  }
+  mk ??= cite(await need(`/v1/market/${sym}/mark-price`, px.markPrice(sym, o)), ["markPrice.price", "markPrice.slot"]);
   const markPriceUsd = Number(mk.markPrice?.price);
   if (!(markPriceUsd > 0)) throw new ReinsUnavailable(`/v1/market/${sym}/mark-price`, 200, "no usable mark price");
 
