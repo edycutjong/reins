@@ -20,7 +20,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Phoenix's Retry-After says (capped at 3 s). Any other 4xx is Phoenix's answer and is thrown as-is.
 export const createPhoenixRest = ({
   base = PHOENIX_API, fetchImpl = globalThis.fetch, timeoutMs = 8000, retries = 1, retries429 = 2,
-  limit = { burst: 15, perSec: 1 }, cacheMs = 0, now = () => new Date(), wait = sleep,
+  limit = { burst: 15, perSec: 1 }, maxWaitMs = Infinity, cacheMs = 0, now = () => new Date(), wait = sleep,
 } = {}) => {
   // Token bucket (limit: null disables it — tests on captured fixtures). Reservations are taken synchronously,
   // so concurrent callers queue in order instead of all waking at once.
@@ -31,6 +31,9 @@ export const createPhoenixRest = ({
     const t = Date.now();
     tokens = Math.min(limit.burst, tokens + ((t - last) / 1000) * limit.perSec);
     last = t;
+    // A shared server (the live page) must not queue a visitor for half a minute behind Phoenix's public limit:
+    // past maxWaitMs it says so, and Reins answers "no verdict" instead of making the visitor wait.
+    if ((-(tokens - 1) / limit.perSec) * 1000 > maxWaitMs) throw new PhoenixHttpError("GET", "(rate-limit queue)", 429, `Phoenix's public rate limit (~1 request/s) is saturated; retry in ${Math.ceil(-(tokens - 1) / limit.perSec)} s`);
     tokens -= 1;
     if (tokens < 0) await wait((-tokens / limit.perSec) * 1000);
   };

@@ -1,0 +1,29 @@
+{
+  "base": "https://reins.edycu.dev",
+  "measuredAt": "2026-12-05T01:36:51.702Z",
+  "vantage": "Edy-MBP-M1-Max.local (client side; includes network to the edge)",
+  "results": [
+    {
+      "name": "GET /api/hero (CDN bypassed: a real computation)",
+      "n": 5,
+      "p50_ms": 13495,
+      "p95_ms": 16501,
+      "max_ms": 16501
+    },
+    {
+      "name": "GET /api/hero (as the page loads it: CDN-cached copy)",
+      "n": 5,
+      "p50_ms": 59,
+      "p95_ms": 13510,
+      "max_ms": 13510
+    },
+    {
+      "name": "POST /api/plan (fresh order, 1.1 s apart)",
+      "n": 20,
+      "p50_ms": 3894,
+      "p95_ms": 13902,
+      "max_ms": 13903
+    }
+  ],
+  "failures": []
+}

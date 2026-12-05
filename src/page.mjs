@@ -8,6 +8,7 @@ import presetJson from "../policies/page.json" with { type: "json" }; // static 
 import { PolicySchema } from "./policy.mjs";
 import { createPhoenixRest } from "./phoenix/rest.mjs";
 import { listMarkets } from "./markets.mjs";
+import { stampOf } from "./labels.mjs";
 import { pickRung } from "./ladder.mjs";
 
 export const MARKETS_CACHE_MS = 10000; // a typed order never uses Phoenix data older than this (spec: ≤ 15 s)
@@ -18,7 +19,7 @@ const presetPolicy = () => structuredClone(presetJson);
 export const pagePolicy = (overrides = {}) => PolicySchema.parse({ ...presetPolicy(), maxPlansPerMinute: 600, ...overrides });
 
 let px; // one Phoenix client per warm instance: its token bucket and 8 s GET cache are shared by every visitor
-export const sharedPx = () => (px ??= createPhoenixRest({ cacheMs: MARKETS_CACHE_MS }));
+export const sharedPx = () => (px ??= createPhoenixRest({ cacheMs: MARKETS_CACHE_MS, maxWaitMs: 9000 }));
 
 const instances = new Map(); // policy JSON → reins (a few distinct policies at most)
 const reinsFor = (policy) => {
@@ -52,7 +53,7 @@ export const plan = async (body = {}) => {
   catch (e) { return { status: 400, body: { verdict: "refused", refused_by: "reins", violations: [{ rule: "badPolicy", detail: e.issues?.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") ?? e.message }], tier: "A" } }; }
   try {
     const r = await reinsFor(policy).plan(order, { client: "page" });
-    return { status: 200, body: { ...r, policyApplied: policy, customPolicy: Boolean(over && Object.keys(over).length) } };
+    return { status: 200, body: { ...r, stamp: stampOf(r), policyApplied: policy, customPolicy: Boolean(over && Object.keys(over).length) } };
   } catch (e) {
     return { status: 503, body: REF(e) };
   }
@@ -72,6 +73,6 @@ export const hero = async () => {
     const rung = await pickRung(sharedPx(), policy);
     const t1 = Date.now();
     const r = await reinsFor(policy).plan(rung.order, { client: "page-hero" });
-    return { status: 200, body: { rung: rung.rung, label: rung.label, why: rung.why, rung1Returns: rung.rung1Returns, order: rung.order, result: r, policyApplied: policy, serverMs: { pickRung: t1 - t0, plan: Date.now() - t1 } } };
+    return { status: 200, body: { rung: rung.rung, label: rung.label, why: rung.why, rung1Returns: rung.rung1Returns, order: rung.order, result: { ...r, stamp: stampOf(r) }, policyApplied: policy, serverMs: { pickRung: t1 - t0, plan: Date.now() - t1 } } };
   } catch (e) { return { status: 503, body: REF(e) }; }
 };

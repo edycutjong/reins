@@ -8,6 +8,7 @@
 //   reins mcp                          stdio MCP server for Claude Code / Codex CLI
 //   reins delegate --owner <pubkey> [--agent <pubkey>] [--pda N]   unsigned DelegateTrader for the HUMAN to sign
 //                  [--owner-key <path> --send]                      …or the human signs + sends it themselves
+import { stampOf } from "./labels.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { buildReins, PRESETS } from "./reins.mjs";
 import { listMarkets } from "./markets.mjs";
@@ -27,7 +28,8 @@ const USAGE = "usage: reins plan <SYMBOL> <long|short> <notionalUsd> --lev <N> [
 
 const ticket = (r) => {
   const c = r.card;
-  out(`${r.verdict === "cleared" ? "CLEARED" : "REFUSED"}${r.refused_by && r.refused_by !== "policy" ? ` (by ${r.refused_by})` : ""} · ${r.tierLabel ?? ""}`);
+  out(`── ${stampOf(r)} ──${r.refused_by && r.refused_by !== "policy" ? ` (by ${r.refused_by})` : ""}`);
+  out(r.tierLabel ?? "");
   if (c) {
     out(`  ${c.symbol} ${c.side} $${r2(c.notionalUsd)} at ${c.leverage}× · margin $${r2(c.marginUsd)} · mark $${r2(c.markPriceUsd)} · ${c.sizeBaseLots} base lots`);
     out(`  liquidation $${r2(c.liquidation.priceUsd)} (${r2(c.liquidation.distancePct)} % away) — ${c.liquidation.source}`);

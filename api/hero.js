@@ -14,6 +14,6 @@ export default async function handler(req, res) {
   try { out = await hero(); } catch (e) { return res.status(400).json({ error: "bad request body", detail: e.message }); }
   // Public Phoenix data, identical for every visitor: the CDN shares one computation across judges so Phoenix's
   // ~1 request/s public limit is spent once per window, not once per page load. The page shows the data's fetchedAt.
-  res.setHeader("cache-control", out.status === 200 ? "public, s-maxage=20, stale-while-revalidate=40" : "no-store");
+  res.setHeader("cache-control", out.status === 200 ? "public, s-maxage=30, stale-while-revalidate=120" : "no-store");
   return res.status(out.status).json(out.body);
 }

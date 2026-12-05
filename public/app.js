@@ -50,11 +50,8 @@ async function api(path, init) {
 }
 
 function stampHtml(res) {
-  if (res.verdict === "cleared") return ["CLEARED", "cleared"];
-  if (res.verdict === "no_verdict") return ["No verdict · Phoenix unreachable", "none"];
-  const v = res.violations ?? [];
-  if (!v.length) return ["REFUSED", ""];
-  return [`Refused · ${labelOf(v[0].rule)}${v.length > 1 ? ` +${v.length - 1}` : ""}`, ""];
+  const text = res.stamp ?? (res.verdict === "no_verdict" ? "No verdict · Phoenix unreachable" : "Refused"); // text comes from the server's verdict (src/labels.mjs)
+  return [text, res.verdict === "cleared" ? "cleared" : res.verdict === "no_verdict" || res.refused_by === "reins-unavailable" ? "none" : ""];
 }
 function showStamp(text, cls) {
   const el = $("stamp");
