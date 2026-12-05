@@ -92,6 +92,16 @@ describe("Tier B signs only under the policy the owner pinned", () => {
     expect((await run(REVOKE)).r.violations[0]).toMatchObject({ rule: "policyPinMismatch", value: "revoked" });
     expect((await run(null)).r.violations[0]).toMatchObject({ rule: "policyPinMismatch", value: "none" });
   });
+  it("an unreadable chain refuses too, before anything is built", async () => {
+    let built = false;
+    const ex = { build: async () => { built = true; return {}; }, send: async () => ({}) };
+    const rpc = { getSignaturesForAddress: () => call([{ signature: "x", slot: 1, memo: `[22] ${REVOKE}`, err: null }]), getTransaction: () => call(null) };
+    const { reins } = makeReins({ policy: { maxNotionalUsd: 40 }, tierB: tb, executor: async () => ex, pinFor: () => createPinCheck({ owner: OWNER, network: "mainnet", rpc }) });
+    const p = await reins.plan(SOL);
+    const r = await reins.place({ plan_id: p.plan_id });
+    expect(r.violations[0]).toMatchObject({ rule: "policyPinMismatch", value: "unreadable" });
+    expect(built).toBe(false);
+  });
   it("match → the order goes on to Phoenix's builder", async () => {
     const { readFileSync } = await import("node:fs");
     // pin the exact file makeReins writes (its hash is computed the same way the policy store does)
