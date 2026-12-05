@@ -13,7 +13,6 @@ const countsTowardCap = (e) => e.kind === "place" && (e.sent === true || e.sent 
 const today = (now) => now.toISOString().slice(0, 10);
 
 export const createJournal = (path = process.env.REINS_JOURNAL ?? join(reinsHome(), "journal.jsonl"), { now = () => new Date() } = {}) => {
-  let n = null;
   // A corrupt line fails closed (the daily cap cannot be counted), with a message that says where.
   const read = () => {
     if (!existsSync(path)) return [];
@@ -28,8 +27,9 @@ export const createJournal = (path = process.env.REINS_JOURNAL ?? join(reinsHome
   };
   const append = (entry) => {
     mkdirSync(dirname(path), { recursive: true });
-    if (n === null) n = read().reduce((m, e) => Math.max(m, e.n ?? 0), 0);
-    const row = { n: ++n, ts: now().toISOString(), ...entry };
+    // Numbered from the file each time, so a CLI and an MCP server writing the same journal do not reuse numbers.
+    const n = read().reduce((m, e) => Math.max(m, e.n ?? 0), 0) + 1;
+    const row = { n, ts: now().toISOString(), ...entry };
     appendFileSync(path, JSON.stringify(row, big) + "\n");
     return row;
   };

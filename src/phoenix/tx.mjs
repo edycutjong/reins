@@ -69,19 +69,27 @@ export const createExecutor = ({ px, rpc, signer, owner = null, pdaIndex = 0, sl
       const tx = await signTransactionMessageWithSigners(msg);
       const signature = getSignatureFromTransaction(tx);
       const wire = getBase64EncodedWireTransaction(tx);
-      await rpc.sendTransaction(wire, { encoding: "base64", preflightCommitment: "confirmed", skipPreflight: false }).send();
-      // Confirm, then re-read the landed transaction (slot + program error) — the receipt is the chain's, not ours.
-      const until = Date.now() + confirmTimeoutMs;
-      let status = null;
-      while (Date.now() < until) {
-        const { value } = await rpc.getSignatureStatuses([signature]).send();
-        status = value[0];
-        if (status && (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")) break;
-        await sleep(1000);
+      try {
+        await rpc.sendTransaction(wire, { encoding: "base64", preflightCommitment: "confirmed", skipPreflight: false }).send();
+      } catch (e) {
+        throw Object.assign(e, { signature, submitted: false }); // preflight / RPC refused: nothing landed
       }
-      if (!status) return { signature, slot: null, txStatus: "unconfirmed", err: null };
-      const got = await rpc.getTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0, encoding: "json" }).send();
-      return { signature, slot: got?.slot != null ? Number(got.slot) : Number(status.slot), txStatus: got?.meta?.err || status.err ? "failed" : "confirmed", err: got?.meta?.err ?? status.err ?? null };
+      // Confirm, then re-read the landed transaction (slot + program error) — the receipt is the chain's, not ours.
+      try {
+        const until = Date.now() + confirmTimeoutMs;
+        let status = null;
+        while (Date.now() < until) {
+          const { value } = await rpc.getSignatureStatuses([signature]).send();
+          status = value[0];
+          if (status && (status.confirmationStatus === "confirmed" || status.confirmationStatus === "finalized")) break;
+          await sleep(1000);
+        }
+        if (!status) return { signature, slot: null, txStatus: "unconfirmed", err: null };
+        const got = await rpc.getTransaction(signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0, encoding: "json" }).send();
+        return { signature, slot: got?.slot != null ? Number(got.slot) : Number(status.slot), txStatus: got?.meta?.err || status.err ? "failed" : "confirmed", err: got?.meta?.err ?? status.err ?? null };
+      } catch (e) {
+        throw Object.assign(e, { signature, submitted: true }); // submitted; the order may have landed
+      }
     },
   };
 };

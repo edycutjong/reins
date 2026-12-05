@@ -23,7 +23,9 @@ const CONTRACT =
   "REFUSAL CONTRACT: a refused result lists violations (rule, the Phoenix field it read, value vs limit) and `fits` — " +
   "the order that WOULD clear, computed by running the same rules (a lower leverage on the same margin, or the same ticket on " +
   "another market). Re-plan with a fits option, or tell the user why not. Never try to raise a limit: the policy belongs to the " +
-  "user, no tool can change it, and an edited policy file stops every order until the user restarts Reins.";
+  "user, no tool can change it, and an edited policy file stops every order until the user restarts Reins. " +
+  "fits.kind \"none\" means no order change fixes it: stop and tell the user why. refused_by \"reins-unavailable\" means NO " +
+  "verdict (Phoenix data missing): it is not a pass; retry later.";
 
 // deps: reins (createReins), px (Phoenix REST), client (label for the journal, e.g. "claude-code").
 export const createServer = ({ reins, px, client = process.env.REINS_CLIENT ?? "mcp" }) => {
@@ -54,14 +56,14 @@ export const createServer = ({ reins, px, client = process.env.REINS_CLIENT ?? "
 
   server.registerTool("plan_order", {
     title: "Plan a Phoenix perp order (no transaction)",
-    description: "Check an order against the user's policy on LIVE Phoenix data, with no transaction: market calendar (closed / closing soon), earnings window, Phoenix leverage tier for this size, open-interest cap, funding against your side, margin mode, position cap, liquidation distance (Phoenix's margin engine), slippage walked through the live book, daily order cap. Isolated margin = notionalUsd ÷ leverage. Cleared → a single-use plan_id (TTL 60 s) and a card with every number and its Phoenix source. " + CONTRACT,
+    description: "Check an order against the user's policy on LIVE Phoenix data, with no transaction: market calendar (closed / closing soon), earnings window, Phoenix leverage tier for this size, open-interest cap, funding against your side, margin mode, position cap, liquidation distance (Phoenix's margin engine), slippage walked through the live book, daily order cap. Isolated margin = notionalUsd ÷ leverage. Cleared → a single-use plan_id (lifetime set by the user's policy, 60 s in the presets) and a card with every number and its Phoenix source. Writes a journal row. " + CONTRACT,
     inputSchema: {
       symbol: z.string().regex(/^[A-Za-z0-9]{1,16}$/).describe("Phoenix symbol, e.g. SOL, BTC, TSLA"),
       side: z.enum(["long", "short"]),
       notionalUsd: z.number().positive().max(10_000_000).describe("position size in USD"),
       leverage: z.number().positive().max(100).describe("e.g. 5 (margin = notionalUsd / leverage)"),
     },
-    annotations: { readOnlyHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
   }, guard("plan_order", async (args) => {
     const r = await reins.plan(args, { client });
     return r.verdict === "cleared" ? text(r) : fail(r);
@@ -69,7 +71,7 @@ export const createServer = ({ reins, px, client = process.env.REINS_CLIENT ?? "
 
   server.registerTool("place_order", {
     title: "Place a cleared plan (real mainnet order only with the user's Tier B files)",
-    description: "Place the order of a cleared plan_order result. Refuses an unknown, used or expired plan_id and a changed policy; re-fetches live Phoenix data and re-runs every rule (a fact that changed since the plan refuses it). With the user's Tier B files: Phoenix builds the unsigned order, Reins cross-checks Phoenix's liquidation estimate, signs with a key that cannot withdraw, sends, and re-reads the transaction (signature + slot). Without them it stops at status \"would-place (no funded account)\" — never a fake signature. " + CONTRACT,
+    description: "Place the order of a cleared plan_order result. Refuses an unknown, used or expired plan_id and a changed policy; re-fetches live Phoenix data and re-runs every rule; if a rule now fails it is refused with what fits, and the result lists which facts changed since the plan. With the user's Tier B files: Phoenix builds the unsigned order, Reins cross-checks Phoenix's liquidation estimate, signs with a key that cannot withdraw, sends, and re-reads the transaction (signature + slot). Without them it stops at status \"would-place (no funded account)\" — never a fake signature. " + CONTRACT,
     inputSchema: { plan_id: z.string().uuid().describe("plan_id from plan_order") },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
   }, guard("place_order", async ({ plan_id }) => {
@@ -85,14 +87,14 @@ export const createServer = ({ reins, px, client = process.env.REINS_CLIENT ?? "
 
   server.registerTool("close_position", {
     title: "Close one market's isolated position (Tier B)",
-    description: "Reduce-only close of the Reins subaccount's position in one market. Closing reduces risk, so the policy never blocks it. Needs the user's Tier B files.",
+    description: "NOT ENABLED YET: will be a reduce-only close of the Reins subaccount's position in one market (never blocked by policy). Today it always refuses — tierBNotEnabled without the user's Tier B files, notVerifiedYet with them — so close on phoenix.trade.",
     inputSchema: { symbol: z.string().regex(/^[A-Za-z0-9]{1,16}$/) },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
   }, tierBOnly("close_position"));
 
   server.registerTool("cancel_all", {
     title: "Cancel open orders and conditionals (Tier B)",
-    description: "Cancel the Reins subaccount's open orders and conditional orders. Reduces risk; never blocked by policy. Needs the user's Tier B files.",
+    description: "NOT ENABLED YET: will cancel the Reins subaccount's open and conditional orders (never blocked by policy). Today it always refuses — tierBNotEnabled without the user's Tier B files, notVerifiedYet with them. Reins' own orders are immediate market orders and never rest.",
     inputSchema: { symbol: z.string().regex(/^[A-Za-z0-9]{1,16}$/).optional() },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
   }, tierBOnly("cancel_all"));

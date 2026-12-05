@@ -19,7 +19,7 @@ const rules = (vs) => vs.map((v) => v.rule);
 
 describe("baseline", () => {
   it("SOL long $250 at 5× clears every rule on the page policy", () => expect(run(SOL, {})).toEqual([]));
-  it("every rule id is listed once", () => { expect(new Set(RULE_IDS).size).toBe(RULE_IDS.length); expect(RULES.length).toBe(15); });
+  it("every rule id is listed once", () => { expect(new Set(RULE_IDS).size).toBe(RULE_IDS.length); expect(RULES.length).toBe(16); });
 });
 
 describe("exchange / market state", () => {

@@ -5,6 +5,8 @@ const SIG = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
 const cell = (v) => String(v ?? "–").replace(/\|/g, "\\|").replace(/\n/g, " ");
 const money = (x) => (x == null ? "–" : `$${Math.round(x * 100) / 100}`);
 export const solscan = (sig) => `https://solscan.io/tx/${sig}`;
+// Only a receipt the chain confirmed (success or program failure) gets a link; "unconfirmed" never does.
+const linkable = (r) => r.kind === "receipt" && SIG.test(r.signature ?? "") && (r.txStatus === "confirmed" || r.txStatus === "failed");
 
 const fitsText = (f) => {
   if (!f) return "–";
@@ -30,7 +32,8 @@ export const renderDemo = (rows, { title = "Reins — journal excerpt" } = {}) =
     if (r.kind === "refusal") last = fitsText(r.fits);
     else if (r.kind === "plan") last = `plan_id ${String(r.plan_id).slice(0, 8)}…, liquidation ${r.liq?.distancePct ?? "–"} % away (${r.liq?.hypothetical ? "hypothetical account" : r.liq?.source ?? "–"})`;
     else if (r.kind === "place") last = r.status ?? (r.sent === "unknown" ? "sending…" : "–");
-    else if ((r.kind === "receipt" || r.kind === "exchange_error") && SIG.test(r.signature ?? "")) last = `[\`${r.signature.slice(0, 10)}…\`](${solscan(r.signature)}) slot ${r.slot ?? "–"} · ${r.txStatus}`;
+    else if (linkable(r)) last = `[\`${r.signature.slice(0, 10)}…\`](${solscan(r.signature)}) slot ${r.slot ?? "–"} · ${r.txStatus}`;
+    else if (SIG.test(r.signature ?? "")) last = `\`${r.signature.slice(0, 10)}…\` ${r.txStatus ?? "submitted"}, not confirmed (no link until verify-receipts finds it)`;
     else if (r.kind === "exchange_error") last = r.error ?? "–";
     lines.push(`| ${r.n} | ${cell(r.ts?.replace("T", " ").slice(0, 19))} | ${cell(r.kind)} | ${cell(r.client)} | ${cell(order)} | ${cell(r.verdict ?? r.txStatus)} | ${cell(rules)} | ${cell(last)} |`);
   }
@@ -38,4 +41,4 @@ export const renderDemo = (rows, { title = "Reins — journal excerpt" } = {}) =
 };
 
 // The signatures DEMO.md links (verify-receipts re-reads exactly these).
-export const linkedSignatures = (rows) => rows.filter((r) => (r.kind === "receipt" || r.kind === "exchange_error") && SIG.test(r.signature ?? "")).map((r) => ({ n: r.n, signature: r.signature, slot: r.slot, txStatus: r.txStatus }));
+export const linkedSignatures = (rows) => rows.filter(linkable).map((r) => ({ n: r.n, signature: r.signature, slot: r.slot, txStatus: r.txStatus }));

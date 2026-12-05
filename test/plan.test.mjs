@@ -141,10 +141,10 @@ describe("Tier B gate (no real key in tests)", () => {
     expect(journal.ordersToday()).toBe(1);
   });
   it("a send failure consumes the plan (no blind retry) and is journaled", async () => {
-    const { reins, journal } = makeReins({ policy: { maxNotionalUsd: 40 }, tierB: () => ({ enabled: true, tier: "B", maxUsd: 40 }), executor: async () => ({ build: async () => ({ request: {}, instructions: [], estimatedLiquidationPriceUsd: null }), send: async () => { throw new Error("RPC 429"); } }) });
+    const { reins, journal } = makeReins({ policy: { maxNotionalUsd: 40 }, tierB: () => ({ enabled: true, tier: "B", maxUsd: 40 }), executor: async () => ({ build: async ({ a }) => ({ request: {}, instructions: [], estimatedLiquidationPriceUsd: a.liq.priceUsd }), send: async () => { throw Object.assign(new Error("RPC 429"), { signature: "7".repeat(87), submitted: true }); } }) });
     const p = await reins.plan({ ...SOL5, notionalUsd: 30 });
-    expect(await reins.place({ plan_id: p.plan_id })).toMatchObject({ verdict: "send_failed" });
-    expect(lastRow(journal)).toMatchObject({ kind: "exchange_error", stage: "send" });
+    expect(await reins.place({ plan_id: p.plan_id })).toMatchObject({ verdict: "send_failed", submitted: true, signature: "7".repeat(87) });
+    expect(lastRow(journal)).toMatchObject({ kind: "exchange_error", stage: "confirm", signature: "7".repeat(87) });
     expect((await reins.place({ plan_id: p.plan_id })).violations[0].rule).toBe("planUsed");
   });
 });

@@ -15,8 +15,9 @@ const usd = (x) => `$${r2(x).toLocaleString("en-US")}`;
 const v = (rule, o) => ({ rule, ...o });
 
 // Earnings instant for a Phoenix earningsDatesV2 row: amc (after the US close) -> 21:00 UTC that date, bmo (before the
-// open) -> 13:00 UTC, otherwise 00:00 UTC. Approximate to the hour; the window is counted in days.
-export const earningsInstant = ({ date, time }) => new Date(`${date}T${time === "amc" ? "21:00:00" : time === "bmo" ? "13:00:00" : "00:00:00"}Z`);
+// open) -> 13:00 UTC, otherwise the END of that UTC day (a same-day report with no time still counts). Approximate to
+// the hour; the window is counted in days.
+export const earningsInstant = ({ date, time }) => new Date(`${date}T${time === "amc" ? "21:00:00" : time === "bmo" ? "13:00:00" : "23:59:59"}Z`);
 
 export const RULES = [
   // Exchange / market state (Phoenix says no new risk)
@@ -39,8 +40,9 @@ export const RULES = [
   // N8a calendar: about to close
   ({ facts, policy, now }) => {
     const c = facts.calendar;
-    if (!c.configured || c.currentState !== "open" || c.nextMarketState === "open" || !c.utcNextTransition) return false;
-    const mins = (new Date(c.utcNextTransition) - now) / 60000;
+    if (!c.configured || c.currentState !== "open" || c.nextMarketState === "open") return false;
+    const mins = c.utcNextTransition ? (new Date(c.utcNextTransition) - now) / 60000 : NaN; // new Date(null) is epoch 0, not NaN
+    if (!Number.isFinite(mins)) return v("calendarUnknown", { field: "utcNextTransition", source: EP.transition(facts.symbol), value: c.utcNextTransition ?? null, limit: "a transition time", fix: "wait", detail: `Phoenix gave no usable next transition time for ${facts.symbol}; Reins cannot tell how long the market stays open` });
     return mins >= 0 && mins < policy.minMinutesToCloseTransition &&
       v("closeTransitionSoon", { field: "utcNextTransition", source: EP.transition(facts.symbol), value: c.utcNextTransition, minutesLeft: r2(mins), limit: `≥ ${policy.minMinutesToCloseTransition} min`, fix: "market", detail: `${facts.symbol} moves from open to ${c.nextMarketState} in ${Math.floor(mins)} min (${c.utcNextTransition}); your policy wants at least ${policy.minMinutesToCloseTransition} min` });
   },
@@ -61,7 +63,9 @@ export const RULES = [
       detail: a.tier.index === -1 ? `${a.sizeBaseLots} base lots is beyond Phoenix's last ${facts.symbol} leverage tier (${a.tier.maxSizeBaseLots} lots)` : `Phoenix's tier ${a.tier.index + 1} for ${a.sizeBaseLots} base lots of ${facts.symbol} allows ${a.tier.maxLeverage}×, not ${order.leverage}×`,
     }),
   // Phoenix open-interest cap (the exchange would reject it anyway; say so before a tx exists)
-  ({ facts, a }) => facts.openInterestBaseLots + a.sizeBaseLots > facts.openInterestCapBaseLots &&
+  ({ facts }) => facts.openInterestCapBaseLots == null &&
+    v("openInterestUnknown", { field: "openInterestCapBaseLots", source: EP.market(facts.symbol), value: null, limit: "a cap", fix: "wait", detail: `Phoenix returned no open-interest cap for ${facts.symbol}; Reins does not assume there is none` }),
+  ({ facts, a }) => facts.openInterestCapBaseLots != null && facts.openInterestBaseLots + a.sizeBaseLots > facts.openInterestCapBaseLots &&
     v("openInterestCap", { field: "openInterestCapBaseLots", source: EP.market(facts.symbol), value: facts.openInterestBaseLots + a.sizeBaseLots, limit: facts.openInterestCapBaseLots, fix: "size", detail: `${facts.symbol} open interest would reach ${facts.openInterestBaseLots + a.sizeBaseLots} lots, over Phoenix's cap of ${facts.openInterestCapBaseLots}` }),
   // N8d funding against the side
   ({ facts, order, policy }) => {
@@ -77,10 +81,12 @@ export const RULES = [
     v("marginMode", { field: "isolatedOnly", source: EP.market(facts.symbol), value: false, limit: true, fix: "market", detail: `${facts.symbol} is a cross-margin market on Phoenix (isolatedOnly=false) and your policy allows isolated-only markets` }),
   // N8f carried caps
   ({ order, a, policy }) => a.positionAfterUsd > policy.maxNotionalUsd &&
-    v("maxNotionalUsd", { field: "notionalUsd", source: "policy", value: r2(a.positionAfterUsd), limit: policy.maxNotionalUsd, fix: "size", detail: `the position this order leaves would be ${usd(a.positionAfterUsd)}, above your ${usd(policy.maxNotionalUsd)} cap per market` + (a.positionAfterUsd !== order.notionalUsd ? ` (includes ${usd(a.positionAfterUsd - order.notionalUsd)} already open)` : "") }),
-  ({ facts, a, policy }) => {
+    v("maxNotionalUsd", { field: "notionalUsd", source: "policy", value: r2(a.positionAfterUsd), limit: policy.maxNotionalUsd, fix: "size", detail: `the position this order leaves would be ${usd(a.positionAfterUsd)}, above your ${usd(policy.maxNotionalUsd)} cap per market` + (a.existingPositionUsd ? ` (with ${usd(Math.abs(a.existingPositionUsd))} ${a.existingPositionUsd > 0 ? "long" : "short"} already open)` : "") }),
+  ({ facts, order, a, policy }) => {
     if (a.sizeBaseLots < 1) return v("belowLotSize", { field: "baseLotsDecimals", source: EP.market(facts.symbol), value: a.sizeUnits, limit: 10 ** -facts.baseLotsDecimals, fix: "none", detail: `the order is smaller than one ${facts.symbol} base lot (${10 ** -facts.baseLotsDecimals})` });
     if (a.liq.distancePct == null && a.liq.source === "error") return v("liquidationUnknown", { field: "liquidation", source: a.liq.source, value: null, limit: `≥ ${policy.minLiqDistancePct} %`, fix: "none", detail: `the liquidation estimate failed (${a.liq.error}); Reins refuses rather than guess` });
+    // No liquidation price is believable only when the margin covers the whole position (≤ 1×); above that, refuse.
+    if (a.liq.distancePct == null && order.leverage > 1) return v("liquidationUnknown", { field: "liquidationPriceUsd", source: a.liq.source, value: null, limit: `≥ ${policy.minLiqDistancePct} %`, fix: "none", detail: `the margin engine returned no liquidation price at ${order.leverage}×; Reins refuses rather than guess` });
     return a.liq.distancePct != null && a.liq.distancePct < policy.minLiqDistancePct &&
       v("minLiqDistancePct", { field: "liquidationPriceUsd", source: a.liq.source, value: r2(a.liq.distancePct), liqPriceUsd: r2(a.liq.priceUsd), limit: policy.minLiqDistancePct, fix: "size", detail: `liquidation would sit ${r2(a.liq.distancePct)} % from the fill (${usd(a.liq.priceUsd)}), closer than your ${policy.minLiqDistancePct} % floor` });
   },
@@ -95,4 +101,4 @@ export const RULES = [
 
 export const evaluate = (ctx) => RULES.map((rule) => rule(ctx)).filter(Boolean);
 
-export const RULE_IDS = Object.freeze(["exchangeNotActive", "marketNotActive", "allowedMarkets", "marketClosed", "closeTransitionSoon", "earningsWindow", "maxLeverage", "leverageTier", "openInterestCap", "fundingUnknown", "fundingAgainst", "marginMode", "maxNotionalUsd", "belowLotSize", "liquidationUnknown", "minLiqDistancePct", "maxSlippageBps", "dailyOrderCap"]);
+export const RULE_IDS = Object.freeze(["exchangeNotActive", "marketNotActive", "allowedMarkets", "marketClosed", "closeTransitionSoon", "earningsWindow", "maxLeverage", "leverageTier", "openInterestUnknown", "openInterestCap", "calendarUnknown", "fundingUnknown", "fundingAgainst", "marginMode", "maxNotionalUsd", "belowLotSize", "liquidationUnknown", "minLiqDistancePct", "maxSlippageBps", "dailyOrderCap"]);

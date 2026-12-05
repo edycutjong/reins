@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // reins — a pre-trade guard for AI agents trading Phoenix perps.
-//   reins plan <SYMBOL> <long|short> <notionalUsd> --lev <N> [--policy <file>] [--json]   exit 0 cleared · 2 refused · 1 error
+//   reins plan <SYMBOL> <long|short> <notionalUsd> --lev <N> [--policy <file>] [--json]   exit 0 cleared · 2 refused · 3 no verdict · 1 error
 //   reins markets [--closed] [--symbol S] [--json]
 //   reins demo-order [--json]          the hero ladder rung that holds right now, planned live (exit 2 = refused as expected)
 //   reins journal [--limit N] [--md [out.md]]
@@ -16,7 +16,11 @@ import { renderDemo } from "./demo.mjs";
 import { createJournal } from "./journal.mjs";
 
 const argv = process.argv.slice(2);
-const flag = (name) => { const i = argv.indexOf(`--${name}`); if (i === -1) return undefined; const v = argv[i + 1]; argv.splice(i, v && !v.startsWith("--") ? 2 : 1); return v && !v.startsWith("--") ? v : true; };
+// Boolean flags never take a value (so `--json TSLA` keeps TSLA as a positional); valued flags take the next word.
+const BOOL = new Set(["json", "closed", "send"]);
+const flag = (name) => { const i = argv.indexOf(`--${name}`); if (i === -1) return undefined; if (BOOL.has(name)) { argv.splice(i, 1); return true; } const v = argv[i + 1]; argv.splice(i, v && !v.startsWith("--") ? 2 : 1); return v && !v.startsWith("--") ? v : true; };
+// Exit codes: 0 cleared · 2 refused (a verdict) · 3 no verdict (Phoenix data unavailable) · 1 usage/error.
+const exitFor = (r) => (r.verdict === "cleared" ? 0 : r.refused_by === "reins-unavailable" ? 3 : 2);
 const out = (s = "") => process.stdout.write(s + "\n");
 const r2 = (x) => (x == null ? "–" : (Math.round(x * 100) / 100).toLocaleString("en-US"));
 const USAGE = "usage: reins plan <SYMBOL> <long|short> <notionalUsd> --lev <N> [--policy <file>] [--json]\n       reins markets [--closed] [--symbol S] [--json] · reins demo-order [--json] · reins journal [--limit N] [--md [file]] · reins policy · reins mcp";
@@ -49,8 +53,8 @@ const main = async () => {
     const { reins, note } = buildReins({ mode: "cli", policy: PRESETS[policy] ? policy : policy });
     if (note && !json) out(`(policy: ${note})`);
     const r = await reins.plan({ symbol, side, notionalUsd: Number(notional), leverage: Number(lev) }, { client: "cli" });
-    if (json) out(JSON.stringify(r, null, 2)); else ticket(r);
-    return r.verdict === "cleared" ? 0 : 2;
+    if (json) out(JSON.stringify(note ? { ...r, policyNote: note } : r, null, 2)); else ticket(r);
+    return exitFor(r);
   }
   if (cmd === "markets") {
     const { px } = buildReins({ mode: "cli", policy });
@@ -67,12 +71,12 @@ const main = async () => {
     if (!pol.ok) { console.error(pol.detail); return 1; }
     const rung = await pickRung(px, pol.policy);
     const r = await reins.plan(rung.order, { client: "cli-demo-order" });
-    if (json) { out(JSON.stringify({ rung, result: r }, null, 2)); return r.verdict === "cleared" ? 0 : 2; }
+    if (json) { out(JSON.stringify({ rung, result: r, ...(note ? { policyNote: note } : {}) }, null, 2)); return exitFor(r); }
     if (note) out(`(policy: ${note})`);
     out(`hero ladder rung ${rung.rung}: ${rung.label} — ${rung.why}`);
     if (rung.rung1Returns) out(`rung 1 (a closed equity market) returns at ${rung.rung1Returns}`);
     ticket(r);
-    return r.verdict === "cleared" ? 0 : 2;
+    return exitFor(r);
   }
   if (cmd === "journal") {
     const j = createJournal();

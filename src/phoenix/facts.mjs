@@ -18,7 +18,8 @@ export class UnknownMarket extends Error {
 }
 
 const KIND = { crypto: "crypto", equities: "equity", commodities: "commodity" };
-export const kindOf = (m) => KIND[m?.metadata?.assetClass] ?? (m?.metadata?.assetClass == null ? "fx" : String(m.metadata.assetClass));
+// Phoenix leaves assetClass empty on three markets (USDJPY, GBPUSD, EURUSD): say "unclassified", never guess.
+export const kindOf = (m) => KIND[m?.metadata?.assetClass] ?? (m?.metadata?.assetClass == null ? "unclassified" : String(m.metadata.assetClass));
 
 // Phoenix calendars are written in US Eastern time (docs: equities price externally "Sun 8 PM → Fri 8 PM ET").
 const ET = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
@@ -126,8 +127,8 @@ export const gatherFacts = async (px, symbol, { fresh = false, now = () => new D
     leverageTiers: tiers,
     maxLeverage: tiers[0]?.maxLeverage ?? 0,
     baseLotsDecimals: m.baseLotsDecimals,
-    takerFee: m.takerFee,
-    openInterestCapBaseLots: Number(m.openInterestCapBaseLots ?? Infinity),
+    takerFee: m.takerFee ?? null,
+    openInterestCapBaseLots: m.openInterestCapBaseLots == null ? null : Number(m.openInterestCapBaseLots), // null → rule refuses
     openInterestBaseLots: Number(m.statsSnapshot?.openInterestBaseLots ?? 0),
     earningsDates: (meta.earningsDatesV2 ?? []).map((e) => ({ date: e.date, time: e.time ?? null })),
     calendar,
@@ -167,11 +168,15 @@ export const tierFor = (tiers, sizeBaseLots) => {
 };
 
 // Order-dependent numbers. order = { symbol, side: long|short, notionalUsd, leverage }. Pure given facts.
+// existingPositionUsd is SIGNED (+ long, − short): the position cap and Phoenix's leverage tier apply to the
+// position the order leaves, not to the order alone (Tier B reads it from Phoenix; Tier A has no account → 0).
 export const assess = (facts, order, { existingPositionUsd = 0, liquidation = tierALiquidation } = {}) => {
   const marginUsd = order.notionalUsd / order.leverage;
   const sizeUnits = order.notionalUsd / facts.markPriceUsd;
   const sizeBaseLots = Math.floor(sizeUnits * 10 ** facts.baseLotsDecimals);
-  const tier = tierFor(facts.leverageTiers, sizeBaseLots);
+  const positionAfterUsd = Math.abs(existingPositionUsd + (order.side === "long" ? 1 : -1) * order.notionalUsd);
+  const positionAfterLots = Math.floor((positionAfterUsd / facts.markPriceUsd) * 10 ** facts.baseLotsDecimals);
+  const tier = tierFor(facts.leverageTiers, positionAfterLots);
   const book = walkBook(facts.book, order.side, sizeUnits);
   let liq;
   try {
@@ -181,10 +186,10 @@ export const assess = (facts, order, { existingPositionUsd = 0, liquidation = ti
   }
   return {
     marginUsd, sizeUnits, sizeBaseLots,
-    positionAfterUsd: existingPositionUsd + order.notionalUsd,
+    existingPositionUsd, positionAfterUsd, positionAfterLots,
     tier,
     slippage: book,
-    feeUsd: order.notionalUsd * (facts.takerFee ?? 0),
+    feeUsd: facts.takerFee == null ? null : order.notionalUsd * facts.takerFee,
     liq,
   };
 };
@@ -193,7 +198,7 @@ export const assess = (facts, order, { existingPositionUsd = 0, liquidation = ti
 export const TIER_A_LIQ_SOURCE = "Phoenix margin engine (Rise createMarginCalculator), local, hypothetical isolated account";
 export const tierALiquidation = (facts, order, marginUsd) => {
   const r = hypotheticalLiquidation({ market: facts.restMarket, markPriceUsd: facts.markPriceUsd, side: order.side === "long" ? "bid" : "ask", notionalUsd: order.notionalUsd, collateralUsd: marginUsd });
-  return { priceUsd: r.liquidationPriceUsd, distancePct: r.liquidationDistancePct, source: TIER_A_LIQ_SOURCE, hypothetical: true };
+  return { priceUsd: r.liquidationPriceUsd, distancePct: r.liquidationDistancePct, source: TIER_A_LIQ_SOURCE, hypothetical: true, ...(r.liquidationPriceUsd == null ? { note: "the margin engine returns no liquidation price for this position (margin covers it)" } : {}) };
 };
 
 // JSON view of facts for a card / tool result (drops the raw REST market body).
