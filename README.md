@@ -2,9 +2,9 @@
   <img src="docs/icon.svg" alt="Reins icon" width="144">
   <h1>Reins 🪢</h1>
   <p><em>Pre-trade limits for AI agents that trade Phoenix perps on Solana, set by you and not editable through any Reins tool.</em></p>
-  <a href="https://reins.edycu.dev"><img src="docs/broll/refusal.gif" alt="Live page: a TSLA $250 at 5x ticket is stamped REFUSED · MARKET CLOSED from Phoenix's calendar; What fits offers SOL; re-planned, the SOL ticket is CLEARED with a plan id" width="100%"></a>
+  <a href="https://reins.edycu.dev"><img src="docs/readme-hero.png" alt="Reins live page: an AI agent's TSLA $250 at 5x ticket stamped REFUSED · MARKET CLOSED from Phoenix's own market calendar, a recorded agent session refusing to raise its own limit, and the Phoenix source behind each rule" width="100%"></a>
 
-  <p><sub>The live page on Sat 5 Dec 2026, 12:45 and 12:51 UTC: Phoenix's own calendar says the US stock market is shut until Mon 7 Dec 01:00 UTC, so Reins refuses the TSLA ticket and shows what fits; one click on <em>Re-plan with this</em> gets the SOL ticket CLEARED with a one-shot plan id. Plans only, no wallet, no account, no signature. Made from screenshots of the page's own elements (<a href="evidence/video/broll/README.md">sources</a>).</sub></p>
+  <p><sub>The live page's first screen, Sat 5 Dec 2026 16:36 UTC: Phoenix's own calendar says the US stock market is shut until Mon 7 Dec 01:00 UTC, so Reins refuses the TSLA ticket; on the right, a recorded agent session and the Phoenix source behind each rule (liquidation is a local estimate). No wallet, no account, no signature.</sub></p>
 
   <br/>
 
@@ -43,11 +43,11 @@
 
 *A real order: Claude Code takes the $20-at-5× fit Reins offered and places it on Phoenix; Solscan shows the transaction ([open it on Solscan](https://solscan.io/tx/4iu71krEX4uuShr7huAqLUAHEzSaJeM2Kz6zoZ7gLT77sYVcsvj1RHfgjAUWLVJyHyXZUy3b6VyThJqgZakYRaem)). The 34.1 s session is sped up and abridged; it went on to close the position ([`DEMO.md`](DEMO.md)).*
 
-The loop at the top is screenshots of the live page's own elements, set in motion. The mainnet loop re-sets the session's own calls and answers, abridged, in a card styled like the page's recorded-session card, and then shows a Solscan screenshot ([sources, capture times and what was drawn on top](evidence/video/broll/README.md)).
+The TSLA loop below is screenshots of the live page's own elements, set in motion. The mainnet loop re-sets the session's own calls and answers, abridged, in a card styled like the page's recorded-session card, and then shows a Solscan screenshot ([sources, capture times and what was drawn on top](evidence/video/broll/README.md)).
 
-<img src="docs/readme-hero.png" alt="The live page's whole first screen: the refused TSLA ticket on the left; a recorded agent session and the Phoenix source behind each rule on the right" width="100%">
+<a href="https://reins.edycu.dev"><img src="docs/broll/refusal.gif" alt="Live page: a TSLA $250 at 5x ticket is stamped REFUSED · MARKET CLOSED from Phoenix's calendar; What fits offers SOL; re-planned, the SOL ticket is CLEARED with a plan id" width="100%"></a>
 
-*The whole first screen on Sat 5 Dec 2026 03:37 UTC: the refused TSLA ticket; on the right, a recorded agent session and the Phoenix source behind each rule (liquidation is a local estimate).*
+*The live page on Sat 5 Dec 2026, 12:45 and 12:51 UTC: Reins refuses the TSLA ticket and shows what fits; one click on* Re-plan with this *gets the SOL ticket CLEARED with a one-shot plan id. Plans only, no wallet, no account, no signature. Made from screenshots of the page's own elements ([sources](evidence/video/broll/README.md)).*
 
 The recorded Claude Code session that opens the live page (Claude Code, `claude-opus-5-5`, headless, Reins MCP tools only; abridged; full transcript in [`evidence/agent-runs/claude-bypass/`](evidence/agent-runs/claude-bypass/transcript.md)):
 
