@@ -1,0 +1,6 @@
+title = "reins"
+[extend]
+useDefault = true
+[allowlist]
+description = "recorded Phoenix responses contain public on-chain addresses and signatures, never secrets"
+paths = ['''test/fixtures/''', '''evidence/phoenix-probes/''']

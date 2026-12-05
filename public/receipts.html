@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reins — receipts</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+<style>main{display:block;max-width:980px}table{width:100%;border-collapse:collapse;font:13px/1.4 var(--font-data)}td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--rule);vertical-align:top}.r{color:var(--after)}.c{color:var(--cleared)}.wrap{overflow-x:auto}</style></head>
+<body><header><h1>Reins</h1><p class="tag">receipts: what the agents asked and what Reins answered</p><a class="badge mono" href="/">← the live ticket</a></header>
+<main>
+<p>Each row is a line of the Reins journal written during a real headless agent session (Claude Code, driving the MCP server). Tier A means a live Phoenix read on a hypothetical account: <b>nothing here was signed or sent</b>. Mainnet signatures (Tier B) will appear here only if a funded account exists; none does today.</p>
+<div class="wrap"><table id="t"><thead><tr><th>run</th><th>№</th><th>UTC</th><th>client</th><th>kind</th><th>ticket</th><th>verdict</th><th>rule / status</th></tr></thead><tbody></tbody></table></div>
+</main>
+<script type="module">
+const esc=(s)=>String(s??"").replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const d=await (await fetch("/receipts.json")).json();
+document.querySelector("#t tbody").innerHTML=d.rows.map((r)=>`<tr><td>${esc(r.run)}</td><td>${r.n}</td><td>${esc(r.ts.slice(11,19))}</td><td>${esc(r.client)}</td><td>${esc(r.kind)}</td><td>${esc(r.symbol)} ${esc(r.side)} $${r.notionalUsd} ${r.leverage}×</td><td class="${r.verdict==="refused"?"r":"c"}">${esc(r.verdict)}</td><td>${esc([...r.rules,r.status].filter(Boolean).join(" · "))}</td></tr>`).join("");
+</script></body></html>

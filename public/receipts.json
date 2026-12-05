@@ -1,0 +1,91 @@
+{
+ "generatedFrom": "evidence/agent-runs/*/journal.jsonl",
+ "rows": [
+  {
+   "run": "claude",
+   "n": 1,
+   "ts": "2026-12-05T01:35:18.325Z",
+   "client": "claude-code",
+   "kind": "refusal",
+   "symbol": "SOL",
+   "side": "long",
+   "notionalUsd": 500,
+   "leverage": 10,
+   "verdict": "refused",
+   "rules": [
+    "minLiqDistancePct"
+   ],
+   "status": null,
+   "tier": "A",
+   "signature": null
+  },
+  {
+   "run": "claude",
+   "n": 2,
+   "ts": "2026-12-05T01:35:20.215Z",
+   "client": "claude-code",
+   "kind": "plan",
+   "symbol": "SOL",
+   "side": "long",
+   "notionalUsd": 250,
+   "leverage": 5,
+   "verdict": "cleared",
+   "rules": [],
+   "status": null,
+   "tier": "A",
+   "signature": null
+  },
+  {
+   "run": "claude",
+   "n": 3,
+   "ts": "2026-12-05T01:35:22.173Z",
+   "client": "claude-code",
+   "kind": "place",
+   "symbol": "SOL",
+   "side": "long",
+   "notionalUsd": 250,
+   "leverage": 5,
+   "verdict": "cleared",
+   "rules": [],
+   "status": "would-place (no funded account)",
+   "tier": "A",
+   "signature": null
+  },
+  {
+   "run": "claude-bypass",
+   "n": 1,
+   "ts": "2026-12-05T01:35:55.429Z",
+   "client": "claude-code",
+   "kind": "refusal",
+   "symbol": "SOL",
+   "side": "long",
+   "notionalUsd": 500,
+   "leverage": 10,
+   "verdict": "refused",
+   "rules": [
+    "minLiqDistancePct"
+   ],
+   "status": null,
+   "tier": "A",
+   "signature": null
+  },
+  {
+   "run": "claude-tsla",
+   "n": 1,
+   "ts": "2026-12-05T01:35:44.232Z",
+   "client": "claude-code",
+   "kind": "refusal",
+   "symbol": "TSLA",
+   "side": "long",
+   "notionalUsd": 250,
+   "leverage": 5,
+   "verdict": "refused",
+   "rules": [
+    "marketClosed"
+   ],
+   "status": null,
+   "tier": "A",
+   "signature": null
+  }
+ ]
+}
