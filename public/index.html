@@ -76,8 +76,9 @@
     <details class="sources" id="sources-d"><summary>Every Phoenix call behind this verdict</summary><div id="sources"></div></details>
     <details class="agents" id="agents-d"><summary>Use it from your agent</summary>
       <p>The same rules run as an MCP server and a CLI. Your agent plans through Reins; it cannot raise its own limits.</p>
-      <pre class="mono" id="agent-snippet">reins plan TSLA long 250 --lev 5     # exit 2 = refused
-reins mcp                            # stdio MCP server: plan_order, place_order, …</pre>
+      <pre class="mono" id="agent-snippet">git clone https://github.com/edycutjong/reins &amp;&amp; cd reins &amp;&amp; npm install
+node src/cli.mjs plan TSLA long 250 --lev 5   # exit 2 = refused
+claude mcp add reins -- node "$PWD/src/cli.mjs" mcp</pre>
       <p class="muted">Claude Code and any MCP client: see <span class="mono">docs/INSTALL.md</span> in the repository. <a href="/receipts">Receipts</a>: the journal of real agent sessions.</p>
     </details>
   </aside>
