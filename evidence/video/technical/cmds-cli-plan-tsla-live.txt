@@ -1,0 +1,2 @@
+node src/cli.mjs plan TSLA long 250 --lev 5 --policy policies/page.json --json > plan.json; echo "exit code $?"
+jq '.verdict, .violations[0]' plan.json

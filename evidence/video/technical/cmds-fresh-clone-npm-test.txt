@@ -1,0 +1,4 @@
+git clone https://github.com/edycutjong/reins && cd reins
+git log -1 --format='%h  %cd' --date=iso
+npm ci
+npm test

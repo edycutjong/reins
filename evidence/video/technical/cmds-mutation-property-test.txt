@@ -1,0 +1,4 @@
+sed -i '' 's/order.leverage > policy.maxLeverage &&/order.leverage > policy.maxLeverage + 1 \&\&/' src/rules/phoenix.mjs
+git diff -U0 --word-diff=color | tail -2
+npx vitest run test/property.test.mjs
+git checkout -- src/rules/phoenix.mjs && npx vitest run test/property.test.mjs

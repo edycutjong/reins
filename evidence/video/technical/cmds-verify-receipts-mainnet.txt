@@ -1,0 +1,1 @@
+node scripts/verify-receipts.mjs evidence/agent-runs/claude-mainnet/journal.jsonl

@@ -1,0 +1,232 @@
+{
+  "verdict": "refused",
+  "refused_by": "policy",
+  "stage": "plan",
+  "violations": [
+    {
+      "rule": "marketClosed",
+      "field": "currentState",
+      "source": "/v1/market/TSLA/next-market-calendar-transition",
+      "value": "afterHours",
+      "limit": "open",
+      "fix": "market",
+      "utcNextTransition": "2026-12-07T01:00:00Z",
+      "nextMarketState": "open",
+      "session": "INTERNAL",
+      "detail": "TSLA's Phoenix calendar (us_equities_extended) says currentState=afterHours (session INTERNAL: the external market is shut and Phoenix is pricing it internally) until 2026-12-07T01:00:00Z (then open)"
+    }
+  ],
+  "fits": {
+    "sameBet": {
+      "symbol": "TSLA",
+      "side": "long",
+      "notionalUsd": 250,
+      "leverage": 5,
+      "after": "2026-12-07T01:00:00Z",
+      "when": "calendar",
+      "state": "open",
+      "how": "re-plan this exact ticket after 2026-12-07T01:00:00Z, when Phoenix's calendar says TSLA is open; Reins does not queue orders"
+    },
+    "kind": "markets",
+    "options": [
+      {
+        "strategy": "different asset, same ticket",
+        "differentAsset": true,
+        "symbol": "SOL",
+        "side": "long",
+        "notionalUsd": 250,
+        "leverage": 5,
+        "marginUsd": 50,
+        "check": {
+          "verdict": "cleared",
+          "rules": [],
+          "liqDistancePct": 18.35,
+          "slippageBps": 0.88
+        },
+        "factsFetchedAt": "2026-12-05T11:29:26.193Z"
+      },
+      {
+        "strategy": "different asset, same ticket",
+        "differentAsset": true,
+        "symbol": "BTC",
+        "side": "long",
+        "notionalUsd": 250,
+        "leverage": 5,
+        "marginUsd": 50,
+        "check": {
+          "verdict": "cleared",
+          "rules": [],
+          "liqDistancePct": 19.26,
+          "slippageBps": 1.64
+        },
+        "factsFetchedAt": "2026-12-05T11:29:26.193Z"
+      }
+    ],
+    "checked": [
+      {
+        "symbol": "SOL",
+        "verdict": "cleared",
+        "rules": [],
+        "liqDistancePct": 18.35,
+        "slippageBps": 0.88
+      },
+      {
+        "symbol": "BTC",
+        "verdict": "cleared",
+        "rules": [],
+        "liqDistancePct": 19.26,
+        "slippageBps": 1.64
+      }
+    ],
+    "checkedOf": 114,
+    "note": "Different asset, your call: 2 cleared, checked 2 of 114 other active Phoenix markets. A different asset is a different bet; ask the user before switching."
+  },
+  "plan_id": null,
+  "tier": "A",
+  "tierLabel": "Live Phoenix data · hypothetical account · local estimate",
+  "card": {
+    "symbol": "TSLA",
+    "kind": "equity",
+    "side": "long",
+    "notionalUsd": 250,
+    "leverage": 5,
+    "marginUsd": 50,
+    "sizeBaseLots": 613,
+    "sizeUnits": 0.6134818777453315,
+    "markPriceUsd": 407.51,
+    "markSlot": 477760499,
+    "liquidation": {
+      "priceUsd": 334.44,
+      "distancePct": 17.93,
+      "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+      "hypothetical": true
+    },
+    "phoenixTier": {
+      "index": 0,
+      "maxLeverage": 20,
+      "maxSizeBaseLots": 13602112
+    },
+    "slippage": {
+      "bps": 1.96,
+      "avgFillUsd": 407.67,
+      "filledByVisibleBook": true
+    },
+    "takerFeeUsd": 0.09,
+    "calendar": {
+      "configured": true,
+      "calendarId": "us_equities_extended",
+      "currentState": "afterHours",
+      "nextMarketState": "open",
+      "utcNextTransition": "2026-12-07T01:00:00Z",
+      "session": {
+        "mode": "INTERNAL",
+        "etDate": "2026-12-05",
+        "etWeekday": "Sat",
+        "etTime": "06:29",
+        "override": false
+      }
+    },
+    "funding": {
+      "ratePctPerInterval": -0.002208,
+      "intervalSeconds": 3600,
+      "at": "2026-12-05T11:00:00.000Z",
+      "annualisedPct": -19.34,
+      "payer": "shorts pay longs"
+    },
+    "earningsDates": [
+      {
+        "date": "2027-01-27",
+        "time": "amc"
+      }
+    ],
+    "marginMode": "cross-capable market (Reins trades it from an isolated subaccount)",
+    "fetchedAt": "2026-12-05T11:29:26.193Z",
+    "sources": [
+      {
+        "endpoint": "/v1/view/exchange/status",
+        "status": 200,
+        "fetchedAt": "2026-12-05T11:29:26.193Z",
+        "ms": 339,
+        "fields": [
+          "runningState",
+          "active",
+          "gated"
+        ]
+      },
+      {
+        "endpoint": "/v1/view/exchange/market/TSLA",
+        "status": 200,
+        "fetchedAt": "2026-12-05T11:29:26.517Z",
+        "ms": 324,
+        "fields": [
+          "marketStatus",
+          "leverageTiers",
+          "isolatedOnly",
+          "takerFee",
+          "riskFactors",
+          "openInterestCapBaseLots",
+          "statsSnapshot.openInterestBaseLots",
+          "metadata.earningsDatesV2",
+          "metadata.assetClass"
+        ]
+      },
+      {
+        "endpoint": "/v1/market/TSLA/next-market-calendar-transition",
+        "status": 200,
+        "fetchedAt": "2026-12-05T11:29:26.612Z",
+        "ms": 95,
+        "fields": [
+          "currentState",
+          "nextMarketState",
+          "utcNextTransition"
+        ]
+      },
+      {
+        "endpoint": "/v1/market/TSLA/market-calendar",
+        "status": 200,
+        "fetchedAt": "2026-12-05T11:29:26.880Z",
+        "ms": 268,
+        "fields": [
+          "calendar.weeklySchedule",
+          "calendar.dateOverrides"
+        ]
+      },
+      {
+        "endpoint": "/v1/funding/TSLA/rates",
+        "status": 200,
+        "fetchedAt": "2026-12-05T11:29:27.006Z",
+        "ms": 126,
+        "fields": [
+          "rates[-1].fundingRatePercentage"
+        ]
+      },
+      {
+        "endpoint": "/v1/view/orderbook/TSLA",
+        "status": 200,
+        "fetchedAt": "2026-12-05T11:29:27.104Z",
+        "ms": 98,
+        "fields": [
+          "bids",
+          "asks",
+          "mid",
+          "slot"
+        ]
+      },
+      {
+        "endpoint": "/v1/market/TSLA/mark-price",
+        "status": 200,
+        "fetchedAt": "2026-12-05T11:29:27.197Z",
+        "ms": 93,
+        "fields": [
+          "markPrice.price",
+          "markPrice.slot"
+        ]
+      }
+    ]
+  },
+  "policy": {
+    "source": "policies/page.json",
+    "sha256": "2500d604151af0656efedfab5a8de838e25cde00d694074c9a45029223d10215"
+  },
+  "journalRow": 2
+}
