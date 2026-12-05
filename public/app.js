@@ -75,16 +75,20 @@ function showStamp(text, cls) {
   const el = $("stamp");
   el.className = `stamp ${cls}`;
   el.textContent = text;
+  if (cls === "skeleton") return;
   void el.offsetWidth;
   el.classList.add("land");
+  const t = $("ticket"); t.classList.remove("thump"); void t.offsetWidth; t.classList.add("thump");
 }
 
+// an ISO time never breaks across lines ("2026-12-" / "07T01:00:00Z"); input is already escaped
+const nowrapIso = (h) => h.replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g, (m) => `<span class="nw">${m}</span>`);
 function renderWhy(res) {
   const v = res.violations ?? [];
   const bad = new Set(v.map((x) => x.rule));
   let html = "";
   for (const x of v) {
-    html += `<div class="rule fail"><span class="st">REFUSED</span> · <span class="rn">${esc(x.rule)}</span><p>${esc(x.detail ?? "")}</p>
+    html += `<div class="rule fail"><span class="st">REFUSED</span> · <span class="rn">${esc(x.rule)}</span><p>${nowrapIso(esc(x.detail ?? ""))}</p>
       <span class="src">${x.rule === "minLiqDistancePct" && x.liqPriceUsd != null ? `liquidation ${esc(usd(x.liqPriceUsd))} · ${esc(num(x.value))} % from fill · floor ${esc(x.limit)} % · ${esc(x.source ?? "")}` : `${x.source ? link(x.source) + " · " : ""}${esc(x.field ?? "")} = ${esc(x.value)} · limit ${esc(x.limit)}`}</span></div>`;
   }
   const c = res.card, pol = res.policyApplied ?? presetPolicy;
@@ -159,6 +163,7 @@ const plain = (v, res) => {
 };
 function render(res, o) {
   lastResult = res;
+  $("ticket").dataset.mode = res.replay ? "replay" : res.verdict === "no_verdict" || res.refused_by === "reins-unavailable" ? "none" : "live";
   $("hero-hint").textContent = ""; // a caption belongs to the hero verdict only; hero() sets it after rendering
   unpend();
   const [text, cls] = stampHtml(res);
@@ -180,7 +185,7 @@ function render(res, o) {
   } else { $("tierline").textContent = "No Phoenix data was read for this ticket, so no verdict was issued."; delete $("tierline").dataset.at; }
   tickAge();
   const unavailable = res.verdict === "no_verdict" || res.refused_by === "reins-unavailable";
-  setBadge(unavailable ? "No Phoenix data · no verdict" : "Live Phoenix mainnet data · no wallet", unavailable);
+  setBadge(unavailable ? "No Phoenix data · no verdict" : "Live Phoenix data · Solana mainnet · no wallet", unavailable);
   $("announce").textContent = `${stampHtml(res)[0]}.${res.fits?.sameBet ? ` Your bet: the same ticket after ${res.fits.sameBet.when === "calendar" ? when(res.fits.sameBet.after) : res.fits.sameBet.after}.` : ""}${res.fits?.options?.length ? ` ${res.fits.options[0].differentAsset ? "Different asset, your call" : "Fits"}: ${res.fits.options.map((o) => `${o.symbol}, ${o.notionalUsd} dollars at ${o.leverage}x`).join("; ")}.` : ""}`;
 }
 
@@ -196,6 +201,7 @@ async function plan() {
   if (r.status === 429) { clearVerdict(); setBadge("Rate limited · no verdict", true); $("announce").textContent = "Rate limited: no verdict."; showStamp("Slow down · rate limit", "none"); $("reason").innerHTML = `<p>${esc(r.body?.error ?? "rate limited")}. Try again in ${esc(r.body?.retryAfterSec ?? "a few")} s.</p>`; return; }
   if (!r.body || (!r.ok && !r.body.verdict)) { render({ verdict: "no_verdict", note: "The Reins function did not answer.", detail: `HTTP ${r.status}` }, o); return; }
   render(r.body, o);
+  heroButton("Back to the live refusal");
 }
 const schedule = () => { markPending(); clearTimeout(timer); timer = setTimeout(plan, 300); };
 
@@ -216,6 +222,12 @@ function fillMarkets(list) {
   if ([...sel.options].some((o) => o.value === cur)) sel.value = cur;
 }
 
+// null hides the button (the live refusal is what the ticket shows); focus never falls to <body> when it hides
+function heroButton(label) {
+  const b = $("hero-btn");
+  if (label == null) { if (document.activeElement === b) $("stamp").focus({ preventScroll: true }); b.hidden = true; return; }
+  b.textContent = label; b.hidden = false;
+}
 async function hero() {
   if (busy) return;
   setBusy(true);
@@ -223,11 +235,12 @@ async function hero() {
   showStamp("Checking Phoenix…", "skeleton");
   let r;
   try { r = await api("/api/hero"); } finally { setBusy(false); }
-  if (!r.body?.result) { render({ verdict: "no_verdict", note: "A live refusal needs live Phoenix data, and none could be read (Phoenix or the Reins function did not answer).", detail: r.body?.detail ?? `HTTP ${r.status}` }, order); return; }
+  if (!r.body?.result) { render({ verdict: "no_verdict", note: "A live refusal needs live Phoenix data, and none could be read (Phoenix or the Reins function did not answer).", detail: r.body?.detail ?? `HTTP ${r.status}` }, order); heroButton("Try the live refusal again"); return; }
   const h = r.body;
   seq++;
   writeOrder(h.order);
   render({ ...h.result, policyApplied: h.policyApplied }, h.order);
+  heroButton(null);
   const at = h.result?.card?.fetchedAt ? ` Read from Phoenix at ${utc(h.result.card.fetchedAt)}.` : "";
   const refused = h.result?.verdict === "refused";
   $("replay-btn").hidden = refused && h.rung === 1; // live market-closed refusal on screen → no need for the recording
@@ -256,6 +269,7 @@ async function replay() {
   $("t-meta").textContent = `Recorded Phoenix data · ${utc(h.recordedAt)}`;
   $("hero-hint").textContent = `Recorded ${utc(h.recordedAt)} from ${h.responses} captured Phoenix responses and run through the same rules. Not live: edit any field, or press "Show a live refusal", for a live verdict.`;
   $("replay-btn").hidden = false;
+  heroButton("Show the live refusal");
   $("announce").textContent = `Replay, recorded ${utc(h.recordedAt)}: ${h.result.stamp}.`;
 }
 

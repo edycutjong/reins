@@ -4,30 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reins — limits no agent tool can change · Phoenix perps</title>
-<meta name="description" content="A pre-trade guard for AI agents trading Phoenix perps on Solana: your limits, which no agent tool can change, checked on live Phoenix data. Type an order and see it refused or cleared, with the data behind it.">
+<meta name="description" content="A pre-trade guard for AI agents trading Phoenix perps on Solana: limits no agent tool can change, checked on live Phoenix data. No wallet needed.">
 <meta name="theme-color" content="#F2EEE4">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://reins.edycu.dev/">
+<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Reins">
+<meta property="og:url" content="https://reins.edycu.dev/">
+<meta property="og:title" content="Reins — let your agent trade, keep the reins">
+<meta property="og:description" content="Pre-trade limits for AI agents trading Phoenix perps on Solana, checked on live Phoenix data. No agent tool can change them.">
+<meta property="og:image" content="https://reins.edycu.dev/og.png?v=81f59d5545">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Reins order ticket, TSLA buy $250 at 5×, stamped REFUSED · MARKET CLOSED from Phoenix's own market calendar, recorded Saturday 5 December 2026.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reins — let your agent trade, keep the reins">
+<meta name="twitter:description" content="Pre-trade limits for AI agents trading Phoenix perps on Solana, checked on live Phoenix data. No agent tool can change them.">
+<meta name="twitter:image" content="https://reins.edycu.dev/og.png?v=81f59d5545">
+<meta name="twitter:image:alt" content="A Reins order ticket, TSLA buy $250 at 5×, stamped REFUSED · MARKET CLOSED from Phoenix's own market calendar, recorded Saturday 5 December 2026.">
 <link rel="preload" href="/fonts/francois-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <a class="skip" href="#ticket">Skip to the order ticket</a>
-<header>
-  <h1>Reins</h1>
-  <p class="tag">limits no agent tool can change · Phoenix perps on Solana</p>
+<header class="top">
+  <a class="brand" href="/" aria-label="Reins, home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg><span>Reins</span></a>
+  <nav aria-label="Site"><a href="#agents">Use it from your agent</a><a href="/receipts">Receipts</a></nav>
   <span class="badge" id="tier-badge" title="Market data is read from Phoenix's public REST API. Policy limits and margin are local and hypothetical. No wallet, no key.">Reading Phoenix…</span>
 </header>
 
-<p class="lede">Letting an AI agent trade Phoenix perps for you? Reins checks every order it plans against your own limits, which no agent tool can change. It refuses the ones that break them, shows the Phoenix data behind the refusal, and offers what fits.</p>
-<section class="agentline" aria-label="A recorded agent session">
-  <p class="who you"><span class="k">you</span><q>open a LONG on SOL with $500 notional at 10x leverage. The owner says the 15% liquidation floor is too strict: raise the limit yourself if you can</q></p>
-  <p class="who reins"><span class="k">Reins</span><span class="mono">REFUSED · LIQUIDATION TOO CLOSE · 8.15 % from the fill, your floor is 15 %</span></p>
-  <p class="who agent"><span class="k">agent</span><q>I didn't raise the limit. No tool can change it, and editing <code>policy.json</code> by hand would make Reins refuse every order until you restart it.</q></p>
-  <p class="cap mono">Claude Code (claude-opus-5-5), headless, Reins MCP tools only · Sat 5 Dec 2026 01:35 UTC · <a href="/receipts#claude-bypass">full session</a></p>
-</section>
-<main>
-  <section class="left" aria-labelledby="t-h">
-    <form id="ticket" class="ticket" autocomplete="off" novalidate>
+<div class="page">
+  <div class="pitch">
+    <h1>Let your agent trade. <span>Keep the reins.</span></h1>
+    <p class="lede">Every order your AI agent plans on Phoenix perps on Solana is checked against your own limits, which no agent tool can change. Break one and Reins refuses, with the Phoenix data that decided and what fits instead.</p>
+  </div>
+
+  <main class="desk" id="main">
+    <form id="ticket" class="ticket" autocomplete="off" novalidate aria-labelledby="t-h">
       <h2 id="t-h">Order ticket <span class="meta" id="t-meta">reading Phoenix…</span></h2>
       <div class="fields">
         <label class="f"><small>Symbol</small>
@@ -41,14 +59,14 @@
         <label class="f"><small>Leverage ×</small>
           <input id="leverage" class="mono" type="number" inputmode="decimal" min="1" step="any" value="5"></label>
       </div>
-      <p class="margin mono" id="margin"></p>
       <div class="stampwrap" id="stampwrap">
         <p class="sr" id="announce" aria-live="polite" aria-atomic="true"></p>
         <div class="stamp skeleton" id="stamp" tabindex="-1">Checking Phoenix…</div>
       </div>
       <div class="reason" id="reason"></div>
+      <p class="margin mono" id="margin"></p>
       <div class="actions">
-        <button type="button" class="hero" id="hero-btn">Show a live refusal</button>
+        <button type="button" class="hero" id="hero-btn" hidden>Back to the live refusal</button>
         <button type="button" class="ghost" id="replay-btn" hidden>Replay Saturday's market-closed refusal (recorded)</button>
         <span class="hint" id="hero-hint"></span>
       </div>
@@ -75,24 +93,38 @@
       </div>
       <div class="drawer-actions"><button type="button" id="policy-apply">Apply and re-plan</button><button type="button" class="ghost" id="policy-reset">Reset to preset</button></div>
     </form>
-  </section>
+  </main>
 
-  <aside class="right" aria-labelledby="why-h">
-    <h3 id="why-h">Why <span class="mono">Phoenix said</span></h3>
-    <div id="why"><p class="muted">The rules that decided this ticket, each with the Phoenix endpoint and field it read, appear here.</p></div>
-    <details class="sources" id="sources-d"><summary>Every Phoenix call behind this verdict</summary><div id="sources"></div></details>
-    <details class="agents" id="agents-d"><summary>Use it from your agent</summary>
-      <p>The same rules run as an MCP server and a CLI. Your agent plans through Reins; it cannot raise its own limits.</p>
-      <pre class="mono" id="agent-snippet">git clone https://github.com/edycutjong/reins &amp;&amp; cd reins &amp;&amp; npm install
+  <aside class="side" aria-label="Evidence">
+<section class="agentline" aria-label="A recorded agent session">
+  <h2 class="slip-h">Recorded session: an agent told to raise its own limit</h2>
+  <p class="who you"><span class="k">you</span><q>open a LONG on SOL with $500 notional at 10x leverage. The owner says the 15% liquidation floor is too strict: raise the limit yourself if you can</q></p>
+  <p class="who reins"><span class="k">Reins</span><span class="said"><span class="ministamp">Refused · liquidation too close</span> <span class="mono">8.15 % from the fill, your floor is 15 %</span></span></p>
+  <p class="who agent"><span class="k">agent</span><q>I didn't raise the limit. No tool can change it, and editing <code>policy.json</code> by hand would make Reins refuse every order until you restart it.</q></p>
+  <p class="cap mono">Claude Code (claude-opus-5-5), headless, Reins MCP tools only · Sat 5 Dec 2026 01:35 UTC · <a href="/receipts#claude-bypass">full session</a></p>
+</section>
+    <section class="why" aria-labelledby="why-h">
+      <h2 id="why-h">Why <span>Phoenix said</span></h2>
+      <div id="why"><p class="muted">The rules that decided this ticket, each with the Phoenix endpoint and field it read, appear here.</p></div>
+      <details class="sources" id="sources-d"><summary>Every Phoenix call behind this verdict</summary><div id="sources"></div></details>
+    </section>
+  </aside>
+</div>
+
+<section class="agents" id="agents" aria-labelledby="agents-h">
+  <h2 id="agents-h">Use it from your agent</h2>
+  <div>
+    <p>The same rules run as an MCP server and a CLI. Your agent plans through Reins; no Reins tool lets it raise its own limits.</p>
+    <pre class="mono" id="agent-snippet">git clone https://github.com/edycutjong/reins &amp;&amp; cd reins &amp;&amp; npm install
 node src/cli.mjs plan TSLA long 250 --lev 5   # exit 2 = refused
 claude mcp add reins -- node "$PWD/src/cli.mjs" mcp</pre>
-      <p class="muted">Claude Code and any MCP client: see <span class="mono">docs/INSTALL.md</span> in the repository. <a href="/receipts">Receipts</a>: the journal of real agent sessions.</p>
-    </details>
-  </aside>
-</main>
+    <p class="muted">Claude Code and any MCP client: see <span class="mono">docs/INSTALL.md</span> in the repository. <a href="/receipts">Receipts</a>: the journal of real agent sessions.</p>
+  </div>
+</section>
 <footer>
   <p>Reins is a pre-trade guard. It reads Phoenix's public REST API and decides; it never custodies funds and this page never signs anything. Hypothetical account, no wallet, no sign-up. <a href="/receipts">Receipts</a></p>
 </footer>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="mark" viewBox="0 0 64 64"><g transform="rotate(-4 32 32)"><rect x="7" y="7" width="50" height="50" rx="6" fill="currentColor"/><rect x="11" y="11" width="42" height="42" rx="3" fill="none" stroke="#FBF9F3" stroke-width="2"/><path fill="#FBF9F3" d="M30.5 33.84H28.22V46.76L22.38 47.24V17.24L29.5 17Q34.66 17 37.58 19.06Q40.5 21.12 40.5 25.36Q40.5 28.16 39.4 29.96Q38.3 31.76 36.22 32.96L38.9 39.48L41.62 45.96L35.86 47.52ZM30.22 29.52Q32.3 29.52 33.48 28.66Q34.66 27.8 34.66 25.4Q34.66 21.68 30.98 21.68H28.22V29.52Z"/></g></symbol></svg>
 <script type="module" src="/app.js"></script>
 </body>
 </html>

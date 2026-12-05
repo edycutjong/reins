@@ -2,136 +2,236 @@
 @font-face{font-family:"Instrument Sans";src:url(/fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url(/fonts/plex-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url(/fonts/plex-mono-500.woff2) format("woff2");font-weight:500;font-display:swap}
+
+/* Direction: the pit order desk (specs/design.md). Card stock, a paper ticket, carbon-blue asks, one vermilion stamp.
+   Colour changes only when a rule trips, so colour always means a verdict. */
 :root{--bg:#F2EEE4;--paper:#FBF9F3;--ink:#1D1C19;--muted:#6C665A;--before:#24418F;--after:#C23A1E;--cleared:#2D6A46;--rule:#CFC5AE;
---font-display:"Francois One","Arial Narrow",sans-serif;--font-body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--font-data:"IBM Plex Mono",ui-monospace,monospace}
+--font-display:"Francois One","Arial Narrow",sans-serif;--font-body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;--font-data:"IBM Plex Mono",ui-monospace,monospace;
+--lift:0 1px 0 rgba(29,28,25,.05),0 18px 34px -24px rgba(29,28,25,.42),0 3px 8px -6px rgba(29,28,25,.2);
+--ease:cubic-bezier(.16,1,.3,1);
+/* paper grain for the desk, and the uneven ink of a rubber stamp (authored SVG noise, no image requests) */
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .114 0 0 0 0 .11 0 0 0 0 .098 0 0 0 .075 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+--ink-wear:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='130'%3E%3Cfilter id='i' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -4.2 0 0 0 3.05'/%3E%3C/filter%3E%3Crect width='260' height='130' filter='url(%23i)'/%3E%3C/svg%3E");
+--i-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.6l3.6 3.6 7.4-8.2' fill='none' stroke='black' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+--i-cross:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 3.6l8.8 8.8M12.4 3.6l-8.8 8.8' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+--i-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3l5 5-5 5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font-body)}
+body{margin:0;background:var(--bg) var(--grain);color:var(--ink);font:16px/1.5 var(--font-body);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 @media(min-width:900px){body{font-size:18px}}
+::selection{background:color-mix(in srgb,var(--before) 20%,var(--paper));color:var(--ink)}
+input,select{caret-color:var(--before)}
 .mono{font-family:var(--font-data);font-variant-numeric:tabular-nums}
-a{color:var(--before);text-underline-offset:3px;transition:background-color .15s,color .15s}a:hover{color:var(--ink);background:color-mix(in srgb,var(--before) 12%,transparent);text-decoration-thickness:2px}
+code{font-family:var(--font-data);font-size:.88em}
+a{color:var(--before);text-underline-offset:3px;text-decoration-thickness:1px;transition:color .15s,text-decoration-color .15s,background-color .15s}
+a:hover{color:var(--ink);text-decoration-thickness:2px}
 .skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--paper);padding:8px 12px;z-index:9}.skip:focus{left:8px;top:8px}
 :focus-visible{outline:2px solid var(--before);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.muted{color:var(--muted)}
+.nw{white-space:nowrap}
+
+/* header (generic: the receipts page) */
 header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:20px 40px;border-bottom:1px solid var(--rule)}
 header h1{font:400 40px/1 var(--font-display);letter-spacing:.02em;margin:0;text-transform:uppercase}
 header .tag{margin:0;color:var(--muted);flex:1 1 280px}
-.badge{font-size:13px;border:1px solid var(--ink);padding:4px 10px;white-space:nowrap}
-main{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px;padding:28px 40px;max-width:1440px;margin:0 auto}
-.ticket{position:relative;background:var(--paper);border:1px solid var(--rule);padding:18px 22px 22px;box-shadow:3px 3px 0 var(--rule)}
-.ticket h2{border-bottom:1px dashed var(--rule);padding-bottom:10px}
-.ticket h2,aside h3{font:400 22px/1.2 var(--font-display);letter-spacing:.04em;margin:0 0 14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;text-transform:uppercase}
-.ticket h2 .mono,aside h3 .mono{font-size:13px;color:var(--muted);letter-spacing:0;text-transform:none;font-family:var(--font-data)}
-.fields{display:grid;grid-template-columns:1.3fr .9fr 1fr .8fr;gap:10px}
-.f{border:1px solid var(--rule);background:var(--paper);padding:6px 10px;display:block;min-width:0}
-.f small{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-.f select,.f input{width:100%;border:0;background:transparent;color:var(--before);font-size:20px;padding:2px 0;border-radius:0;appearance:none;-webkit-appearance:none;min-width:0}
-.f select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 9px) 55%,calc(100% - 4px) 55%;background-size:5px 5px;background-repeat:no-repeat;padding-right:18px;cursor:pointer}
-.f:focus-within{border-color:var(--before)}
+.badge{font:600 13px var(--font-body);border:1px solid var(--ink);padding:4px 10px;white-space:nowrap}
+main{display:block;max-width:1440px;margin:0 auto;padding:28px 40px}
+
+/* header (the live page): wordmark · nav · live status, no button-looking chrome */
+header.top{align-items:center;gap:10px 28px;padding:14px 40px;max-width:none}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:400 28px/1 var(--font-display);letter-spacing:.05em;text-transform:uppercase}
+.brand:hover{color:var(--ink)}
+.brand .mark{width:30px;height:30px;flex:none;transition:transform .25s var(--ease)}
+.brand:hover .mark{transform:rotate(-6deg)}
+nav{display:flex;gap:6px 22px;margin-left:auto;font-size:15px;flex-wrap:wrap}
+nav a{color:var(--ink);text-decoration:none;padding:8px 0;border-bottom:1px solid transparent;transition:border-color .15s}
+nav a:hover{border-bottom-color:var(--ink)}
+.top .badge{display:inline-flex;align-items:center;gap:8px;border:0;padding:6px 0;font:500 13px/1.3 var(--font-body);color:var(--ink)}
+.top .badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ink);flex:none}
+.top .badge.warn{color:var(--muted)}.top .badge.warn::before{background:transparent;border:1.5px solid var(--muted)}
+
+/* the desk: pitch and ticket on the left, the recorded agent and Phoenix's numbers on the right */
+.page{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-areas:"pitch side" "desk side";grid-template-rows:auto 1fr;gap:0 48px;max-width:1440px;margin:0 auto;padding:26px 40px 44px}
+.pitch{grid-area:pitch;padding-bottom:22px}
+main.desk{grid-area:desk;min-width:0;padding:0;margin:0;max-width:none}
+.side{grid-area:side;min-width:0;display:flex;flex-direction:column;gap:30px}
+h1{font:400 clamp(44px,4.5vw,66px)/.93 var(--font-display);text-transform:uppercase;letter-spacing:.008em;margin:0 0 16px;text-wrap:balance}
+h1 span{display:block}
+.lede{max-width:58ch;margin:0;font-size:clamp(16px,1.28vw,19px);line-height:1.5;text-wrap:pretty}
+
+/* the order ticket: paper on the desk, printed field boxes, the ask in carbon blue */
+.ticket{position:relative;z-index:1;background:var(--paper);border:1px solid var(--rule);padding:18px 24px 20px;box-shadow:var(--lift)}
+.ticket h2{font:400 22px/1.15 var(--font-display);letter-spacing:.05em;text-transform:uppercase;margin:0 0 14px;padding-bottom:10px;border-bottom:1px dashed var(--rule);display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+.ticket h2 .meta{font:400 12.5px/1.4 var(--font-data);font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none;color:var(--muted)}
+.ticket[data-mode=live] h2 .meta:not(:empty)::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ink);margin-right:8px;vertical-align:1px}
+.fields{display:grid;grid-template-columns:1.35fr .95fr 1fr .8fr;padding:0 1px 1px 0}
+.f{display:block;min-width:0;border:1px solid var(--rule);margin:0 -1px -1px 0;padding:7px 12px 8px;background:var(--paper);transition:border-color .15s,background-color .15s}
+.f small{display:block;font:500 11px/1.3 var(--font-body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.f select,.f input{display:block;width:100%;min-width:0;border:0;border-radius:0;background:transparent;color:var(--before);font-size:clamp(18px,1.55vw,22px);line-height:1.3;padding:3px 0 1px;appearance:none;-webkit-appearance:none;transition:background-color .15s}
+.f select{cursor:pointer;padding-right:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='8' viewBox='0 0 13 8'%3E%3Cpath d='M1.5 1.5l5 5 5-5' fill='none' stroke='%231D1C19' stroke-width='1.7'/%3E%3C/svg%3E") no-repeat right 3px center}
+.f input::-webkit-inner-spin-button,.f input::-webkit-outer-spin-button{opacity:.35}
+.f:hover{background:color-mix(in srgb,var(--before) 5%,var(--paper))}
+.f:focus-within{position:relative;z-index:1;border-color:var(--before);outline:1px solid var(--before);outline-offset:-2px}
 .f select:focus-visible,.f input:focus-visible{outline:none}
-.f select,.f input{transition:background-color .15s}.f select:hover,.f input:hover{background-color:color-mix(in srgb,var(--before) 7%,transparent)}
-.f:hover{border-color:var(--muted)}
-.seg{display:flex;gap:0}
-.seg button{flex:1;font-size:16px;background:transparent;color:var(--muted);border:1px solid var(--rule);padding:3px 4px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s}
-.seg button:hover{color:var(--ink);border-color:var(--muted)}
+.seg{display:flex;margin-top:3px}
+.seg button{flex:1;min-height:36px;font:500 15px var(--font-data);background:transparent;color:var(--muted);border:1px solid var(--rule);padding:3px 6px;cursor:pointer}
+.seg button+button{border-left:0}
+.seg button:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .seg button.on{background:var(--before);color:var(--paper);border-color:var(--before)}
-.seg button.on:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.margin{margin:10px 0 0;font-size:13px;color:var(--muted)}
-.stampwrap{min-height:96px;margin:18px 0 14px;display:flex;align-items:center}
-.stamp{display:inline-block;transform:rotate(-4deg);border:4px solid var(--after);color:var(--after);font:400 clamp(24px,5.4vw,40px)/1.05 var(--font-display);letter-spacing:.06em;padding:8px 18px;text-transform:uppercase;background:color-mix(in srgb,var(--paper) 70%,transparent);max-width:100%;overflow-wrap:anywhere;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--after) 35%,transparent)}
-.stamp.cleared{border-color:var(--cleared);color:var(--cleared);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cleared) 35%,transparent)}
-.stamp.none,.stamp.skeleton{border-color:var(--muted);color:var(--muted);box-shadow:none}
-.stamp.skeleton{opacity:.7}
-.reason{font-size:16px;min-height:3em}.reason p{margin:0 0 6px}.reason .mono{font-size:14px}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:12px}
-.hint{font-size:14px;color:var(--muted);flex:1 1 220px}
-button{font:600 16px var(--font-body);background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:10px 16px;cursor:pointer;transition:background-color .15s,color .15s,transform .1s,border-color .15s}
+.seg button.on:hover{background:color-mix(in srgb,var(--before) 86%,var(--ink));color:var(--paper)}
+
+/* the signature: the risk clerk's stamp lands across the ticket face at −4°, double rule, uneven ink */
+/* the −4° tilt lifts the stamp's right end ~32 px at 1440: it crosses only the bottom edge of the field boxes, never a value */
+.stampwrap{position:relative;z-index:2;min-height:98px;margin:9px 0 8px;display:flex;align-items:center;pointer-events:none}
+.stamp{display:inline-block;max-width:100%;transform:rotate(-4deg);transform-origin:30% 50%;color:var(--after);border:5px solid currentColor;border-radius:5px;
+  box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 5.5px currentColor;padding:10px 24px 9px;
+  font:400 clamp(28px,3.3vw,50px)/1.02 var(--font-display);letter-spacing:.055em;text-transform:uppercase;text-align:center;text-wrap:balance;
+  mix-blend-mode:multiply;-webkit-mask-image:var(--ink-wear);mask-image:var(--ink-wear);-webkit-mask-size:260px 130px;mask-size:260px 130px}
+.stamp.cleared{color:var(--cleared)}
+.stamp.none{color:var(--muted);-webkit-mask-image:none;mask-image:none}
+.stamp.skeleton{color:var(--muted);border-style:dashed;box-shadow:none;-webkit-mask-image:none;mask-image:none;font-size:clamp(24px,2.4vw,34px);opacity:.75}
+.stamp.replay{border-style:dashed;box-shadow:none}
+.stamp:focus{outline:none}
+.reason{font-size:17px;min-height:2.4em}
+.reason p{margin:0 0 6px;max-width:62ch;text-wrap:pretty}
+.reason .mono{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.reason p.mono{max-width:none}
+.margin{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
+.actions:has(.hint:empty):not(:has(button:not([hidden]))){display:none}
+.hint{font-size:14px;line-height:1.45;color:var(--muted);flex:1 1 260px}
+
+/* buttons */
+button{font:600 16px var(--font-body);background:var(--ink);color:var(--paper);border:1px solid var(--ink);padding:10px 18px;min-height:44px;cursor:pointer;transition:background-color .15s,color .15s,border-color .15s,transform .1s}
 button:hover{background:var(--before);border-color:var(--before)}
 button:active{transform:translateY(1px)}
-button.ghost{background:transparent;color:var(--before);border-color:var(--rule);padding:6px 12px}
+button.ghost{background:transparent;color:var(--before);border-color:var(--rule);padding:8px 14px}
 button.ghost:hover{background:var(--paper);border-color:var(--before);color:var(--ink)}
-.counter{margin:-1px 0 0 28px;border-top:3px solid var(--cleared)}
-.counter .opt{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:10px;align-items:stretch;margin-bottom:12px}
-.counter .opt .f .mono{color:var(--cleared);font-size:20px;display:block;overflow-wrap:anywhere}
+button[aria-disabled=true]{opacity:.6;cursor:progress}
+button[aria-disabled=true]:hover{background:var(--ink);border-color:var(--ink)}
+
+/* the counter-ticket: a perforated carbon copy beneath the ticket, never a modal */
+.counter{z-index:0;margin:-1px 0 0 26px;padding-top:24px;background-image:radial-gradient(circle at 8px 0,var(--bg) 3.4px,transparent 3.9px);background-size:16px 9px;background-repeat:repeat-x}
+.counter .mini{display:inline-block;transform:rotate(-3deg);color:var(--cleared);border:3px solid currentColor;border-radius:3px;padding:6px 12px 5px;margin:2px 0 10px;
+  font:400 19px/1 var(--font-display);letter-spacing:.07em;text-transform:uppercase;mix-blend-mode:multiply;-webkit-mask-image:var(--ink-wear);mask-image:var(--ink-wear);-webkit-mask-size:200px 100px;mask-size:200px 100px}
+.counter .mini.plain{transform:none;color:var(--ink);border-width:2px;-webkit-mask-image:none;mask-image:none}
+.counter .why-fit{margin:0 0 12px;font-size:15.5px;max-width:64ch;text-wrap:pretty}
+.counter .samebet{padding-bottom:6px}
+.counter .samebet+.otherasset,.counter .samebet+.mini{margin-top:8px}
+.counter .otherasset{border-top:1px dashed var(--rule);padding-top:14px}
+.counter .opt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:stretch;padding:0 1px 1px 0;margin-bottom:14px}
+.counter .opt .f .mono{display:block;color:var(--cleared);font-size:clamp(17px,1.4vw,19px);overflow-wrap:anywhere}
 .counter .opt .f.chg .mono{color:var(--before);text-decoration:underline;text-decoration-color:var(--cleared);text-underline-offset:4px}
-.counter .meta{grid-column:1/-1;font-size:14px;color:var(--muted);margin:-2px 0 0}
-.counter .why-fit{margin:0 0 10px;font-size:15px}
-.counter .opt button{align-self:center}
-.counter .mini{display:inline-block;transform:rotate(-3deg);border:3px solid var(--cleared);color:var(--cleared);font:400 22px var(--font-display);letter-spacing:.06em;padding:2px 12px;text-transform:uppercase;margin-bottom:10px}
-.tierline{font-size:13px;color:var(--muted);margin:10px 0 4px}
-.policy{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;font-size:15px;color:var(--muted);border-top:1px solid var(--rule);padding-top:10px}
-.policy b{color:var(--ink);font-weight:600}
+.counter .otherasset .opt .f .mono,.counter .otherasset .opt .f.chg .mono{color:var(--ink);text-decoration-color:var(--ink)}
+.counter .opt .f:hover{background:var(--paper)}
+.counter .opt button{align-self:center;margin-left:12px}
+.counter .meta{grid-column:1/-1;font-size:12.5px;color:var(--muted);margin:8px 0 0}
+
+/* under the ticket: the tier line, the policy */
+.tierline{font-size:12.5px;color:var(--muted);margin:14px 0 4px}
+.policy{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;font-size:15px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px;margin-top:8px}
+#policy-text{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;flex:1 1 320px}
+.pol-h{font-weight:600;color:var(--ink);flex-basis:100%}
+.pair b,.policy b{color:var(--ink);font-weight:500}
+.pol-note{flex-basis:100%;font-size:14px}
 .drawer{background:var(--paper);border:1px solid var(--rule);padding:14px 16px;margin-top:10px}
 .drawer .note{margin:0 0 10px;font-size:14px;color:var(--muted)}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .pgrid label{font-size:13px;color:var(--muted);display:block}
 .pgrid input[type=number]{display:block;width:100%;margin-top:3px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:6px 8px;font-size:16px}
 .pgrid .chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;padding-top:18px}
+.pgrid .chk input{accent-color:var(--before);width:18px;height:18px}
 .drawer-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
-aside h3{border-bottom:1px solid var(--rule);padding-bottom:8px;font-size:20px}
-.muted{color:var(--muted)}
-.rule{padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
-.rule .rn{font-family:var(--font-data);font-weight:500}
-.rule .st{font-weight:600}.fail .st{color:var(--after)}.pass .st{color:var(--cleared)}
-.rule .src{display:block;font:13px/1.4 var(--font-data);color:var(--muted);overflow-wrap:anywhere}
-.rule p{margin:4px 0 0}
-details{margin-top:14px;font-size:15px}
-summary{cursor:pointer;color:var(--before);padding:4px 0}summary:hover{color:var(--ink)}
-.sources table{width:100%;border-collapse:collapse;font:12px/1.4 var(--font-data);margin-top:6px}
-.sources td,.sources th{text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid var(--rule);vertical-align:top;overflow-wrap:anywhere}
-pre{background:var(--paper);border:1px solid var(--rule);padding:10px;overflow-x:auto;font-size:13px;margin:6px 0}
-footer{max-width:1440px;margin:0 auto;padding:0 40px 32px;color:var(--muted);font-size:14px}
-@media(max-width:1099px){main{grid-template-columns:1fr}}
-@media(max-width:639px){
- header,main,footer{padding-left:16px;padding-right:16px}header h1{font-size:34px}
- .fields{grid-template-columns:1fr 1fr}.ticket{padding:14px}.f select{font-size:16px}
- .counter{margin-left:10px}.counter .opt{grid-template-columns:1fr 1fr}.counter .opt button{grid-column:1/-1}
- .stamp{padding:6px 12px}
-}
-@media(prefers-reduced-motion:no-preference){
- .stamp.land{animation:land .16s ease-out}
- @keyframes land{from{transform:rotate(-4deg) scale(1.15)}}
- .counter.slide{animation:slide .24s ease-out}
- @keyframes slide{from{transform:translateY(24px);opacity:0}}
-}
-
-.lede{max-width:1440px;margin:0 auto;padding:18px 40px 0;font-size:18px;color:var(--ink)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.badge{font-family:var(--font-body);font-weight:600}
-.badge.warn{border-color:var(--muted);color:var(--muted)}
-.ticket h2 .meta,aside h3 .mono{font:400 13px var(--font-body);letter-spacing:0;text-transform:none;color:var(--muted)}
-button.hero{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-button.hero:hover{background:var(--before);border-color:var(--before)}
-button[aria-disabled=true]{opacity:.6;cursor:progress}
-button,.seg button{min-height:44px}
-button.ghost{min-height:44px}
-summary{padding:12px 0}
-.f:focus-within{outline:2px solid var(--before);outline-offset:1px;border-color:var(--before)}
-.stamp.skeleton{opacity:1}
-.policy{flex-wrap:wrap}
-#policy-text{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;flex:1 1 320px}
-.pol-h{font-weight:600;color:var(--ink);flex-basis:100%}
-.pair b{color:var(--ink)}
-.pol-note{flex-basis:100%;font-size:14px}
-@media(max-width:639px){.lede{padding:14px 16px 0;font-size:16px}.fields .f:first-child{grid-column:1/-1}}
-
 .pending{opacity:.4;transition:opacity .15s}
-button[aria-disabled=true]:hover{background:var(--ink);border-color:var(--ink)}
-.stamp:focus{outline:none}
-@media(max-width:639px){header .tag{display:none}.fields .f:nth-child(4){grid-column:1/-1}}
-/* F2: the user's own bet first; other assets are neutral (a different bet, never a green stamp) */
-.counter .mini.plain{transform:none;border-color:var(--ink);color:var(--ink)}
-.counter .samebet{border-left:4px solid var(--ink);padding:2px 0 2px 12px;margin-bottom:16px}
-.counter .otherasset{border-top:1px dashed var(--rule,#9a9384);padding-top:12px}
-.counter .otherasset .opt .f .mono{color:var(--ink)}
-.counter .otherasset .opt .f.chg .mono{color:var(--ink);text-decoration-color:var(--ink)}
-/* F4: the agent, the product, on screen one: three verbatim lines from a recorded session */
-.agentline{margin:14px 40px 0;padding:12px 16px;border:1px solid var(--rule);background:var(--paper);display:grid;gap:4px}
-.agentline .who{margin:0;display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:baseline;font-size:15px}
-.agentline .k{font:600 12px var(--font-data);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.agentline .reins .mono{color:var(--after);font-size:13px}
-.agentline .agent q{font-weight:600}
+
+/* the recorded agent: the ask in carbon blue, Reins' answer as a stamp, the agent's reply in plain ink */
+.agentline{background:var(--paper);border:1px solid var(--rule);padding:16px 20px 14px;box-shadow:var(--lift)}
+.agentline .slip-h{font:400 17px/1.2 var(--font-display);letter-spacing:.05em;text-transform:uppercase;text-wrap:balance;margin:0 0 12px;padding-bottom:9px;border-bottom:1px dashed var(--rule)}
+.agentline .who{margin:0 0 12px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:baseline}
+.agentline .k{font:500 11px var(--font-data);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
 .agentline q{quotes:"\201C" "\201D"}
-.agentline .cap{margin:4px 0 0;font-size:12px;color:var(--muted)}
-@media (max-width:640px){.agentline{margin:0 10px 14px}.agentline .who{grid-template-columns:52px 1fr}}
-@media (min-width:1440px){.agentline{margin:14px auto 0;max-width:1360px}}
-.stamp.replay{border-style:dashed}
+.agentline .you q{color:var(--before);font-size:15.5px;line-height:1.45}
+.agentline .said{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.agentline .ministamp{display:inline-block;transform:rotate(-2deg);color:var(--after);border:2.5px solid currentColor;border-radius:3px;padding:5px 10px 4px;
+  font:400 17px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;mix-blend-mode:multiply;-webkit-mask-image:var(--ink-wear);mask-image:var(--ink-wear);-webkit-mask-size:200px 100px;mask-size:200px 100px}
+.agentline .said .mono{font-size:13px;color:var(--ink)}
+.agentline .agent q{font-weight:600;font-size:18px;line-height:1.4;text-wrap:pretty}
+.agentline .cap{margin:2px 0 0;padding-top:9px;border-top:1px dashed var(--rule);font-size:11.5px;line-height:1.5;color:var(--muted)}
+
+/* Why: Phoenix's own numbers. The refusal reads first; passes are a compact checklist */
+.why h2{font:400 22px/1.15 var(--font-display);letter-spacing:.05em;text-transform:uppercase;margin:0;padding-bottom:9px;border-bottom:1.5px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.why h2 span{font:400 13px var(--font-body);letter-spacing:0;text-transform:none;color:var(--muted)}
+.rule{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.rule .st{display:inline-flex;align-items:center;gap:6px;font:400 15px/1 var(--font-display);letter-spacing:.07em}
+.rule .st::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:var(--i-check) center/contain no-repeat;mask:var(--i-check) center/contain no-repeat}
+.fail .st{color:var(--after)}.fail .st::before{-webkit-mask-image:var(--i-cross);mask-image:var(--i-cross)}
+.pass .st{color:var(--cleared)}
+.rule .rn{font-family:var(--font-data);font-weight:500;font-size:14px}
+.rule p{flex-basis:100%;margin:5px 0 0;text-wrap:pretty}
+.rule .src{flex-basis:100%;display:block;margin-top:3px;font:12.5px/1.45 var(--font-data);color:var(--muted);overflow-wrap:anywhere}
+.rule.fail p{font-size:16px}
+.rule.pass{padding:9px 0}
+.rule.pass p{margin-top:3px;font-size:14.5px}
+.rule.pass .src{font-size:12px}
+details{margin-top:6px;font-size:15px}
+summary{list-style:none;cursor:pointer;color:var(--before);padding:12px 0;display:flex;align-items:center;gap:8px;transition:color .15s}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:12px;height:12px;flex:none;background:currentColor;-webkit-mask:var(--i-chev) center/contain no-repeat;mask:var(--i-chev) center/contain no-repeat;transition:transform .2s var(--ease)}
+details[open]>summary::before{transform:rotate(90deg)}
+summary:hover{color:var(--ink)}
+.sources table{width:100%;border-collapse:collapse;font:12px/1.4 var(--font-data);margin-top:6px}
+.sources td,.sources th{text-align:left;padding:5px 6px 5px 0;border-bottom:1px solid var(--rule);vertical-align:top;overflow-wrap:anywhere}
+
+/* use it from your agent */
+.agents{max-width:1440px;margin:0 auto;padding:6px 40px 36px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 48px;align-items:start}
+.agents>*{border-top:1px solid var(--rule)}
+.agents h2{font:400 clamp(28px,2.5vw,36px)/1 var(--font-display);letter-spacing:.02em;text-transform:uppercase;margin:0;padding-top:24px}
+.agents p{margin:22px 0 10px;max-width:68ch}
+.agents p.muted{margin-top:8px;font-size:15px}
+pre{background:var(--paper);border:1px solid var(--rule);padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.6;margin:6px 0}
+footer{max-width:1440px;margin:0 auto;padding:0 40px 36px;color:var(--muted);font-size:14px}
+
+/* one authored moment: the stamp lands (1.15 → 1, 160 ms, one frame of ink jitter), the ticket takes the hit, the copy slides out */
+@media(prefers-reduced-motion:no-preference){
+  .stamp.land{animation:land .16s var(--ease) both}
+  @keyframes land{0%{opacity:0;transform:rotate(-4deg) scale(1.15)}55%{opacity:1}80%{transform:rotate(-4.6deg) scale(.995)}100%{opacity:1;transform:rotate(-4deg) scale(1)}}
+  .ticket.thump{animation:thump .2s ease-out .09s}
+  @keyframes thump{0%,100%{transform:none}35%{transform:translateY(1.5px)}}
+  .counter.slide{animation:slide .32s var(--ease) .15s both}
+  @keyframes slide{from{transform:translateY(24px);opacity:0}}
+}
+
+@media(max-width:1099px){
+  .page{grid-template-columns:minmax(0,1fr);grid-template-areas:"pitch" "desk" "side";grid-template-rows:auto;gap:0}
+  .side{margin-top:34px}
+  .agents{grid-template-columns:minmax(0,1fr)}
+  .agents>div{border-top:0}
+}
+@media(max-width:639px){
+  header,header.top,.page,.agents,footer{padding-left:16px;padding-right:16px}
+  header.top{gap:2px 16px;padding-top:12px;padding-bottom:10px}
+  .brand{font-size:24px}.brand .mark{width:26px;height:26px}
+  nav{gap:4px 14px;font-size:14px}
+  .top .badge{flex-basis:100%;padding:2px 0 0}
+  .page{padding-top:20px}
+  h1{font-size:clamp(40px,11.6vw,52px);margin-bottom:12px}
+  .pitch{padding-bottom:18px}
+  .ticket{padding:14px 14px 16px}
+  .fields{grid-template-columns:1.12fr 1fr 1fr}
+  .f small{letter-spacing:.06em}
+  .fields .f:first-child{grid-column:1/-1}
+  .f{padding:6px 10px 7px}
+  .seg button{padding:3px 4px;font-size:14px}
+  .f select,.f input{font-size:19px}
+  .stampwrap{min-height:92px;margin:4px 0 8px}
+  .stamp{padding:8px 14px 7px;box-shadow:inset 0 0 0 2.5px var(--paper),inset 0 0 0 4.5px currentColor;border-width:4px}
+  .reason{font-size:16px}
+  .counter{margin-left:10px}
+  .counter .opt{grid-template-columns:1fr 1fr}
+  .counter .opt button{grid-column:1/-1;margin:10px 0 0}
+  .agentline{padding:14px 14px 12px}
+  .agentline .who{grid-template-columns:1fr;gap:3px}
+  header h1{font-size:34px}header .tag{display:none}
+}
