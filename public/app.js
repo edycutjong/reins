@@ -230,6 +230,7 @@ async function hero() {
   render({ ...h.result, policyApplied: h.policyApplied }, h.order);
   const at = h.result?.card?.fetchedAt ? ` Read from Phoenix at ${utc(h.result.card.fetchedAt)}.` : "";
   const refused = h.result?.verdict === "refused";
+  $("replay-btn").hidden = refused && h.rung === 1; // live market-closed refusal on screen → no need for the recording
   $("hero-hint").textContent = !refused
     ? `This ticket cleared on the data read just now; the refusal it was chosen for no longer holds.${at}`
     : h.rung === 1
@@ -237,10 +238,31 @@ async function hero() {
       : `No Phoenix market was closed at the time of the read, so this is the next live refusal (${h.why}).${h.rung1Returns ? ` The market-closed case returns ${when(h.rung1Returns)}.` : ""}${at}`;
 }
 
+// The Saturday capture, replayed through the same core (scripts/build-replay.mjs): shown only on request, always
+// labelled with its capture time, never as live. Any edit after it is a live plan again.
+async function replay() {
+  if (busy) return;
+  setBusy(true);
+  clearVerdict();
+  let r;
+  try { r = await api("/replay/sat-internal-tsla-closed.json"); } finally { setBusy(false); }
+  if (!r.body?.result) { render({ verdict: "no_verdict", note: "The recorded replay could not be loaded.", detail: `HTTP ${r.status}` }, order); return; }
+  const h = r.body;
+  seq++;
+  writeOrder(h.order);
+  render({ ...h.result, policyApplied: h.policyApplied, replay: true }, h.order);
+  showStamp(`Replay · ${h.result.stamp}`, "replay");
+  setBadge("Replay · recorded Phoenix data", true);
+  $("t-meta").textContent = `Recorded Phoenix data · ${utc(h.recordedAt)}`;
+  $("hero-hint").textContent = `Recorded ${utc(h.recordedAt)} from ${h.responses} captured Phoenix responses and run through the same rules. Not live: edit any field, or press "Show a live refusal", for a live verdict.`;
+  $("replay-btn").hidden = false;
+  $("announce").textContent = `Replay, recorded ${utc(h.recordedAt)}: ${h.result.stamp}.`;
+}
+
 // "data read N s ago": the shared first-screen verdict is CDN-cached (30 s + up to 120 s stale-while-revalidate); a typed order is read fresh (≤ 10 s Phoenix cache). The age is always shown, in the badge and under the ticket.
 function tickAge() {
   const el = $("age"), at = $("tierline").dataset.at;
-  if (!at) { el.textContent = ""; return; }
+  if (!at || lastResult?.replay) { el.textContent = ""; return; }
   const s = Math.max(0, Math.round((Date.now() - new Date(at)) / 1000));
   el.textContent = "";
   $("t-meta").textContent = `Phoenix data read ${s} s ago · ${utc(at)}${s > 90 ? " · edit any field to re-read" : ""}`;
@@ -255,7 +277,8 @@ for (const [id, other] of [["side-long", "side-short"], ["side-short", "side-lon
   $(id).setAttribute("aria-pressed", "true"); $(other).setAttribute("aria-pressed", "false"); schedule();
 });
 $("ticket").addEventListener("submit", (e) => { e.preventDefault(); plan(); });
-$("hero-btn").addEventListener("click", hero); // aria-disabled (not disabled) while busy keeps keyboard focus on the button
+$("hero-btn").addEventListener("click", hero);
+$("replay-btn").addEventListener("click", replay); // aria-disabled (not disabled) while busy keeps keyboard focus on the button
 $("counter").addEventListener("click", (e) => {
   const b = e.target.closest(".replan"); if (!b) return;
   writeOrder(JSON.parse(b.closest(".opt").dataset.o)); plan(); $("stamp").focus({ preventScroll: true });
@@ -273,7 +296,7 @@ $("policy-reset").addEventListener("click", () => { override = {}; plan(); });
 
 // cold load: the verdict on the first screen comes from /api/hero (one call), the picker from /api/markets in parallel
 (async () => {
-  const [m] = await Promise.all([api("/api/markets"), hero()]);
+  const [m] = await Promise.all([api("/api/markets"), location.hash === "#replay" ? replay() : hero()]);
   if (m.body?.markets) fillMarkets(m.body.markets);
   if (order.symbol) writeOrder(order);
   window.__reinsReady = true;

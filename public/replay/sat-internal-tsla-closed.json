@@ -1,0 +1,251 @@
+{
+ "replay": true,
+ "recordedAt": "2026-12-05T01:03:06.691Z",
+ "fixture": "test/fixtures/phoenix/sat-internal-tsla-closed",
+ "responses": 47,
+ "order": {
+  "symbol": "TSLA",
+  "side": "long",
+  "notionalUsd": 250,
+  "leverage": 5
+ },
+ "result": {
+  "verdict": "refused",
+  "refused_by": "policy",
+  "stage": "plan",
+  "violations": [
+   {
+    "rule": "marketClosed",
+    "field": "currentState",
+    "source": "/v1/market/TSLA/next-market-calendar-transition",
+    "value": "afterHours",
+    "limit": "open",
+    "fix": "market",
+    "utcNextTransition": "2026-12-07T01:00:00Z",
+    "nextMarketState": "open",
+    "session": "INTERNAL",
+    "detail": "TSLA's Phoenix calendar (us_equities_extended) says currentState=afterHours (session INTERNAL: the external market is shut and Phoenix is pricing it internally) until 2026-12-07T01:00:00Z (then open)"
+   }
+  ],
+  "fits": {
+   "sameBet": {
+    "symbol": "TSLA",
+    "side": "long",
+    "notionalUsd": 250,
+    "leverage": 5,
+    "after": "2026-12-07T01:00:00Z",
+    "when": "calendar",
+    "state": "open",
+    "how": "re-plan this exact ticket after 2026-12-07T01:00:00Z, when Phoenix's calendar says TSLA is open; Reins does not queue orders"
+   },
+   "kind": "markets",
+   "options": [
+    {
+     "strategy": "different asset, same ticket",
+     "differentAsset": true,
+     "symbol": "SOL",
+     "side": "long",
+     "notionalUsd": 250,
+     "leverage": 5,
+     "marginUsd": 50,
+     "check": {
+      "verdict": "cleared",
+      "rules": [],
+      "liqDistancePct": 18.38,
+      "slippageBps": 0.9
+     },
+     "factsFetchedAt": "2026-12-05T01:03:06.691Z"
+    },
+    {
+     "strategy": "different asset, same ticket",
+     "differentAsset": true,
+     "symbol": "BTC",
+     "side": "long",
+     "notionalUsd": 250,
+     "leverage": 5,
+     "marginUsd": 50,
+     "check": {
+      "verdict": "cleared",
+      "rules": [],
+      "liqDistancePct": 19.3,
+      "slippageBps": 1.64
+     },
+     "factsFetchedAt": "2026-12-05T01:03:06.691Z"
+    }
+   ],
+   "checked": [
+    {
+     "symbol": "SOL",
+     "verdict": "cleared",
+     "rules": [],
+     "liqDistancePct": 18.38,
+     "slippageBps": 0.9
+    },
+    {
+     "symbol": "BTC",
+     "verdict": "cleared",
+     "rules": [],
+     "liqDistancePct": 19.3,
+     "slippageBps": 1.64
+    }
+   ],
+   "checkedOf": 114,
+   "note": "Different asset, your call: 2 cleared, checked 2 of 114 other active Phoenix markets. A different asset is a different bet; ask the user before switching."
+  },
+  "tier": "A",
+  "tierLabel": "Live Phoenix data · hypothetical account · local estimate",
+  "card": {
+   "symbol": "TSLA",
+   "kind": "equity",
+   "side": "long",
+   "notionalUsd": 250,
+   "leverage": 5,
+   "marginUsd": 50,
+   "sizeBaseLots": 616,
+   "sizeUnits": 0.616994496409092,
+   "markPriceUsd": 405.19,
+   "markSlot": 477584876,
+   "liquidation": {
+    "priceUsd": 332.47,
+    "distancePct": 17.95,
+    "source": "estimate, computed locally with Phoenix's Rise SDK margin calculator (createMarginCalculator) on a hypothetical isolated account",
+    "hypothetical": true
+   },
+   "phoenixTier": {
+    "index": 0,
+    "maxLeverage": 20,
+    "maxSizeBaseLots": 13602112
+   },
+   "slippage": {
+    "bps": 1.98,
+    "avgFillUsd": 404.59,
+    "filledByVisibleBook": true
+   },
+   "takerFeeUsd": 0.09,
+   "calendar": {
+    "configured": true,
+    "calendarId": "us_equities_extended",
+    "currentState": "afterHours",
+    "nextMarketState": "open",
+    "utcNextTransition": "2026-12-07T01:00:00Z",
+    "session": {
+     "mode": "INTERNAL",
+     "etDate": "2026-12-04",
+     "etWeekday": "Fri",
+     "etTime": "20:03",
+     "override": false
+    }
+   },
+   "funding": {
+    "ratePctPerInterval": 0.000493,
+    "intervalSeconds": 3600,
+    "at": "2026-12-05T01:00:01.000Z",
+    "annualisedPct": 4.32,
+    "payer": "longs pay shorts"
+   },
+   "earningsDates": [
+    {
+     "date": "2027-01-27",
+     "time": "amc"
+    }
+   ],
+   "marginMode": "cross-capable market (Reins trades it from an isolated subaccount)",
+   "fetchedAt": "2026-12-05T01:03:06.691Z",
+   "sources": [
+    {
+     "endpoint": "/v1/view/exchange/status",
+     "status": 200,
+     "fetchedAt": "2026-12-05T01:03:06.691Z",
+     "fields": [
+      "runningState",
+      "active",
+      "gated"
+     ]
+    },
+    {
+     "endpoint": "/v1/view/exchange/market/TSLA",
+     "status": 200,
+     "fetchedAt": "2026-12-05T01:03:06.691Z",
+     "fields": [
+      "marketStatus",
+      "leverageTiers",
+      "isolatedOnly",
+      "takerFee",
+      "riskFactors",
+      "openInterestCapBaseLots",
+      "statsSnapshot.openInterestBaseLots",
+      "metadata.earningsDatesV2",
+      "metadata.assetClass"
+     ]
+    },
+    {
+     "endpoint": "/v1/market/TSLA/next-market-calendar-transition",
+     "status": 200,
+     "fetchedAt": "2026-12-05T01:03:06.691Z",
+     "fields": [
+      "currentState",
+      "nextMarketState",
+      "utcNextTransition"
+     ]
+    },
+    {
+     "endpoint": "/v1/market/TSLA/market-calendar",
+     "status": 200,
+     "fetchedAt": "2026-12-05T01:03:06.691Z",
+     "fields": [
+      "calendar.weeklySchedule",
+      "calendar.dateOverrides"
+     ]
+    },
+    {
+     "endpoint": "/v1/funding/TSLA/rates",
+     "status": 200,
+     "fetchedAt": "2026-12-05T01:03:06.691Z",
+     "fields": [
+      "rates[-1].fundingRatePercentage"
+     ]
+    },
+    {
+     "endpoint": "/v1/view/orderbook/TSLA",
+     "status": 200,
+     "fetchedAt": "2026-12-05T01:03:06.691Z",
+     "fields": [
+      "bids",
+      "asks",
+      "mid",
+      "slot"
+     ]
+    },
+    {
+     "endpoint": "/v1/market/TSLA/mark-price",
+     "status": 200,
+     "fetchedAt": "2026-12-05T01:03:06.691Z",
+     "fields": [
+      "markPrice.price",
+      "markPrice.slot"
+     ]
+    }
+   ]
+  },
+  "stamp": "REFUSED · MARKET CLOSED"
+ },
+ "policyApplied": {
+  "version": 1,
+  "allowedMarkets": [
+   "*"
+  ],
+  "maxLeverage": 10,
+  "maxNotionalUsd": 1000,
+  "minLiqDistancePct": 15,
+  "blockWhenMarketClosed": true,
+  "minMinutesToCloseTransition": 30,
+  "earningsWindowDays": 2,
+  "maxAnnualisedFundingAgainstPct": 50,
+  "allowCrossMarkets": true,
+  "maxSlippageBps": 30,
+  "dailyOrderCap": 30,
+  "maxPlansPerMinute": 20,
+  "liqSourceToleranceBps": 50,
+  "planTtlSec": 60
+ }
+}
