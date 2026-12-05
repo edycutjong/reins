@@ -4,7 +4,7 @@
   <p><em>Limits no agent tool can change, for AI agents that trade Phoenix perps on Solana.</em></p>
   <img src="docs/readme-hero.png" alt="Reins refusing a TSLA long because Phoenix's own market calendar says the US stock market is shut" width="100%">
 
-  <p><sub>The live page on Sat 5 Dec 2026 03:23 UTC: a $250 TSLA long is refused because Phoenix says the market is closed until Mon 7 Dec 01:00 UTC. Right: a recorded agent session and the Phoenix source behind each rule (liquidation is a local estimate). Plans only, no wallet, no account, no signature.</sub></p>
+  <p><sub>The live page on Sat 5 Dec 2026 03:37 UTC: a $250 TSLA long is refused because Phoenix says the market is closed until Mon 7 Dec 01:00 UTC. Right: a recorded agent session and the Phoenix source behind each rule (liquidation is a local estimate). Plans only, no wallet, no account, no signature.</sub></p>
 
   <br/>
 
