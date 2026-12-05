@@ -1,10 +1,21 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reins — receipts</title><link rel="icon" href="/icon.svg?v=2" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2"><link rel="stylesheet" href="/style.css">
-<style>main{display:block;max-width:980px}table{width:100%;border-collapse:collapse;font:13px/1.4 var(--font-data)}td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--rule);vertical-align:top}.r{color:var(--after)}.c{color:var(--cleared)}.wrap{overflow-x:auto}.sess{border:1px solid var(--rule);background:var(--paper);padding:10px 16px;margin:0 0 14px}.sess.hl{border-color:var(--ink);border-width:2px}.sess h3{margin:0 0 6px;font-size:14px}blockquote{margin:0 0 8px;padding-left:12px;border-left:3px solid var(--ink)}blockquote p{margin:4px 0}.small{font-size:12px;color:var(--muted)}</style></head>
-<body><header><h1>Reins</h1><p class="tag">receipts: what the agents asked and what Reins answered</p><a class="badge mono" href="/">← the live ticket</a></header>
+<style>/* one 900 px column: the header edges line up with the content at every width */
+main{display:block;max-width:980px}
+header.top{padding-left:max(40px,calc((100% - 900px)/2));padding-right:max(40px,calc((100% - 900px)/2))}
+.eyebrow{display:inline-block;margin:6px 0 10px;padding:5px 10px 4px;background:var(--ink);color:var(--paper);font:400 14px/1 var(--font-display);letter-spacing:.12em;text-transform:uppercase}
+h1.rh{font:400 clamp(30px,4vw,46px)/1.02 var(--font-display);text-transform:uppercase;letter-spacing:.005em;margin:0 0 18px}
+@media(max-width:639px){main{padding-left:16px;padding-right:16px}header.top{padding-left:16px;padding-right:16px}}
+table{width:100%;border-collapse:collapse;font:13px/1.4 var(--font-data)}td,th{text-align:left;padding:6px 8px 6px 0;border-bottom:1px solid var(--rule);vertical-align:top}.r{color:var(--after)}.c{color:var(--cleared)}.wrap{overflow-x:auto}.sess{border:1px solid var(--rule);background:var(--paper);padding:10px 16px;margin:0 0 14px}.sess.hl{border-color:var(--ink);border-width:2px}.sess h3{margin:0 0 6px;font-size:14px}blockquote{margin:0 0 8px;padding-left:12px;border-left:3px solid var(--ink)}blockquote p{margin:4px 0}.small{font-size:12px;color:var(--muted)}</style></head>
+<body><header class="top">
+  <a class="brand" href="/" aria-label="Reins, home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg><span>Reins</span></a>
+  <nav aria-label="Site"><a href="/">The live ticket</a><a href="/judge">For judges</a><a href="https://github.com/edycutjong/reins" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></nav>
+</header>
 <main>
-<p>Each row is a line of the Reins journal written during a real headless agent session (Claude Code, driving the MCP server). Tier A means a live Phoenix read on a hypothetical account: <b>nothing here was signed or sent</b>. Mainnet signatures (Tier B) will appear here only if a funded account exists; none does today.</p>
+<p class="eyebrow">Receipts</p>
+<h1 class="rh">What the agents asked, and what Reins answered</h1>
+<p>Each row is a line of the Reins journal written during a real headless agent session (Claude Code, driving the MCP server). Tier A means a live Phoenix read on a hypothetical account: <b>nothing here was signed or sent</b>. Mainnet order signatures (Tier B) are listed here once orders are placed; the owner account was funded, delegated and pinned on Solana mainnet on 5 Dec 2026 (transactions on <a href="/judge">/judge</a>).</p>
 <h2>Agent sessions</h2>
 <div id="sessions"></div>
 <h2>Journal rows</h2>
@@ -16,4 +27,5 @@ const d=await (await fetch("/receipts.json")).json();
 document.querySelector("#sessions").innerHTML=(d.sessions??[]).map((x)=>`<article class="sess" id="${esc(x.run)}"><h3 class="mono">${esc(x.run)}</h3>${x.task?`<p><b>Task given:</b> ${esc(x.task)}</p><p><b>The agent's final message, verbatim:</b></p>`:`<p><b>What this is:</b></p>`}<blockquote>${esc(x.final).replace(/\n\n/g,"</p><p>").replace(/^/,"<p>")}</p></blockquote><p class="mono small">${esc(x.client)} ${x.result?`· ${esc(x.result)} `:""}· <a href="${esc(x.transcript)}">full transcript (every tool call and answer)</a></p></article>`).join("");
 if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el){el.classList.add("hl");el.scrollIntoView();}}
 document.querySelector("#t tbody").innerHTML=d.rows.map((r)=>`<tr><td>${esc(r.run)}</td><td>${r.n}</td><td>${esc(r.ts.slice(11,19))}</td><td>${esc(r.client)}</td><td>${esc(r.kind)}</td><td>${esc(r.symbol)} ${esc(r.side)} $${r.notionalUsd} ${r.leverage}×</td><td class="${r.verdict==="refused"?"r":"c"}">${esc(r.verdict)}</td><td>${esc([...r.rules,r.status].filter(Boolean).join(" · "))}</td></tr>`).join("");
-</script></body></html>
+</script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 64 64"><g transform="rotate(-4 32 32)"><rect x="7" y="7" width="50" height="50" rx="6" fill="currentColor"/><rect x="11" y="11" width="42" height="42" rx="3" fill="none" stroke="#FBF9F3" stroke-width="2"/><path fill="#FBF9F3" d="M30.5 33.84H28.22V46.76L22.38 47.24V17.24L29.5 17Q34.66 17 37.58 19.06Q40.5 21.12 40.5 25.36Q40.5 28.16 39.4 29.96Q38.3 31.76 36.22 32.96L38.9 39.48L41.62 45.96L35.86 47.52ZM30.22 29.52Q32.3 29.52 33.48 28.66Q34.66 27.8 34.66 25.4Q34.66 21.68 30.98 21.68H28.22V29.52Z"/></g></symbol></svg>
+</body></html>

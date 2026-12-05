@@ -34,7 +34,7 @@
 <a class="skip" href="#ticket">Skip to the order ticket</a>
 <header class="top">
   <a class="brand" href="/" aria-label="Reins, home"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><use href="#mark"/></svg><span>Reins</span></a>
-  <nav aria-label="Site"><a href="#agents">Use it from your agent</a><a href="/receipts">Receipts</a><a href="/judge">For judges</a></nav>
+  <nav aria-label="Site"><a href="#agents"><span class="nl">Use it from your agent</span><span class="ns">For agents</span></a><a href="/receipts">Receipts</a><a href="/judge">For judges</a><a href="https://github.com/edycutjong/reins" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></nav>
   <span class="badge" id="tier-badge" title="Market data is read from Phoenix's public REST API. Policy limits and margin are local and hypothetical. No wallet, no key.">Reading Phoenix…</span>
 </header>
 
@@ -123,7 +123,7 @@ claude mcp add reins -e REINS_POLICY=$HOME/.reins/policy.json -- node "$PWD/src/
   </div>
 </section>
 <footer>
-  <p>Reins is a pre-trade guard. It reads Phoenix's public REST API and decides; it never custodies funds and this page never signs anything. Hypothetical account, no wallet, no sign-up. <a href="/receipts">Receipts</a></p>
+  <p>Reins is a pre-trade guard. It reads Phoenix's public REST API and decides; it never custodies funds and this page never signs anything. Hypothetical account, no wallet, no sign-up. <a href="/receipts">Receipts</a> · <a href="/judge">For judges</a> · <a href="https://github.com/edycutjong/reins" rel="noopener">Source on GitHub</a> (MIT)</p>
 </footer>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="mark" viewBox="0 0 64 64"><g transform="rotate(-4 32 32)"><rect x="7" y="7" width="50" height="50" rx="6" fill="currentColor"/><rect x="11" y="11" width="42" height="42" rx="3" fill="none" stroke="#FBF9F3" stroke-width="2"/><path fill="#FBF9F3" d="M30.5 33.84H28.22V46.76L22.38 47.24V17.24L29.5 17Q34.66 17 37.58 19.06Q40.5 21.12 40.5 25.36Q40.5 28.16 39.4 29.96Q38.3 31.76 36.22 32.96L38.9 39.48L41.62 45.96L35.86 47.52ZM30.22 29.52Q32.3 29.52 33.48 28.66Q34.66 27.8 34.66 25.4Q34.66 21.68 30.98 21.68H28.22V29.52Z"/></g></symbol></svg>
 <script type="module" src="/app.js"></script>

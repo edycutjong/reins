@@ -14,7 +14,7 @@ body{min-height:100vh;padding:0 0 32px;box-sizing:border-box}
 .bar{max-width:1600px;margin:0 auto;padding:16px 40px 0;box-sizing:border-box;display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;font-size:15px}
 .bar a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;padding:6px 0}
 .bar a:hover{border-bottom-color:var(--ink)}
-.bar .home{font:400 20px/1 var(--font-display);letter-spacing:.05em;text-transform:uppercase;margin-right:auto}
+.bar{justify-content:flex-end}
 .cvwrap{width:1600px;margin:0 auto}
 html.png body{width:1600px;height:1260px;min-height:0;padding:0;overflow:hidden}
 html.png .bar{display:none}
@@ -85,7 +85,7 @@ q.say{display:block;quotes:"\201C" "\201D";font-weight:600;font-size:16.5px;line
 /* wires */
 svg.w{position:absolute;left:0;top:0;width:1600px;height:1260px;z-index:3;pointer-events:none;overflow:visible}
 svg.w text{font-family:var(--font-data);font-size:15px}
-</style></head><body><nav class="bar" aria-label="Site"><a class="home" href="/">← Reins</a><a href="/judge">For judges</a><a href="/receipts">Receipts</a><a href="https://github.com/edycutjong/reins" rel="noopener">Code</a></nav><p class="hint">The diagram is drawn at 1600 px: pinch to zoom, or open the <a href="https://github.com/edycutjong/reins/blob/main/docs/architecture.png">full-size PNG</a>.</p><div class="cvwrap"><div class="cv">
+</style></head><body><nav class="bar" aria-label="Site"><a href="/">Home</a><a href="/judge">For judges</a><a href="/receipts">Receipts</a><a href="https://github.com/edycutjong/reins" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></nav><p class="hint">The diagram is drawn at 1600 px: pinch to zoom, or open the <a href="https://github.com/edycutjong/reins/blob/main/docs/architecture.png">full-size PNG</a>.</p><div class="cvwrap"><div class="cv">
 
 <div class="brand"><svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-4 32 32)"><rect x="7" y="7" width="50" height="50" rx="6" fill="#C23A1E"/><rect x="11" y="11" width="42" height="42" rx="3" fill="none" stroke="#FBF9F3" stroke-width="2"/><path fill="#FBF9F3" d="M30.5 33.84H28.22V46.76L22.38 47.24V17.24L29.5 17Q34.66 17 37.58 19.06Q40.5 21.12 40.5 25.36Q40.5 28.16 39.4 29.96Q38.3 31.76 36.22 32.96L38.9 39.48L41.62 45.96L35.86 47.52ZM30.22 29.52Q32.3 29.52 33.48 28.66Q34.66 27.8 34.66 25.4Q34.66 21.68 30.98 21.68H28.22V29.52Z"/></g></svg><span>Reins</span><span class="tag">Architecture</span></div>
 <h1 class="t">The agent asks. Your policy decides.</h1>
