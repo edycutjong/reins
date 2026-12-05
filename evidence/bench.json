@@ -1,28 +1,35 @@
 {
   "base": "https://reins.edycu.dev",
-  "measuredAt": "2026-12-05T01:36:51.702Z",
+  "measuredAt": "2026-12-05T01:52:57.010Z",
   "vantage": "Edy-MBP-M1-Max.local (client side; includes network to the edge)",
   "results": [
     {
-      "name": "GET /api/hero (CDN bypassed: a real computation)",
-      "n": 5,
-      "p50_ms": 13495,
-      "p95_ms": 16501,
-      "max_ms": 16501
+      "name": "GET /api/hero (CDN bypassed, 25 s apart: a real computation after a quiet spell)",
+      "n": 4,
+      "p50_ms": 1382,
+      "p95_ms": 1432,
+      "max_ms": 1432
     },
     {
       "name": "GET /api/hero (as the page loads it: CDN-cached copy)",
       "n": 5,
-      "p50_ms": 59,
-      "p95_ms": 13510,
-      "max_ms": 13510
+      "p50_ms": 40,
+      "p95_ms": 1434,
+      "max_ms": 1434
     },
     {
-      "name": "POST /api/plan (fresh order, 1.1 s apart)",
-      "n": 20,
-      "p50_ms": 3894,
-      "p95_ms": 13902,
-      "max_ms": 13903
+      "name": "POST /api/plan (same market, leverage/size edits 1.2 s apart)",
+      "n": 12,
+      "p50_ms": 285,
+      "p95_ms": 379,
+      "max_ms": 379
+    },
+    {
+      "name": "POST /api/plan (a new market every 3 s)",
+      "n": 6,
+      "p50_ms": 5900,
+      "p95_ms": 12007,
+      "max_ms": 12007
     }
   ],
   "failures": []

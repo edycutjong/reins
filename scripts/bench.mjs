@@ -17,10 +17,11 @@ const stat = (name, xs, extra = {}) => ({ name, n: xs.length, p50_ms: q(xs, 0.5)
 
 const out = { base, measuredAt: new Date().toISOString(), vantage: `${hostname()} (client side; includes network to the edge)`, results: [] };
 const heroMs = [], heroCdn = [], bad = [];
-for (let i = 0; i < 5; i++) {
+// 25 s apart: Phoenix's per-IP budget refills between samples, i.e. the first visitor after a quiet spell (a CDN miss)
+for (let i = 0; i < 4; i++) {
   const [ms, r] = await timed(() => fetch(`${base}/api/hero?bench=${Date.now()}${i}`));
   if (r.status !== 200) bad.push(`hero ${r.status}`); else heroMs.push(ms);
-  await sleep(2500);
+  await sleep(25000);
 }
 for (let i = 0; i < 5; i++) { const [ms, r] = await timed(() => fetch(`${base}/api/hero`)); if (r.status !== 200) bad.push(`hero-cdn ${r.status}`); else heroCdn.push(ms); }
 // A visitor changing the leverage on one market (Phoenix facts are cached for 10 s, liquidation is computed locally)…
@@ -37,7 +38,7 @@ for (const [i, symbol] of ["ETH", "TSLA", "NVDA", "GOLD", "XRP", "AAPL"].entries
   if (r.status !== 200) bad.push(`plan-explore ${r.status}`); else explore.push(ms);
   await sleep(3000);
 }
-if (heroMs.length) out.results.push(stat("GET /api/hero (CDN bypassed: a real computation)", heroMs));
+if (heroMs.length) out.results.push(stat("GET /api/hero (CDN bypassed, 25 s apart: a real computation after a quiet spell)", heroMs));
 if (heroCdn.length) out.results.push(stat("GET /api/hero (as the page loads it: CDN-cached copy)", heroCdn));
 if (same.length) out.results.push(stat("POST /api/plan (same market, leverage/size edits 1.2 s apart)", same));
 if (explore.length) out.results.push(stat("POST /api/plan (a new market every 3 s)", explore));
