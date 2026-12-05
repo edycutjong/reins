@@ -198,7 +198,7 @@ async function hero() {
   showStamp("Checking Phoenix…", "skeleton");
   let r;
   try { r = await api("/api/hero"); } finally { setBusy(false); }
-  if (!r.body?.result) { render({ verdict: "no_verdict", note: "The hero case needs live Phoenix data and Phoenix did not answer.", detail: r.body?.detail ?? `HTTP ${r.status}` }, order); return; }
+  if (!r.body?.result) { render({ verdict: "no_verdict", note: "A live refusal needs live Phoenix data, and none could be read (Phoenix or the Reins function did not answer).", detail: r.body?.detail ?? `HTTP ${r.status}` }, order); return; }
   const h = r.body;
   seq++;
   writeOrder(h.order);
