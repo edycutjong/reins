@@ -64,7 +64,7 @@ describe("DEMO.md", () => {
     j.append({ kind: "receipt", symbol: "SOL", signature: sig, slot: 9, txStatus: "confirmed", tier: "B" });
     j.append({ kind: "receipt", symbol: "SOL", signature: "not-a-signature", txStatus: "confirmed", tier: "B" });
     const md = renderDemo(j.read());
-    expect(md.match(/solscan\.io\/tx\//g)).toHaveLength(1);
+    expect(md.split("https://solscan.io/tx/").length - 1).toBe(1);
     expect(md).toContain(`https://solscan.io/tx/${sig}`);
     expect(md).toContain("SOL long $250 @5× (cleared)");
     expect(md).toContain("would-place (no funded account)");

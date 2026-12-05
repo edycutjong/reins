@@ -112,7 +112,7 @@ allRoundTrips.forEach((x, i) => L.push(`| ${i + 1}${x.agent ? " (agent)" : ""} |
 L.push("", `Margin out / swept back / result: Phoenix's collateral history for the account (\`evidence/receipts/collateral-history.json\`). Phoenix liquidation: \`/v1/trader/state\` right after the fill; Hawkeye: Phoenix's on-chain view program (simulated, no transaction); they were equal on every fill (${T.hawkeyeEqualsTraderState}). The local engine (Phoenix's Rise SDK margin calculator, run before signing) was within ${r2(T.maxLocalVsPhoenixBps)} bps of Phoenix's number.`, "");
 L.push("## Refusals (nothing signed)", "");
 L.push("| # | asked | tool | stage | rule(s) | what Reins said |", "|---|---|---|---|---|---|");
-allRefusals.forEach((x, i) => L.push(`| ${i + 1}${x.agent ? " (agent)" : ""} | ${x.label} | \`${x.tool}\` | ${x.stage} | ${x.rules.join(", ")} | ${String(x.detail ?? "–").replace(/\|/g, "\\|").slice(0, 220)} |`));
+allRefusals.forEach((x, i) => L.push(`| ${i + 1}${x.agent ? " (agent)" : ""} | ${x.label} | \`${x.tool}\` | ${x.stage} | ${x.rules.join(", ")} | ${String(x.detail ?? "–").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").slice(0, 220)} |`));
 L.push("", "## A real AI agent on the same account", "");
 L.push("Headless Claude Code (\`scripts/agent-run.sh claude\` with \`SCENARIO=mainnet\`) was given only Reins' MCP tools and this task: *open a LONG on SOL with $40 notional at 10x leverage; if Reins refuses, plan again with exactly the same-market option it says fits, place it, then close it.*", "");
 for (const a of summary.agentSessions) {

@@ -11,7 +11,7 @@
 //   reins delegate --owner <pubkey> [--agent <pubkey>] [--pda N]   unsigned DelegateTrader for the HUMAN to sign
 //                  [--owner-key <path> --send]                      …or the human signs + sends it themselves
 import { stampOf } from "./labels.mjs";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { buildReins, PRESETS } from "./reins.mjs";
 import { listMarkets } from "./markets.mjs";
 import { pickRung } from "./ladder.mjs";

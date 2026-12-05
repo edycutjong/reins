@@ -2,7 +2,7 @@
 // printed ONLY for a receipt row holding a real base58 signature that Reins sent (never for a plan or a
 // would-place row). scripts/verify-receipts.mjs re-reads every linked signature from Solana.
 const SIG = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/;
-const cell = (v) => String(v ?? "–").replace(/\|/g, "\\|").replace(/\n/g, " ");
+const cell = (v) => String(v ?? "–").replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
 const money = (x) => (x == null ? "–" : `$${Math.round(x * 100) / 100}`);
 export const solscan = (sig) => `https://solscan.io/tx/${sig}`;
 // Only a receipt the chain confirmed (success or program failure) gets a link; "unconfirmed" never does.

@@ -55,7 +55,8 @@ const save = (status, why = null) => {
   const s = { run: RUN, status, why, client: "receipts-run (scripted MCP client, not an LLM)", policy: POLICY.replace(homedir(), "~"), tierB: { maxUsd: tb.maxUsd, owner: tb.owner, positionAuthority: agent, pdaIndex: tb.pdaIndex }, startedAt: steps[0]?.at ?? null, finishedAt: new Date().toISOString(), steps };
   writeFileSync(join(OUT, "transcript.json"), scrub(JSON.stringify(s, null, 1)) + "\n");
   const jp = join(OUT, "journal.jsonl"); // the server writes absolute paths (policy source); keep the home dir out
-  if (existsSync(jp)) writeFileSync(jp, scrub(readFileSync(jp, "utf8")));
+  let jtext = null; try { jtext = readFileSync(jp, "utf8"); } catch { /* no journal yet */ }
+  if (jtext != null) writeFileSync(jp, scrub(jtext));
 };
 const stop = async (why) => {
   console.error(`STOP: ${why}`);

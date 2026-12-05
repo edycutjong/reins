@@ -3,13 +3,6 @@
 const PHOENIX = "https://perp-api.phoenix.trade";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const LABEL = {
-  marketClosed: "market closed", minLiqDistancePct: "liquidation too close", maxLeverage: "leverage over limit", leverageTier: "over Phoenix leverage tier",
-  earningsWindow: "earnings window", fundingAgainst: "funding against you", maxNotionalUsd: "position over cap", allowedMarkets: "market not allowed",
-  closeTransitionSoon: "market closes soon", maxSlippageBps: "slippage too high", openInterestCap: "open interest cap", marketNotActive: "market not active",
-  exchangeNotActive: "exchange not active", marginMode: "margin mode", belowLotSize: "below lot size", badInput: "bad input", planRate: "plans too fast",
-};
-const labelOf = (r) => LABEL[r] ?? r.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
 const num = (x, d = 2) => (x == null || Number.isNaN(Number(x)) ? "—" : Number(x).toLocaleString("en-US", { maximumFractionDigits: d }));
 const usd = (x) => `$${num(x)}`;
 const DAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

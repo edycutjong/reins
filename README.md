@@ -12,6 +12,8 @@
   [![Live Demo](https://img.shields.io/badge/🚀_Live-Demo-06b6d4?style=for-the-badge)](https://reins.edycu.dev)
   [![Pitch video](https://img.shields.io/badge/▶_Pitch-Video_2:16-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/CvQSwOn25xk)
   [![Technical video](https://img.shields.io/badge/▶_Code-Walkthrough_4:55-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtu.be/sKvu6a2u-I4)
+  [![dev.to article](https://img.shields.io/badge/dev.to-The_58.63_bps_refusal-0A0A0A?style=for-the-badge&logo=devdotto&logoColor=white)](https://dev.to/edycutjong/my-solana-perps-guard-refused-my-own-mainnet-order-the-two-liquidation-estimates-were-measuring-3ne7)
+  [![Post on X](https://img.shields.io/badge/X-Launch_post-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/edycutjong/status/2129252510364008557)
   [![Built for Solana Perps & Prediction Markets](https://img.shields.io/badge/Solana-Perps_%26_Prediction_Markets-8b5cf6?style=for-the-badge)](https://hackathons.solana.com/hackathons/perps-and-prediction-markets)
 
   <br/>

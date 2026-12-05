@@ -1,6 +1,6 @@
 // Measure Phoenix REST's rate limit from this machine: a burst of back-to-back GETs, then a paced run.
 // Writes evidence/phoenix-rate-limit.json (status of every request + any retry-after header). Read-only, keyless.
-import { writeFileSync, readFileSync, existsSync } from "node:fs";
+import { writeFileSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PHOENIX_API } from "../src/phoenix/rest.mjs";
 
@@ -19,7 +19,7 @@ const out = {
   pacedEvery340ms: { requests: paced.length, ok: count(paced, 200), tooMany: count(paced, 429), rows: paced },
 };
 const file = join(import.meta.dirname, "..", "evidence", "phoenix-rate-limit.json");
-const prev = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+let prev = null; try { prev = JSON.parse(readFileSync(file, "utf8")); } catch { /* first run */ }
 const runs = [...(prev?.runs ?? (prev ? [prev] : [])), out];
 writeFileSync(file, JSON.stringify({ note: "every run is kept; read them together", runs }, null, 1) + "\n");
 console.log(`burst: ${out.burst.ok}/${out.burst.requests} ok, first 429 at request #${out.burst.firstTooManyAt}, retry-after ${out.burst.retryAfter.join(",") || "–"} · paced 340 ms: ${out.pacedEvery340ms.ok}/${out.pacedEvery340ms.requests} ok`);

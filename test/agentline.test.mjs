@@ -7,7 +7,8 @@ const root = join(import.meta.dirname, "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
 const html = read("public/index.html");
 const strip = html.slice(html.indexOf('<section class="agentline"'), html.indexOf("</section>", html.indexOf('<section class="agentline"')));
-const text = (s) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim();
+const stripTags = (s) => { let prev; do { prev = s; s = s.replace(/<[^>]*>/g, ""); } while (s !== prev); return s.replace(/[<>]/g, ""); };
+const text = (s) => stripTags(s).replace(/&amp;/g, "&").trim();
 const quotes = [...strip.matchAll(/<q>([\s\S]*?)<\/q>/g)].map((m) => text(m[1]));
 
 describe("first-screen agent lines are verbatim from the recorded session", () => {
