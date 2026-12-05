@@ -10,7 +10,7 @@ export const pickRung = async (px, policy, { now = () => new Date() } = {}) => {
   const list = await listMarkets(px, { now });
   const eq = list.calendars.us_equities_extended;
   const rung1Returns = eq && eq.currentState === "open" && eq.nextMarketState !== "open" ? eq.utcNextTransition : null;
-  const closed = list.markets.filter((m) => m.calendarId && m.calendarState !== "open" && m.marketStatus === "active");
+  const closed = list.markets.filter((m) => m.calendarId && m.calendarState !== "open" && m.calendarState !== "unknown" && m.marketStatus === "active");
   const pick = closed.find((m) => m.symbol === "TSLA") ?? closed.find((m) => m.kind === "equity") ?? closed.find((m) => m.symbol === "GOLD") ?? closed.find((m) => m.kind === "commodity");
   if (pick) {
     return { rung: 1, label: "REFUSED · MARKET CLOSED", order: { symbol: pick.symbol, side: "long", notionalUsd: 250, leverage: 5 }, why: `${pick.symbol} (${pick.calendarId}) calendar state is ${pick.calendarState} until ${pick.utcNextTransition}`, rung1Returns: null, source: list.source };

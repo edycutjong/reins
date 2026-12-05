@@ -6,6 +6,8 @@
 //   reins journal [--limit N] [--md [out.md]]
 //   reins policy [--policy <file>]
 //   reins mcp                          stdio MCP server for Claude Code / Codex CLI
+//   reins delegate --owner <pubkey> [--agent <pubkey>] [--pda N]   unsigned DelegateTrader for the HUMAN to sign
+//                  [--owner-key <path> --send]                      …or the human signs + sends it themselves
 import { readFileSync, writeFileSync } from "node:fs";
 import { buildReins, PRESETS } from "./reins.mjs";
 import { listMarkets } from "./markets.mjs";
@@ -87,6 +89,36 @@ const main = async () => {
     if (note) out(`(policy: ${note})`);
     out(JSON.stringify(c.ok ? { path: c.path, sha256: c.hash, policy: c.policy } : c, null, 2));
     return c.ok ? 0 : 1;
+  }
+  if (cmd === "delegate") {
+    const owner = flag("owner");
+    let agent = flag("agent");
+    const pda = Number(flag("pda") ?? 0);
+    const ownerKey = flag("owner-key");
+    const send = Boolean(flag("send"));
+    const { tierBStatus } = await import("./tierb.mjs");
+    if (typeof agent !== "string") {
+      const t = tierBStatus();
+      const { existsSync } = await import("node:fs");
+      const keyPath = t.keyPath ?? `${(await import("./tierb.mjs")).tierBDir()}/phoenix-mainnet.json`;
+      if (existsSync(keyPath)) agent = (await (await import("./phoenix/tx.mjs")).loadSigner(keyPath)).address; // address only
+    }
+    if (typeof owner !== "string" || typeof agent !== "string") { console.error("usage: reins delegate --owner <owner wallet pubkey> [--agent <agent pubkey>] [--pda N] [--owner-key <path> --send]"); return 1; }
+    const { buildDelegate } = await import("./delegate.mjs");
+    const d = await buildDelegate({ owner, agent, pdaIndex: pda });
+    if (!send) {
+      out(JSON.stringify({ unsigned: true, note: "the OWNER signs this; Reins never holds the owner key. After it lands, the agent key can trade portfolio " + pda + " but cannot withdraw, deposit or re-delegate.", owner, agent, traderPdaIndex: pda, signers: d.signers, instructions: d.view }, null, 2));
+      return 0;
+    }
+    if (typeof ownerKey !== "string") { console.error("--send needs --owner-key <path to the owner keypair> (the human runs this, not the agent)"); return 1; }
+    const { loadSigner, createExecutor, createRpc } = await import("./phoenix/tx.mjs");
+    const signer = await loadSigner(ownerKey);
+    if (signer.address !== owner) { console.error(`--owner-key is ${signer.address}, not --owner ${owner}`); return 1; }
+    const ex = createExecutor({ px: null, rpc: createRpc(process.env.SOLANA_RPC_URL || "https://api.mainnet-beta.solana.com"), signer });
+    const kitToRest = (i) => ({ programId: i.programAddress, keys: i.accounts.map((a) => ({ pubkey: a.address, isSigner: a.role >= 2, isWritable: a.role === 1 || a.role === 3 })), data: [...i.data] });
+    const r = await ex.send(d.instructions.map(kitToRest));
+    out(JSON.stringify({ ...r, solscan: `https://solscan.io/tx/${r.signature}` }, null, 2));
+    return r.txStatus === "confirmed" ? 0 : 1;
   }
   if (cmd === "mcp") {
     const { StdioServerTransport } = await import("@modelcontextprotocol/sdk/server/stdio.js");

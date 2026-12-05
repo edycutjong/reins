@@ -10,7 +10,8 @@ export const listMarkets = async (px, { symbol, closed = false, now = () => new 
   const calIds = [...new Set(m.body.map((x) => x.metadata?.calendar?.id).filter(Boolean))];
   const transitions = {};
   for (const id of calIds) {
-    const sample = m.body.find((x) => x.metadata?.calendar?.id === id);
+    const on = m.body.filter((x) => x.metadata?.calendar?.id === id);
+    const sample = on.find((x) => x.symbol === "TSLA" || x.symbol === "GOLD") ?? on[0];
     try {
       const t = await px.nextCalendarTransition(sample.symbol);
       transitions[id] = { ...t.body, sampleSymbol: sample.symbol, fetchedAt: t.fetchedAt };
@@ -40,7 +41,8 @@ export const listMarkets = async (px, { symbol, closed = false, now = () => new 
     };
   });
   if (symbol) rows = rows.filter((r) => r.symbol === String(symbol).toUpperCase());
-  if (closed) rows = rows.filter((r) => r.calendarId && r.calendarState !== "open");
+  // "unknown" (the calendar read failed) is never reported as closed: Reins does not guess a market state.
+  if (closed) rows = rows.filter((r) => r.calendarId && r.calendarState !== "open" && r.calendarState !== "unknown");
   return {
     count: rows.length,
     markets: rows,

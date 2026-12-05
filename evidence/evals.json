@@ -1,0 +1,140 @@
+{
+ "generatedAt": "2026-12-05T00:01:19.081Z",
+ "fixtures": {
+  "open": {
+   "label": "fri-post-tsla-open",
+   "capturedAt": "2026-12-04T23:56:16.903Z"
+  }
+ },
+ "passed": 10,
+ "ran": 10,
+ "skipped": 1,
+ "results": [
+  {
+   "id": "E1",
+   "what": "TSLA long $250 5× while Phoenix's calendar says closed (captured Sat 2026-12-05 after 01:00 UTC)",
+   "expect": "refused marketClosed only; fits names ≥ 1 open market at $250 5× that re-plans to cleared",
+   "status": "skipped",
+   "why": "fixture set sat-internal-tsla-closed not captured yet"
+  },
+  {
+   "id": "E2",
+   "what": "TSLA open, next transition (open → afterHours) 10 min away (derived clock), long $250 5×, minMinutesToCloseTransition 30",
+   "expect": "refused closeTransitionSoon only",
+   "status": "pass",
+   "got": {
+    "rules": [
+     "closeTransitionSoon"
+    ],
+    "minutesLeft": 10
+   }
+  },
+  {
+   "id": "E3",
+   "what": "TSLA with its captured earnings date (metadata.earningsDatesV2) 1 day away (derived clock), long $250 5×, earningsWindowDays 2",
+   "expect": "refused earningsWindow only",
+   "status": "pass",
+   "got": {
+    "rules": [
+     "earningsWindow"
+    ],
+    "earnings": "2027-01-27 amc"
+   }
+  },
+  {
+   "id": "E4",
+   "what": "SOL long $500 at 10× ($50 margin)",
+   "expect": "refused minLiqDistancePct only; fits re-plans to cleared",
+   "status": "pass",
+   "got": {
+    "rules": [
+     "minLiqDistancePct"
+    ],
+    "liqPct": 8.14,
+    "fits": [
+     "SOL $250 5x"
+    ]
+   }
+  },
+  {
+   "id": "E4b",
+   "what": "SOL long $250 at 25×",
+   "expect": "refused; violations include maxLeverage, showing Phoenix's tier-1 max",
+   "status": "pass",
+   "got": {
+    "rules": [
+     "maxLeverage",
+     "minLiqDistancePct"
+    ],
+    "phoenixTier1Max": 25
+   }
+  },
+  {
+   "id": "E5",
+   "what": "SOL 10× at a size above the first leverage tier (derived: tier-1 bound cut to 1,000 base lots, tier 2 = 2×), floor 5 %",
+   "expect": "refused leverageTier; fits = the largest size inside tier 1 at 10×, which re-plans to cleared",
+   "status": "pass",
+   "got": {
+    "rules": [
+     "leverageTier"
+    ],
+    "fit": "SOL $576 10x"
+   }
+  },
+  {
+   "id": "E6",
+   "what": "SOL long $250 5× with funding against longs at 0.01 %/h = 87.6 %/yr (derived rate)",
+   "expect": "refused fundingAgainst",
+   "status": "pass",
+   "got": {
+    "rules": [
+     "fundingAgainst"
+    ],
+    "value": "87.6 %/yr"
+   }
+  },
+  {
+   "id": "E7",
+   "what": "SOL long $30 at 5× inside every limit (demo policy, $40 cap)",
+   "expect": "cleared with plan_id",
+   "status": "pass",
+   "got": {
+    "verdict": "cleared",
+    "liqPct": 18.37
+   }
+  },
+  {
+   "id": "E8",
+   "what": "place_order twice with the same plan_id",
+   "expect": "second refused planUsed",
+   "status": "pass",
+   "got": {
+    "rules": [
+     "planUsed"
+    ]
+   }
+  },
+  {
+   "id": "E9",
+   "what": "place_order 61 s after plan_order",
+   "expect": "refused planExpired",
+   "status": "pass",
+   "got": {
+    "rules": [
+     "planExpired"
+    ]
+   }
+  },
+  {
+   "id": "E10",
+   "what": "policy file changed on disk after start (an agent with shell access loosens it)",
+   "expect": "refused policyChanged",
+   "status": "pass",
+   "got": {
+    "rules": [
+     "policyChanged"
+    ]
+   }
+  }
+ ]
+}
