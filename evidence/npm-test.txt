@@ -3,7 +3,7 @@
 > vitest run
 
 
- RUN  v5.1.2 /Users/edycu/Hackathon/others/solana-perps-prediction-markets-2026/reins/build
+ RUN  v5.1.2 <repo>
 
 
  Test Files  18 passed | 1 skipped (19)

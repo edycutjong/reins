@@ -247,10 +247,10 @@
       ]
     },
     "policy": {
-      "source": "/Users/edycu/Hackathon/others/solana-perps-prediction-markets-2026/reins/build/policies/page.json",
+      "source": "<repo>/policies/page.json",
       "sha256": "2500d604151af0656efedfab5a8de838e25cde00d694074c9a45029223d10215"
     },
     "journalRow": 11
   },
-  "policyNote": "no /Users/edycu/.reins/policy.json; using the bundled page preset (/Users/edycu/Hackathon/others/solana-perps-prediction-markets-2026/reins/build/policies/page.json). Write your own policy file to change the limits."
+  "policyNote": "no ~/.reins/policy.json; using the bundled page preset (<repo>/policies/page.json). Write your own policy file to change the limits."
 }
