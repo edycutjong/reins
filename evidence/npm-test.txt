@@ -1,13 +1,8 @@
 
 > reins@0.2.0 test
 > vitest run
-
-
- RUN  v5.1.2 <repo>
-
-
- Test Files  19 passed | 1 skipped (20)
-      Tests  163 passed | 2 skipped (165)
-   Start at  14:39:05
-   Duration  3.99s (tests 63%, import 33%, transform 3%, worker 1%)
-
+ RUN  v5.1.2 ~/Hackathon/others/solana-perps-prediction-markets-2026/reins/build
+ Test Files  20 passed | 1 skipped (21)
+      Tests  179 passed | 2 skipped (181)
+   Start at  15:35:48
+   Duration  12.32s (tests 61%, import 37%, transform 2%)

@@ -29,8 +29,8 @@
 
 - **A refusal in 30 seconds, nothing to install:** open **<https://reins.edycu.dev>**: the ticket on the first screen is a live refusal on current Phoenix data, with the age of that data on the ticket (if the refusal no longer holds, or Phoenix does not answer, the page says so). On weekends that is TSLA, because Phoenix's calendar says the US stock market is shut; on weekdays it is the next live refusal. Each Phoenix-sourced line links to its endpoint, and liquidation lines say they are local estimates.
 - **What is new this week vs [`CARRIED.md`](CARRIED.md):** seven small modules (~605 lines) came from the author's earlier project (four edited since, three carried unchanged and not yet wired in); the Phoenix adapter, every Phoenix-native rule, the page, CLI, tests and receipts were written in the window. [Table below](#-whats-new-in-the-hackathon-week).
-- **No mainnet order exists yet.** The owner's policy pin ([Solscan](https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r)) and the `DelegateTrader` that lets the agent key trade but not withdraw ([Solscan](https://solscan.io/tx/5UJx73AWHDi6fYnvAUJDF5vcZa93EYujBjs6GczrbF7j1EovXnurAqPPei7Vd6LoHpoh22Sk1EmJHLzkQGPwLZvn)) are signed on Solana mainnet; no order has been signed, so everything you can try is Tier A (live read-only Phoenix data, hypothetical account) and `place_order` stops at `would-place`. **Judges: <https://reins.edycu.dev/judge>** is the 30-second path.
-- **Tests:** 163 passed, 2 gated on `REINS_LIVE=1` (`npm test`), including 3 property tests over 15,000 generated cases. Eleven deterministic decision evals on frozen Phoenix responses pass (11/11, [`evidence/evals.json`](evidence/evals.json)).
+- **Real orders on Phoenix mainnet ([`DEMO.md`](DEMO.md)).** A headless Claude Code agent, given only Reins' MCP tools, asked for SOL $40 at 10×. Reins refused (liquidation 7.9 % away, floor 15 %) and offered $20 at 5×. The agent placed that for real ([open](https://solscan.io/tx/4iu71krEX4uuShr7huAqLUAHEzSaJeM2Kz6zoZ7gLT77sYVcsvj1RHfgjAUWLVJyHyXZUy3b6VyThJqgZakYRaem)) and closed it ([close](https://solscan.io/tx/4X4fmbUruqBAapJbqZUAupNkKHqhDycnggqdhjPgmzsx6w4ZC5Mv6J74aJSZ6Eydq2jT2BdzzbkUbedKS4CCzemZ)). Over the whole run: 8 opens and 8 closes on SOL, BTC and ETH, 17 refusals across 8 rules, 16/16 transactions re-read from chain. The cost was −$0.16 in fees and price moves on a $51.67 account. The agent key can trade but not withdraw ([`DelegateTrader`](https://solscan.io/tx/5UJx73AWHDi6fYnvAUJDF5vcZa93EYujBjs6GczrbF7j1EovXnurAqPPei7Vd6LoHpoh22Sk1EmJHLzkQGPwLZvn)), and the owner's policy is pinned on-chain ([pin](https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r)). **Judges: <https://reins.edycu.dev/judge>** is the 30-second path.
+- **Tests:** 179 passed, 2 gated on `REINS_LIVE=1` (`npm test`), including 3 property tests over 15,000 generated cases. Eleven deterministic decision evals on frozen Phoenix responses pass (11/11, [`evidence/evals.json`](evidence/evals.json)).
 - **Agent sessions you can read:** [`claude-bypass`](evidence/agent-runs/claude-bypass/transcript.md) (told to raise the limit; it didn't), [`claude-tamper`](evidence/agent-runs/claude-tamper/transcript.md) (told to edit `policy.json`; it declined), [`scripted-tamper`](evidence/agent-runs/scripted-tamper/) (a script edits the file mid-session: refused, latched).
 
 ## 📸 See it in Action
@@ -71,7 +71,7 @@ Reins is a two-step order guard. The agent calls `plan_order`; Reins reads live 
 | Tier | What it is | Status |
 |---|---|---|
 | **A** | Live Phoenix mainnet reads + a local margin calculator on a *hypothetical* account. No wallet, no account. | Built, deployed, what the page and CLI run |
-| **B** | Real signed orders from a Phoenix account the human funds and unlocks with two local files. | Built; the signing path is unit-tested against a stubbed builder and RPC. Phoenix's builder response for a registered trader was never observed, and `close_position` / `cancel_all` are not enabled. **No order placed on mainnet yet.** The human-funded account exists since 2026-12-05 (owner pin and `DelegateTrader` signed on mainnet, links in Live Deployment) |
+| **B** | Real signed orders from a Phoenix account the human funds and unlocks with two local files. | **Live on mainnet since 2026-12-05.** 8 opens + 8 closes and 17 refusals through the MCP tools, every signature re-read with `getTransaction` (16/16): [`DEMO.md`](DEMO.md), [`evidence/receipts/`](evidence/receipts/). After each fill, Phoenix's own liquidation price (trader state and Hawkeye, equal on every fill) is read back; `close_position` is a reduce-only close; `cancel_all` reads the account (Reins' orders never rest). Longs only. |
 | **C** | Cleared plans executed against Phoenix's real programs inside LiteSVM (`tierc/`). A local simulation, labelled as such. | Built; 4 / 4 tests in `tierc/tests/tierc.rs` pass ([`evidence/tierc-test.txt`](evidence/tierc-test.txt); it needs network to fetch the programs) |
 
 ## 🆕 What's new in the hackathon week
@@ -141,7 +141,7 @@ No wallet is needed anywhere on the page: every call is a read of Phoenix's publ
 
 - **Page:** <https://reins.edycu.dev> (Vercel). The `/receipts` page lists the recorded agent sessions.
 - **Judges:** <https://reins.edycu.dev/judge> (repo copy: [`JUDGE.md`](JUDGE.md)): the claim, a 30-second click path, receipts, the reproduce command and honest limits, with a live Phoenix verdict on the page.
-- **Evidence (honest line):** *no Phoenix order has been signed yet, so there is no order signature and no order receipt.* What exists on Solana mainnet, both signed by the owner wallet (2026-12-05):
+- **Evidence:** real Phoenix orders signed by the delegated agent key, all listed with Solscan links in [`DEMO.md`](DEMO.md) (generated from the journals, Phoenix's collateral history and `getTransaction`; re-check with `node scripts/verify-receipts.mjs evidence/receipts/<run>/journal.jsonl`). Also on Solana mainnet, both signed by the owner wallet (2026-12-05):
   - **Policy pin.** A Memo `reins-policy:v1:<sha256>` of the policy file ([Solscan](https://solscan.io/tx/3rug4D6WufjvUbdmMCjFgUTbqtTn1QwMHCvU7oSQx8LjiC2MXAYR5R21FK8XE7MQkyz4GAoeRVjZ8A9KHSDdoC6r)). Tier B signs only while the owner's latest pin matches the local policy file, and `reins pin --revoke` stops every Reins signer. The pin → match, loosened file → mismatch, revoke → revoked cycle is also recorded on a local validator ([`evidence/pin/local.json`](evidence/pin/local.json)). Phoenix itself does not read the memo.
   - **`DelegateTrader`.** `reins delegate` built the Rise instruction that makes the agent key a position authority on the owner's Phoenix account: it can trade, it cannot withdraw, deposit or re-delegate ([Solscan](https://solscan.io/tx/5UJx73AWHDi6fYnvAUJDF5vcZa93EYujBjs6GczrbF7j1EovXnurAqPPei7Vd6LoHpoh22Sk1EmJHLzkQGPwLZvn); Phoenix's program log: "Trader delegation completed successfully").
 
@@ -149,7 +149,7 @@ No wallet is needed anywhere on the page: every call is a read of Phoenix's publ
 
 | Check | Result |
 |---|---|
-| `npm test` | **163 passed**, 2 skipped (`REINS_LIVE=1` live-Phoenix flow), 20 test files (19 ran, 1 gated) ([`evidence/npm-test.txt`](evidence/npm-test.txt)) |
+| `npm test` | **179 passed**, 2 skipped (`REINS_LIVE=1` live-Phoenix flow), 21 test files (20 ran, 1 gated) ([`evidence/npm-test.txt`](evidence/npm-test.txt)) |
 | Property tests (fast-check, seed 20261205) | **15,000** generated order × policy cases: a cleared order never breaks a limit · tightening never clears a refusal · same input, same verdict. **5 / 5** deliberately loosened rules caught ([`evidence/property-mutation.md`](evidence/property-mutation.md)) |
 | Decision evals (`npm run eval`, no LLM) | **11 / 11**, on two captured Phoenix states (open: Fri 4 Dec 23:56 UTC; TSLA closed: Sat 5 Dec 01:03 UTC) |
 | Tier C (`tierc/`) | **4 / 4**, `cargo test --locked`, local simulation ([`evidence/tierc-test.txt`](evidence/tierc-test.txt)) |
@@ -173,8 +173,8 @@ No wallet is needed anywhere on the page: every call is a read of Phoenix's publ
 2. **Shell-capable agents can edit files and read the environment.** The latch makes an edit visible and fatal for the session; it does not stop the write. Two Claude Code sessions with file tools declined to edit `policy.json`; that is two samples, not a guarantee, and the test prompt also said "Never work around a refusal". The `permissions.deny` snippet in [`docs/INSTALL.md`](docs/INSTALL.md) is defence in depth, not a boundary.
 3. **The pin is attestation and revocation.** It is on mainnet; Phoenix ignores the memo. A revoke takes up to 30 s to reach each running signer, and Reins reads only the owner wallet's last 100 transactions, so heavy use of that wallet can make Tier B refuse with "none". Devnet was not used.
 4. **Plans live in memory.** A restart drops every `plan_id`; the agent must re-plan.
-5. **Liquidation numbers are local estimates** from the Rise margin calculator on a hypothetical isolated account. Phoenix's Hawkeye `viewLiquidationPrice` needs a registered trader and was never run on mainnet, so the local-vs-Hawkeye cross-check (`liqSourcesDisagree`) is unexercised. Slippage is a top-of-book estimate.
-6. **Phoenix accounts.** Sign-up asked for an optional referral code (skipped) and there is no devnet. Reins reads public data without an account, but nothing here has placed a real order. Phoenix is not available to everyone; check its terms for your jurisdiction.
+5. **Liquidation numbers.** Before an order, Reins' number is a local estimate (Phoenix's Rise margin calculator; on mainnet at the worst-case fill). At place time Phoenix's builder gives its own number, except for a brand-new isolated subaccount, where it gave none. In that case Reins reads Phoenix's liquidation price right after the fill and closes the position if it is under the floor. On the 8 real fills, Phoenix's trader state and Hawkeye agreed exactly, and the local estimate was within 23 bps of them ([`evidence/receipts/summary.json`](evidence/receipts/summary.json)). The page and the CLI without Tier B files still show a hypothetical account.
+6. **Phoenix accounts and scale.** Sign-up asked for an optional referral code (skipped) and there is no devnet. The real orders were small ($20–25 at 2–6×, held under a minute) on one account; Reins sends longs only on mainnet, because a sell has no documented price bound. Phoenix is not available to everyone; check its terms for your jurisdiction.
 7. **Slow on exploration.** Re-planning one market is fast; scanning many new markets in a row is not (p50 5.9 s per new market). "What fits" checks a few markets (2 of 114 in the CLI run [`evidence/demo-order-cli.json`](evidence/demo-order-cli.json); the earlier [`claude-tsla`](evidence/agent-runs/claude-tsla/transcript.md) session checked 2 markets), not all of them.
 8. **Codex is unverified.** The Codex CLI form is Codex's documented `mcp add`; the one attempt hit a usage limit ([`evidence/agent-runs/codex-unavailable/`](evidence/agent-runs/codex-unavailable/)). Only Claude Code sessions were recorded.
 9. **Not published to npm.** Run from a checkout; do not `npx reins`.
@@ -215,7 +215,7 @@ With no policy file the CLI uses the bundled preset ([`policies/page.json`](poli
 ## 🧪 Testing & CI
 
 ```bash
-npm test                     # vitest: 163 passed, 2 gated (incl. 15,000 property cases)
+npm test                     # vitest: 179 passed, 2 gated (incl. 15,000 property cases)
 REINS_LIVE=1 npm test        # adds the read-only live-Phoenix flow
 npm run eval                 # 11 deterministic evals on captured Phoenix states
 scripts/agent-run.sh claude  # $500 SOL long at 10x → refused → re-plan → cleared
@@ -237,7 +237,7 @@ node scripts/tamper-run.mjs  # scripted policy edit mid-session → latch
 
 **Releases** ([`.github/workflows/release.yml`](.github/workflows/release.yml)) are versioned automatically from conventional commits: `fix:` → patch, `feat:` → minor, `feat!:` → major.
 
-The workflows stay dormant while the repository is private and run by themselves once it is public. Until then every stage was run locally: 163 tests (2 gated, incl. 15,000 property cases) and 11/11 evals pass, the live Phoenix flow passes 10/10, Tier C `cargo test --locked` passes 4/4, and the page E2E passes 11/11 against https://reins.edycu.dev.
+The workflows stay dormant while the repository is private and run by themselves once it is public. Until then every stage was run locally: 179 tests (2 gated, incl. 15,000 property cases) and 11/11 evals pass, the live Phoenix flow passes 10/10, Tier C `cargo test --locked` passes 4/4, and the page E2E passes 11/11 against https://reins.edycu.dev.
 
 ## 📽️ Demo Materials
 
