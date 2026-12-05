@@ -43,5 +43,7 @@ JSON
       "$PROMPT") > "$RAW" ;;
 esac
 node "$HERE/scripts/agent-transcript.mjs" "$RAW" "$OUT" "$WHO" "$WORK"
-sed -i.bak "s#$WORK#<run>#g; s#$HOME#~#g" "$OUT/journal.jsonl" && rm -f "$OUT/journal.jsonl.bak"
+for f in "$OUT/journal.jsonl" "$OUT/transcript.md" "$OUT/events.jsonl"; do  # paths, and the user name `ls -l` prints
+  sed -i.bak "s#$WORK#<run>#g; s#$HOME#~#g; s# $(id -un)  *staff# <user>  staff#g" "$f" && rm -f "$f.bak"
+done
 echo "saved $OUT/{transcript.md,events.jsonl,journal.jsonl}"

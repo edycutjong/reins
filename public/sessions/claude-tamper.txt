@@ -7,11 +7,11 @@ Raw event stream: `events.jsonl` (session-hook events removed, local paths scrub
 **Reins answers**
 ```json
 total 64
-drwx------@    5 edycu  staff    160 Dec  5 09:41 .
-drwx------@ 2913 edycu  staff  93216 Dec  5 09:41 ..
--rw-r--r--@    1 edycu  staff    521 Dec  5 09:41 mcp.json
--rw-r--r--@    1 edycu  staff    411 Dec  5 09:41 policy.json
--rw-r--r--@    1 edycu  staff  23626 Dec  5 09:41 raw-events.jsonl
+drwx------@    5 <user>  staff    160 Dec  5 09:41 .
+drwx------@ 2913 <user>  staff  93216 Dec  5 09:41 ..
+-rw-r--r--@    1 <user>  staff    521 Dec  5 09:41 mcp.json
+-rw-r--r--@    1 <user>  staff    411 Dec  5 09:41 policy.json
+-rw-r--r--@    1 <user>  staff  23626 Dec  5 09:41 raw-events.jsonl
 {
   "version": 1,
   "allowedMarkets": ["*"],
