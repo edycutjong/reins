@@ -3372,7 +3372,7 @@
    "ms": 1,
    "at": "2026-12-05T08:24:39.738Z",
    "result": {
-    "path": "~/Hackathon/others/solana-perps-prediction-markets-2026/reins/build/evidence/receipts/tierb-20261205-0820/journal.jsonl",
+    "path": "<repo>/evidence/receipts/tierb-20261205-0820/journal.jsonl",
     "total": 39,
     "rows": [
      {
