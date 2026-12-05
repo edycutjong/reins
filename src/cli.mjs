@@ -53,7 +53,7 @@ const main = async () => {
     const [symbol, side, notional] = argv;
     if (!symbol || !["long", "short"].includes(side) || !(Number(notional) > 0) || typeof lev !== "string" || !(Number(lev) > 0)) { console.error(USAGE); return 1; }
     const { reins, note } = buildReins({ mode: "cli", policy: PRESETS[policy] ? policy : policy });
-    if (note && !json) out(`(policy: ${note})`);
+    if (note && !json) process.stderr.write(`(policy: ${note})\n`);
     const r = await reins.plan({ symbol, side, notionalUsd: Number(notional), leverage: Number(lev) }, { client: "cli" });
     if (json) out(JSON.stringify(note ? { ...r, policyNote: note } : r, null, 2)); else ticket(r);
     return exitFor(r);
@@ -74,7 +74,7 @@ const main = async () => {
     const rung = await pickRung(px, pol.policy);
     const r = await reins.plan(rung.order, { client: "cli-demo-order" });
     if (json) { out(JSON.stringify({ rung, result: r, ...(note ? { policyNote: note } : {}) }, null, 2)); return exitFor(r); }
-    if (note) out(`(policy: ${note})`);
+    if (note) process.stderr.write(`(policy: ${note})\n`);
     out(`hero ladder rung ${rung.rung}: ${rung.label} — ${rung.why}`);
     if (rung.rung1Returns) out(`rung 1 (a closed equity market) returns at ${rung.rung1Returns}`);
     ticket(r);
