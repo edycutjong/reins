@@ -41,11 +41,11 @@ h1.t{position:absolute;left:40px;top:68px;margin:0;font:400 54px/1 var(--font-di
 
 /* nodes: paper tickets on the desk */
 .n{position:absolute;background:var(--paper);box-shadow:var(--lift);padding:11px 16px 12px;overflow:hidden}
-.n h3{margin:0 0 8px;padding-bottom:7px;border-bottom:1px dashed var(--rule);font:400 20px/1.1 var(--font-display);letter-spacing:.05em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.n h3 .m{font:400 15px/1 var(--font-data);letter-spacing:0;text-transform:none;color:var(--muted)}
+.n h2{margin:0 0 8px;padding-bottom:7px;border-bottom:1px dashed var(--rule);font:400 20px/1.1 var(--font-display);letter-spacing:.05em;text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.n h2 .m{font:400 15px/1 var(--font-data);letter-spacing:0;text-transform:none;color:var(--muted)}
 .n p{margin:0 0 5px}
 .mu{color:var(--muted)}
-.n.ask h3{color:var(--before)}
+.n.ask h2{color:var(--before)}
 .n.ask{display:flex;flex-direction:column}
 .n.ask .mid,.n.ask .foot{margin-top:auto}
 .n.focal{box-shadow:var(--lift),inset 0 3px 0 var(--ink)}
@@ -105,14 +105,14 @@ svg.w text{font-family:var(--font-data);font-size:15px}
 
 <!-- LEFT: who asks -->
 <div class="n" style="left:40px;top:196px;width:260px;height:164px">
-  <h3>Owner <span class="m">a human</span></h3>
+  <h2>Owner <span class="m">a human</span></h2>
   <p>Writes <code>policy.json</code>.</p>
   <p>Its wallet signs the pin and <code>DelegateTrader</code>.</p>
   <p>Creates the Tier B files.</p>
 </div>
 
 <div class="n ask" style="left:40px;top:384px;width:260px;height:692px">
-  <h3>AI agent <span class="m">MCP stdio</span></h3>
+  <h2>AI agent <span class="m">MCP stdio</span></h2>
   <p>Claude Code (recorded) · any MCP stdio client</p>
   <div class="cap">Seven tools</div>
   <p><code class="blue">plan_order</code><br><code class="blue">place_order</code></p>
@@ -127,32 +127,32 @@ svg.w text{font-family:var(--font-data);font-size:15px}
 </div>
 
 <div class="n" style="left:40px;top:1096px;width:260px;height:136px">
-  <h3>No agent needed</h3>
+  <h2>No agent needed</h2>
   <p><code>reins plan</code> in a terminal</p>
   <p><code>reins.edycu.dev</code>: the keyless page, Tier A</p>
 </div>
 
 <!-- CENTER: Reins -->
 <div class="n" style="left:420px;top:196px;width:330px;height:132px">
-  <h3>Policy <span class="m">~/.reins/policy.json</span></h3>
+  <h2>Policy <span class="m">~/.reins/policy.json</span></h2>
   <p>Your limits: zod-strict, fail-closed. sha256 latched at start; an edit refuses every order until restart.</p>
 </div>
 
 <div class="n" style="left:790px;top:196px;width:330px;height:160px">
-  <h3>Pin &amp; delegate <span class="m">cli.mjs</span></h3>
+  <h2>Pin &amp; delegate <span class="m">cli.mjs</span></h2>
   <p><code>reins pin</code> · <code>reins delegate</code></p>
   <p>Reins builds the transaction; the owner wallet signs it. Run by the human, never the agent.</p>
 </div>
 
 <div class="n focal" style="left:420px;top:384px;width:330px;height:184px">
-  <h3>One rules module</h3>
+  <h2>One rules module</h2>
   <p><code>rules/phoenix.mjs</code> · 21 rules</p>
   <p>Same code behind MCP, CLI and page.</p>
   <div class="ids"><code>marketClosed</code><code>minLiqDistancePct</code><code>leverageTier</code><code>fundingAgainst</code></div>
 </div>
 
 <div class="n" style="left:790px;top:384px;width:330px;height:184px">
-  <h3>Live facts <span class="m">facts.mjs</span></h3>
+  <h2>Live facts <span class="m">facts.mjs</span></h2>
   <p>One snapshot; every value keeps its endpoint and <code>fetchedAt</code>.</p>
   <p>Liquidation: Rise <code>createMarginCalculator</code>, run locally on a hypothetical isolated account.</p>
 </div>
@@ -170,12 +170,12 @@ svg.w text{font-family:var(--font-data);font-size:15px}
 </div>
 
 <div class="n" style="left:420px;top:866px;width:330px;height:156px">
-  <h3>Re-check <span class="m">plan.mjs</span></h3>
+  <h2>Re-check <span class="m">plan.mjs</span></h2>
   <p><code>plan_id</code> fresh and unused; policy sha256 unchanged. Facts fetched again, every rule run again; a failure is refused, with what fits.</p>
 </div>
 
 <div class="n" style="left:790px;top:866px;width:330px;height:188px">
-  <h3>Tier B gate <span class="m">tierb.mjs</span></h3>
+  <h2>Tier B gate <span class="m">tierb.mjs</span></h2>
   <ul class="chk">
     <li>agent key <code>phoenix-mainnet.json</code></li>
     <li><code>TIER_B_OK</code> budget covers it</li>
@@ -185,12 +185,12 @@ svg.w text{font-family:var(--font-data);font-size:15px}
 </div>
 
 <div class="n" style="left:420px;top:1092px;width:330px;height:140px">
-  <h3>Journal <span class="m">journal.mjs</span></h3>
+  <h2>Journal <span class="m">journal.mjs</span></h2>
   <p><code>~/.reins/journal.jsonl</code>, append-only: every plan, refusal, would-place and receipt is a numbered row.</p>
 </div>
 
 <div class="n" style="left:790px;top:1092px;width:330px;height:140px">
-  <h3>Sign &amp; send <span class="chip">Tier B</span></h3>
+  <h2>Sign &amp; send <span class="chip">Tier B</span></h2>
   <p>Phoenix's and the local liquidation agree (or Phoenix's is read back after the fill); allow-listed programs only. The agent key signs; <code>getTransaction</code> re-reads it.</p>
 </div>
 
