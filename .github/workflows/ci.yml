@@ -99,7 +99,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with: { workspaces: tierc }
       # Phoenix's mainnet program binaries, fetched once by the Rise test SDK and reused across runs
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}/phoenix-bpf
           key: phoenix-mainnet-bpf-${{ hashFiles('tierc/Cargo.lock') }}
